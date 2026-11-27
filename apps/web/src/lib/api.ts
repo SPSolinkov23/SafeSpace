@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@liberhack/shared';
+import type { ErrorCode } from '@safespace/shared';
 
 export type ClientErrorCode = ErrorCode | 'network';
 

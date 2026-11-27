@@ -2,8 +2,8 @@
 import { spawn } from 'node:child_process';
 
 const procs = [
-  { name: 'server', color: '\x1b[36m', args: ['run', 'dev', '-w', '@liberhack/server'] },
-  { name: 'web   ', color: '\x1b[35m', args: ['run', 'dev', '-w', '@liberhack/web'] },
+  { name: 'server', color: '\x1b[36m', args: ['run', 'dev', '-w', '@safespace/server'] },
+  { name: 'web   ', color: '\x1b[35m', args: ['run', 'dev', '-w', '@safespace/web'] },
 ];
 
 const children = procs.map(({ name, color, args }) => {

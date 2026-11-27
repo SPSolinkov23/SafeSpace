@@ -39,7 +39,7 @@
  *   "porn addiction") — those must stay sayable.
  *
  *  ── Testing your change ─────────────────────────────────────────────────────
- *     npm test -w @liberhack/filters
+ *     npm test -w @safespace/filters
  *  Add a positive AND a negative example to packages/filters/test/ for every
  *  rule you add, so a future edit can't silently break it.
  *

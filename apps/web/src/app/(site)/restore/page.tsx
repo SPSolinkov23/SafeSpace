@@ -69,7 +69,7 @@ export default function RestorePage() {
       <p className="mt-8 text-center text-sm text-slate">
         {t.rich('noKey', {
           link: (chunks) => (
-            <Link href="/start" className="link">
+            <Link href="/talk" className="link">
               {chunks}
             </Link>
           ),

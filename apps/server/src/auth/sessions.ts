@@ -5,11 +5,9 @@
 import { config } from '../config';
 import { query, one, type Db } from '../db';
 import { randomToken, sha256 } from '../lib/crypto';
-import type { AgeBracket } from '@liberhack/shared';
 
 export interface AuthUser {
   id: string;
-  ageBracket: AgeBracket;
   status: 'active' | 'suspended' | 'banned';
   suspendedUntil: Date | null;
 }
@@ -32,8 +30,8 @@ export async function createUserSession(userId: string, db?: Db): Promise<string
 
 export async function userFromSession(token: string | undefined): Promise<AuthUser | null> {
   if (!token) return null;
-  const row = await one<{ id: string; age_bracket: AgeBracket; status: AuthUser['status']; suspended_until: Date | null }>(
-    `SELECT u.id, u.age_bracket, u.status, u.suspended_until
+  const row = await one<{ id: string; status: AuthUser['status']; suspended_until: Date | null }>(
+    `SELECT u.id, u.status, u.suspended_until
        FROM sessions s JOIN users u ON u.id = s.user_id
       WHERE s.token_hash = $1 AND s.expires_at > now()`,
     [sha256(token)],
@@ -45,7 +43,7 @@ export async function userFromSession(token: string | undefined): Promise<AuthUs
     status = 'active';
     suspended_until = null;
   }
-  return { id: row.id, ageBracket: row.age_bracket, status, suspendedUntil: suspended_until };
+  return { id: row.id, status, suspendedUntil: suspended_until };
 }
 
 export async function destroyUserSession(token: string | undefined): Promise<void> {

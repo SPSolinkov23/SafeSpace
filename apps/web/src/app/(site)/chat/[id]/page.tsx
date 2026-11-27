@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
-import type { ChatEndReason, ChatMessage, ChatState, SafetyBlockCode, SendResult, SoftWarningCode } from '@liberhack/shared';
+import type { ChatEndReason, ChatMessage, ChatState, SafetyBlockCode, SendResult, SoftWarningCode } from '@safespace/shared';
 import { api, ApiError } from '@/lib/api';
 import { useRequireUser, useSession } from '@/lib/session';
 import { getSocket } from '@/lib/socket';
@@ -287,10 +287,22 @@ export default function ChatPage() {
         </div>
       </div>
 
+      {/* Who shares and who listens, visible from the first message */}
+      <p
+        className="flex items-center justify-center gap-2 border-b border-line-soft bg-lagoon-soft/60 px-4 py-1.5 text-center text-sm text-lagoon-strong"
+        data-testid="chat-roles"
+      >
+        <Icon name={chat.kind === 'mutual' ? 'users' : chat.myRole === 'listener' ? 'heart' : 'chat'} size={16} />
+        {t(`roles.${chat.myRole}`, { handle: partnerName })}
+      </p>
+
       {/* Conversation */}
       <div className="relative min-h-0 flex-1">
         <div ref={listRef} onScroll={onScroll} className="h-full overflow-y-auto px-4 py-5" aria-live="polite" aria-relevant="additions">
-          <section aria-label={t('rulesLabel')} className="mx-auto mb-7 max-w-md rounded-2xl border border-line-soft bg-paper/70 p-4 text-[0.92rem]">
+          <section aria-labelledby="rules-title" className="mx-auto mb-7 max-w-md rounded-2xl border border-line-soft bg-paper/70 p-4 text-[0.92rem]">
+            <h2 id="rules-title" className="mb-3 font-semibold">
+              {t('rulesLabel')}
+            </h2>
             <ul className="space-y-2.5">
               <li className="flex gap-3">
                 <Icon name="eyeOff" size={18} className="mt-0.5 text-lagoon" />
@@ -383,9 +395,15 @@ export default function ChatPage() {
             <div className="mx-auto mt-8 max-w-md rounded-2xl border border-line-soft bg-paper p-5 text-center">
               <p className="font-medium">{endedText(t, ended, partnerName)}</p>
               <p className="mt-1 text-sm text-slate">{t('endedHint')}</p>
-              <Link href={`/chat/${chatId}/done`} className="btn btn-primary mt-4">
-                {t('continue')}
-              </Link>
+              <div className="mt-4 flex flex-wrap justify-center gap-3">
+                <Link href="/talk" className="btn btn-primary">
+                  <Icon name="chat" size={18} />
+                  {t('newConversation')}
+                </Link>
+                <Link href={`/chat/${chatId}/done`} className="btn btn-quiet">
+                  {t('rateOrReport')}
+                </Link>
+              </div>
             </div>
           )}
         </div>

@@ -16,7 +16,6 @@ interface CaseDetail {
   chatId: string | null;
   chatStillExists: boolean;
   subjectUserId: string | null;
-  involvesMinor: boolean;
   againstVolunteer: boolean;
   priority: number;
   reasons: string[];
@@ -25,7 +24,7 @@ interface CaseDetail {
   retainUntil: string;
   snapshotPurgedAt: string | null;
   createdAt: string;
-  snapshot: { participants: Array<{ userId: string; handle: string | null; ageBracket: string; isVolunteer: boolean }>; capturedAt: string } | null;
+  snapshot: { participants: Array<{ userId: string; handle: string | null; role?: string; isVolunteer: boolean }>; capturedAt: string } | null;
   events: Array<{
     id: string;
     source: string;
@@ -38,7 +37,7 @@ interface CaseDetail {
 }
 
 interface Content {
-  transcript: Array<{ sender: string; senderId: string | null; text: string; at: string }> | null;
+  transcript: Array<{ sender: string | null; senderId: string | null; text: string; at: string }> | null;
   evidence: Array<{ eventId: string; text: string }>;
 }
 
@@ -100,7 +99,7 @@ export default function CasePage() {
           <PriorityPill priority={c.priority} />
         </div>
         <div className="mt-3">
-          <Flags involvesMinor={c.involvesMinor} againstVolunteer={c.againstVolunteer} kind={c.kind} />
+          <Flags againstVolunteer={c.againstVolunteer} kind={c.kind} />
         </div>
         <p className="mt-3 flex flex-wrap gap-1.5">
           {c.reasons.map((r) => (
@@ -124,7 +123,7 @@ export default function CasePage() {
                     {p.handle ?? t('deletedAccount')}
                   </Link>{' '}
                   <span className="text-slate">
-                    {t(`brackets.${p.ageBracket}`)}
+                    {p.role ? t(`roles.${p.role}`) : ''}
                     {p.isVolunteer && `, ${t('volunteerInChat')}`}
                   </span>
                 </li>
@@ -188,7 +187,7 @@ export default function CasePage() {
                         }`}
                       >
                         <p className="text-xs text-slate">
-                          <span className="font-semibold text-ink">{m.sender}</span> {dt(m.at)}
+                          <span className="font-semibold text-ink">{m.sender ?? t('deletedAccount')}</span> {dt(m.at)}
                         </p>
                         <p className="mt-0.5 whitespace-pre-wrap">{m.text}</p>
                       </div>

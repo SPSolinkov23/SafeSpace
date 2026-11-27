@@ -1,4 +1,4 @@
-import type { Notice, NoticeKind } from '@liberhack/shared';
+import type { Notice, NoticeKind } from '@safespace/shared';
 import { one, query, type Db } from '../db';
 import { emitToUser } from '../realtime/emit';
 

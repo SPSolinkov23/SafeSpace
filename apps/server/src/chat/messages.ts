@@ -5,8 +5,8 @@
  *   → block / ask-to-confirm / deliver → flag + snapshot when needed
  *   → reset the inactivity timer → push to both people
  */
-import { checkMessage, defaultRules, type RiskCategory } from '@liberhack/filters';
-import type { SendResult } from '@liberhack/shared';
+import { checkMessage, defaultRules, type RiskCategory } from '@safespace/filters';
+import type { SendResult } from '@safespace/shared';
 import { config } from '../config';
 import { one, query } from '../db';
 import { encrypt } from '../lib/crypto';
@@ -59,7 +59,8 @@ export async function sendMessage(userId: string, chatId: string, rawText: strin
   if (!loaded) return { ok: false, error: 'not_found' };
   if (loaded.chat.status !== 'active' || loaded.me.left_at) return { ok: false, error: 'chat_ended' };
   const partnerId = loaded.partner?.user_id ?? null;
-  const strict = loaded.chat.involves_minor;
+  // Ages are unknown (anyone can join), so every chat gets the stricter rules by default.
+  const strict = config.chat.strictFilters;
 
   const verdict = checkMessage(text, { strict });
 

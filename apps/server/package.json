@@ -1,5 +1,5 @@
 {
-  "name": "@liberhack/server",
+  "name": "@safespace/server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -14,8 +14,8 @@
     "test:integration": "vitest run --config vitest.integration.config.ts"
   },
   "dependencies": {
-    "@liberhack/filters": "*",
-    "@liberhack/shared": "*",
+    "@safespace/filters": "*",
+    "@safespace/shared": "*",
     "@socket.io/redis-adapter": "^8.3.0",
     "argon2": "^0.45.2",
     "bullmq": "^5.81.6",

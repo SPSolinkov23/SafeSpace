@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import type { ApplicationState } from '@liberhack/shared';
+import type { ApplicationState } from '@safespace/shared';
 import { api } from '@/lib/api';
 import { useRequireUser, useSession } from '@/lib/session';
 import { useErrorText } from '@/lib/use-error';
@@ -86,15 +86,6 @@ export default function VolunteerPage() {
       </p>
     </>
   );
-
-  if (me.account.ageBracket !== 'adult') {
-    return (
-      <Shell>
-        {header}
-        <p className="notice notice-calm mt-8">{t('adultOnly')}</p>
-      </Shell>
-    );
-  }
 
   if (isVolunteer) {
     return (

@@ -23,7 +23,7 @@ export async function createAdmin(username: string, role: 'moderator' | 'admin',
     encrypt(secret),
     role,
   ]);
-  return { password: pass, secret, url: otpauthUrl('LiberHack', username, secret) };
+  return { password: pass, secret, url: otpauthUrl('SafeSpace', username, secret) };
 }
 
 async function main() {

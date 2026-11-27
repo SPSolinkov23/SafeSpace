@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { REPORT_NOTE_MAX, REPORT_REASONS } from '@liberhack/shared';
+import { REPORT_NOTE_MAX, REPORT_REASONS } from '@safespace/shared';
 import { HttpError, parse, uuidParam } from '../lib/http';
 import { limitByIp } from '../lib/rate-limit';
 import { requireUser } from '../auth/middleware';

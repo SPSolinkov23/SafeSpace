@@ -6,7 +6,7 @@
 import type http from 'node:http';
 import { Server, type Socket } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
-import { MATCH_MODES, type ClientToServerEvents, type ServerToClientEvents } from '@liberhack/shared';
+import { MATCH_MODES, type ClientToServerEvents, type ServerToClientEvents } from '@safespace/shared';
 import { config } from '../config';
 import { createRedis } from '../redis';
 import { USER_COOKIE, parseCookies } from '../lib/cookies';
@@ -16,7 +16,6 @@ import { userFromSession } from '../auth/sessions';
 import { joinQueue, leaveQueue } from '../matching/queue';
 import { sendMessage } from '../chat/messages';
 import { loadChatFor } from '../chat/service';
-import { setAvailability } from '../volunteers/service';
 import { isUserOnline, setIo, userRoom } from './emit';
 
 type AppSocket = Socket<ClientToServerEvents, ServerToClientEvents, Record<string, never>, { userId: string }>;
@@ -76,14 +75,16 @@ export function createIo(server: http.Server) {
       safe(async (data, ack) => {
         const user = await userFromSession(parseCookies(socket.handshake.headers.cookie)[USER_COOKIE]);
         if (!user) return ack({ ok: false, error: 'unauthorized' });
-        const mode = MATCH_MODES.includes(data?.mode) ? data.mode : 'random';
-        ack(await joinQueue(user, mode));
+        if (!MATCH_MODES.includes(data?.mode)) return ack({ ok: false, error: 'invalid_mode' });
+        ack(await joinQueue(user, data.mode));
       }),
     );
 
     socket.on(
       'queue:leave',
-      safe(async (ack) => {
+      safe(async (...args: unknown[]) => {
+        // The acknowledgement may come first or after an (empty) payload.
+        const ack = args.find((x): x is (res: { ok: true }) => void => typeof x === 'function');
         await leaveQueue(userId);
         socket.emit('queue:left');
         ack?.({ ok: true });
@@ -116,26 +117,13 @@ export function createIo(server: http.Server) {
     );
 
     socket.on(
-      'volunteer:availability',
-      safe(async (data, ack) => {
-        try {
-          if (data?.available) await leaveQueue(userId);
-          ack({ ok: true, state: await setAvailability(userId, data?.available === true) });
-        } catch (err) {
-          ack({ ok: false, error: err instanceof HttpError ? err.code : 'server_error' });
-        }
-      }),
-    );
-
-    socket.on(
       'disconnect',
       safe(async () => {
-        // After a short grace period with no open tab, stop waiting / helping.
+        // After a short grace period with no open tab, stop waiting.
         setTimeout(() => {
           (async () => {
             if (await isUserOnline(userId)) return;
             await leaveQueue(userId);
-            await setAvailability(userId, false).catch(() => {});
           })().catch((err) => console.error('[socket] disconnect cleanup', err));
         }, config.matching.disconnectGraceMs);
       }),

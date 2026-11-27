@@ -36,7 +36,7 @@ function key(name: string): Buffer {
   }
   if (isProd) throw new Error(`${name} is required in production`);
   // Stable development key so data survives restarts. NEVER used in production.
-  return crypto.createHash('sha256').update(`liberhack-development-only:${name}`).digest();
+  return crypto.createHash('sha256').update(`safespace-development-only:${name}`).digest();
 }
 
 const missingKeys = ['DATA_ENCRYPTION_KEY', 'IDENTITY_ENCRYPTION_KEY', 'IDENTITY_HMAC_KEY', 'RATE_LIMIT_SALT'].filter((k) => !env[k]);
@@ -51,18 +51,20 @@ export const config = {
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean),
-  databaseUrl: env.DATABASE_URL ?? 'postgres://liberhack:liberhack@localhost:5432/liberhack',
+  databaseUrl: env.DATABASE_URL ?? 'postgres://safespace:safespace@localhost:5432/safespace',
   databasePoolMax: int('DATABASE_POOL_MAX', 10),
   redisUrl: env.REDIS_URL ?? 'redis://localhost:6379',
   cookieSecure: bool('COOKIE_SECURE', isProd),
   trustProxyHops: int('TRUST_PROXY_HOPS', 1),
   runWorker: bool('RUN_WORKER', true),
+  /** New anonymous identities per (hashed) IP per hour. */
+  startLimitPerHour: int('START_LIMIT_PER_HOUR', 10),
 
   keys: {
     data: key('DATA_ENCRYPTION_KEY'),
     identity: key('IDENTITY_ENCRYPTION_KEY'),
     identityHmac: key('IDENTITY_HMAC_KEY'),
-    rateLimitSalt: env.RATE_LIMIT_SALT || (isProd ? '' : 'liberhack-development-salt'),
+    rateLimitSalt: env.RATE_LIMIT_SALT || (isProd ? '' : 'safespace-development-salt'),
   },
 
   turnstileSecret: env.TURNSTILE_SECRET_KEY || null,
@@ -77,10 +79,11 @@ export const config = {
     warningMs: int('CHAT_EXPIRY_WARNING_MINUTES', 30) * 60_000,
     sweepIntervalMs: int('SWEEP_INTERVAL_SECONDS', 60) * 1000,
     maxLength: int('MESSAGE_MAX_LENGTH', 2000),
+    // Ages are unknown, so every chat gets the stricter (child-safe) filter rules unless set to normal.
+    strictFilters: (env.FILTER_MODE ?? 'strict') !== 'normal',
   },
 
   matching: {
-    topicFallbackMs: int('TOPIC_FALLBACK_SECONDS', 90) * 1000,
     disconnectGraceMs: int('DISCONNECT_GRACE_SECONDS', 20) * 1000,
   },
 
@@ -95,7 +98,6 @@ export const config = {
     probationChats: int('VOLUNTEER_PROBATION_CHATS', 10),
     defaultDailyCapMinutes: int('VOLUNTEER_DEFAULT_DAILY_CAP_MINUTES', 120),
     maxDailyCapMinutes: int('VOLUNTEER_MAX_DAILY_CAP_MINUTES', 240),
-    probationWithMinors: bool('PROBATION_VOLUNTEERS_WITH_MINORS', false),
     quizPassPercent: int('QUIZ_PASS_PERCENT', 80),
     quizRetryCooldownMinutes: int('QUIZ_RETRY_COOLDOWN_MINUTES', 60),
   },

@@ -3,7 +3,7 @@
  */
 export type CaseKind = 'chat' | 'probation';
 
-/** Higher = more urgent. Minors first, then reports against volunteers. */
+/** Higher = more urgent. Reports against volunteers first. */
 const REASON_WEIGHT: Record<string, number> = {
   'auto.sexualExplicit': 95,
   'auto.secrecy': 90,
@@ -30,12 +30,11 @@ const REASON_WEIGHT: Record<string, number> = {
 
 export function computePriority(input: {
   kind: CaseKind;
-  involvesMinor: boolean;
   againstVolunteer: boolean;
   reasons: string[];
   eventCount: number;
 }): number {
-  if (input.kind === 'probation') return 5 + (input.involvesMinor ? 200 : 0);
+  if (input.kind === 'probation') return 5;
   const base = Math.max(0, ...input.reasons.map((r) => REASON_WEIGHT[r] ?? (r.startsWith('report.') ? 50 : 40)));
-  return (input.involvesMinor ? 1000 : 0) + (input.againstVolunteer ? 500 : 0) + base + Math.min(input.eventCount, 10) * 5;
+  return (input.againstVolunteer ? 500 : 0) + base + Math.min(input.eventCount, 10) * 5;
 }

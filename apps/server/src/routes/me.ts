@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { SUPPORT_STYLES, TOPICS } from '@liberhack/shared';
+import { SUPPORT_STYLES, TOPICS } from '@safespace/shared';
 import { parse, uuidParam } from '../lib/http';
 import { USER_COOKIE, clearCookie } from '../lib/cookies';
 import { requireUser } from '../auth/middleware';

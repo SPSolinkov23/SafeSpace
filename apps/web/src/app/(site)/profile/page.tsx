@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { MAX_TAGS_PER_LIST, type MeResponse, type SupportStyle, type Topic } from '@liberhack/shared';
+import { MAX_TAGS_PER_LIST, type MeResponse, type SupportStyle, type Topic } from '@safespace/shared';
 import { api } from '@/lib/api';
 import { useRequireUser, useSession } from '@/lib/session';
 import { useErrorText } from '@/lib/use-error';
@@ -54,7 +54,7 @@ export default function ProfilePage() {
     setError(null);
     try {
       setMe(await api<MeResponse>('/me/profile', { method: 'PUT', body: { canHelp, needsHelp, style } }));
-      router.push(firstTime ? '/talk' : '/settings');
+      router.push('/settings');
     } catch (err) {
       setError(errorText(err));
       setBusy(false);

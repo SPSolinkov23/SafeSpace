@@ -1,11 +1,11 @@
 {
   "meta": {
-    "brand": "Tiho",
-    "title": "Tiho – talk to someone, anonymously",
+    "brand": "SafeSpace",
+    "title": "SafeSpace – talk to someone, anonymously",
     "description": "Free, anonymous one-on-one chats with another person or a trained volunteer. A non-profit peer-support service."
   },
   "brand": {
-    "name": "Tiho"
+    "name": "SafeSpace"
   },
   "nav": {
     "main": "Main",
@@ -41,7 +41,7 @@
   },
   "landing": {
     "title": "Talk it through with someone. No names, no faces.",
-    "lead": "A free, anonymous one-on-one chat with another person or a trained volunteer. Say what’s on your mind; leave whenever you want.",
+    "lead": "A free, anonymous one-on-one chat. Choose whether you want to be heard, to listen to someone, or simply to talk.",
     "start": "Start talking",
     "emergency": "Not safe right now? <link>See helplines</link> or call 112.",
     "demo": {
@@ -62,9 +62,9 @@
       "title": "What this is",
       "items": [
         "A place to say what’s on your mind to someone who listens.",
-        "One-on-one chats, matched at random or by the topics you pick.",
-        "Trained volunteers you can choose to talk to instead.",
-        "Open to all ages. Under-18s only ever meet other under-18s or trained volunteers."
+        "Strictly one-on-one chats: no groups, channels or third person.",
+        "Three ways in: be heard, listen to someone, or a free conversation.",
+        "Trained volunteers who listen too."
       ]
     },
     "isNot": {
@@ -78,7 +78,7 @@
     },
     "anon": {
       "title": "You’re a shape and a made-up name",
-      "text": "When you start, you get a name like QuietFox4821 and an avatar made of a colour and a shape. Nobody sees your age or anything else about you, and you can change your look any time."
+      "text": "When you start, you get a name like QuietFox4821 and an avatar made of a colour and a shape. Nobody sees who you are, and you can change your look any time."
     },
     "safety": {
       "title": "How it stays safe",
@@ -92,8 +92,8 @@
           "text": "Phone numbers, e-mails, links, addresses and social media handles are blocked before they’re sent, in Bulgarian and English."
         },
         {
-          "title": "Ages are kept apart",
-          "text": "Under-18s are only matched with other under-18s or with trained volunteers."
+          "title": "Strictly one-on-one",
+          "text": "Every conversation is between exactly two people. No groups, public channels or adding a third person."
         },
         {
           "title": "People can step in",
@@ -111,33 +111,20 @@
     "trust": [
       "No sign-up, no names",
       "Deleted after 5 hours of silence",
-      "Under-18s kept separate"
+      "Always just two people"
     ],
-    "steps": {
-      "title": "How it works",
-      "items": [
-        {
-          "title": "Tell us your age group",
-          "text": "That’s all we ask. You get a made-up name and a shape, nothing else."
-        },
-        {
-          "title": "Choose who to talk to",
-          "text": "Anyone who’s free, someone who knows your topic, or a Trained Volunteer."
-        },
-        {
-          "title": "Talk, then leave anytime",
-          "text": "Personal details are blocked before they’re sent. The chat disappears 5 hours after the last message."
-        }
-      ]
-    },
     "closing": {
       "title": "Whatever it is, you don’t have to carry it alone tonight.",
       "text": "If you’re in danger right now, call 112 or <link>see the helplines</link>."
+    },
+    "modes": {
+      "title": "How would you like to talk?",
+      "text": "Choose one of the three ways. We connect you with one person who chose the matching option."
     }
   },
   "errors": {
     "network": "Can’t reach the server. Check your connection and try again.",
-    "unauthorized": "Please log in again.",
+    "unauthorized": "Your session expired. Start again.",
     "forbidden": "You can’t do that.",
     "validation": "Some of the details aren’t valid. Check them and try again.",
     "rate_limited": "Too many attempts. Wait a little and try again.",
@@ -149,7 +136,6 @@
     "chat_expired": "This chat no longer exists. Chats are deleted 5 hours after the last message.",
     "chat_ended": "This chat has ended.",
     "already_in_chat": "You’re already in a chat.",
-    "adult_only": "Only people aged 18 or over can do this.",
     "already_volunteer": "You’re already a Trained Volunteer.",
     "application_exists": "You already have an application in progress.",
     "training_incomplete": "Read every course page first.",
@@ -202,57 +188,64 @@
     "big_changes": "Big life changes"
   },
   "talk": {
-    "title": "Who would you like to talk to?",
+    "title": "How would you like to talk?",
+    "intro": "Choose one of the three ways. We connect you with exactly one person: only the two of you are in the conversation.",
     "modes": {
-      "random": {
-        "title": "Anyone",
-        "text": "The next person who’s free."
+      "legend": "Way of talking",
+      "talk": {
+        "title": "I need to be heard",
+        "text": "Share what’s weighing on you. The other person is there to listen.",
+        "match": "Connects you with someone who wants to listen"
       },
-      "topic": {
-        "title": "Someone who gets it",
-        "text": "Matched by the topics on your profile. If nobody fits within a minute or two, we widen the search."
+      "listen": {
+        "title": "I want to listen to someone",
+        "text": "Be there for someone who needs to share. Listen closely and without judging.",
+        "match": "Connects you with someone who needs to be heard"
       },
-      "volunteer": {
-        "title": "A Trained Volunteer only",
-        "text": "Someone who completed our course. A kind listener, not a therapist."
+      "mutual": {
+        "title": "Free conversation",
+        "text": "Mutual sharing: you both talk and listen to each other.",
+        "match": "Connects you with someone who chose free conversation"
       }
     },
-    "errors": {
-      "already_in_chat": "You’re already in a chat.",
-      "suspended": "Your account is suspended, so you can’t start a chat right now.",
-      "profile_incomplete": "Finish setting up your profile first.",
-      "unauthorized": "Please log in again."
+    "chooseFirst": "First choose how you’d like to talk.",
+    "accept": "I’ve read the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.",
+    "haveKey": "I have an access key",
+    "start": {
+      "talk": "Find someone to listen to me",
+      "listen": "Find someone to listen to",
+      "mutual": "Start a free conversation"
     },
-    "editProfile": "Set up profile",
-    "start": "Find someone",
-    "reminder": "You’re anonymous. Never share your name, location, school, workplace or contact details, and leave whenever you like.",
-    "waiting": "Looking for someone…",
-    "waitingVolunteer": "Looking for a volunteer…",
+    "startGeneric": "Choose a way of talking",
+    "waiting": {
+      "talk": "Looking for someone to listen to you…",
+      "listen": "Looking for someone who needs to be heard…",
+      "mutual": "Looking for someone to talk with…"
+    },
+    "partnersWaiting": {
+      "talk": "{count, plural, =0 {Nobody is waiting to listen right now. We’ll connect you as soon as someone arrives.} one {# person is waiting to listen.} other {# people are waiting to listen.}}",
+      "listen": "{count, plural, =0 {Nobody is waiting to be heard right now. We’ll connect you as soon as someone arrives.} one {# person is waiting to be heard.} other {# people are waiting to be heard.}}",
+      "mutual": "{count, plural, =0 {Nobody else is waiting for a free conversation right now.} one {# more person is waiting for a free conversation.} other {# more people are waiting for a free conversation.}}"
+    },
+    "longWait": "If things feel very heavy right now, you don’t have to wait: <link>see the helplines</link> or call 112.",
     "elapsed": "Waiting {time}",
-    "position": "You’re number {position} in line.",
-    "volunteersOnline": "{count, plural, =0 {No volunteers are free right now.} one {# volunteer is online.} other {# volunteers are online.}}",
-    "widened": "Nobody with your topics is free right now, so we’ve widened the search to anyone available.",
-    "stop": "Stop looking",
+    "stop": "Cancel search",
     "waitTip": "Keep this page open. You’ll be taken to the chat as soon as someone is found.",
+    "reminder": "You’re anonymous. Never share your name, location, school, workplace or contact details, and leave whenever you like.",
+    "breatheIn": "Breathe in",
+    "breatheOut": "Breathe out",
     "suspendedTitle": "Chatting is paused",
     "suspended": "Your account is suspended until {until}. You can chat again after that.",
     "inChatTitle": "You’re in a chat",
     "inChatText": "Finish or leave your current chat before starting a new one.",
     "backToChat": "Go back to the chat",
-    "volunteer": {
-      "title": "Volunteer mode",
-      "usage": "Today: {used} of {cap} minutes.",
-      "probation": "Probation: {count, plural, one {# reviewed chat} other {# reviewed chats}} left.",
-      "available": "Available to help",
-      "waiting": "You’re available. When someone asks for a volunteer, you’ll be taken to the chat.",
-      "capReached": "You’ve reached today’s limit. Thank you, now rest.",
-      "errors": {
-        "cap": "You’ve reached today’s limit.",
-        "generic": "You can’t switch to available right now."
-      }
-    },
-    "breatheIn": "Breathe in",
-    "breatheOut": "Breathe out"
+    "errors": {
+      "already_in_chat": "You’re already in a chat.",
+      "suspended": "You’re suspended, so you can’t start a chat right now.",
+      "unauthorized": "Your session expired. Reload the page.",
+      "volunteer_cap_reached": "You’ve reached today’s volunteer limit. You can listen again tomorrow.",
+      "invalid_mode": "Choose one of the three ways of talking."
+    }
   },
   "crisis": {
     "self": {
@@ -267,10 +260,6 @@
         "Ask how they’re feeling right now, and listen.",
         "Share the numbers below and suggest they call today."
       ]
-    },
-    "waiting": {
-      "title": "No volunteer is free right now",
-      "text": "We’ll keep looking. If you need to talk to someone urgently, these lines can help. In an emergency, call {number}."
     },
     "hide": "Hide",
     "allLines": "All helplines"
@@ -309,7 +298,6 @@
     "volunteer_revoked": "Your Trained Volunteer badge has been removed.",
     "volunteer_approved": "You’re now a Trained Volunteer. Thank you for helping!",
     "volunteer_rejected": "Your volunteer application wasn’t approved this time.",
-    "bracket_changed": "A moderator changed your age group.",
     "dismiss": "Got it"
   },
   "chat": {
@@ -328,7 +316,7 @@
     "reported": "Reported",
     "block": "Block",
     "leave": "Leave",
-    "rulesLabel": "Before you start",
+    "rulesLabel": "Welcome to SafeSpace",
     "rules": {
       "privacy": "Never share your name, location, school, workplace, or contact details.",
       "disclaimer": "This is peer support, not therapy or professional help.",
@@ -369,7 +357,14 @@
     "endedHint": "You can still rate or report this conversation for a few hours.",
     "newMessages": "{count, plural, one {# new message} other {# new messages}}",
     "enterHint": "Enter to send, Shift+Enter for a new line",
-    "privateHint": "Anonymous, deleted after 5 h of silence"
+    "privateHint": "Anonymous, deleted after 5 h of silence",
+    "roles": {
+      "talker": "You’re sharing: {handle} is listening",
+      "listener": "You’re listening: {handle} is sharing",
+      "mutual": "Free conversation: you both share and listen"
+    },
+    "newConversation": "Start a new conversation",
+    "rateOrReport": "Rate or report"
   },
   "safety": {
     "personalQuestion": "The other person asked something personal. You never have to share your age, school or where you live.",
@@ -411,7 +406,6 @@
       "personal_info": "Asked for or shared personal details",
       "threats": "Threats or violence",
       "off_platform": "Tried to move the chat somewhere else",
-      "age_concern": "I think they lied about their age",
       "volunteer_conduct": "A volunteer behaved badly",
       "spam": "Spam or advertising",
       "other": "Something else"
@@ -454,17 +448,10 @@
     "style": "Style:",
     "none": "nothing chosen",
     "language": "Language",
-    "ageGroup": "Age group",
-    "ageGroups": {
-      "under18": "Under 18",
-      "adult": "18 or older"
-    },
-    "ageGroupNote": "Only a moderator can change it.",
     "volunteer": {
       "title": "Become a Trained Volunteer",
       "titleVolunteer": "Trained Volunteer",
       "intro": "Read five short course pages and pass a quiz. A moderator then verifies your identity outside the chat system before you get the badge.",
-      "adultOnly": "Volunteering is open to people aged 18 or over.",
       "start": "Start the course",
       "continue": "Continue the course",
       "probation": "You’re on probation: your next {count, plural, one {# chat} other {# chats}} will be reviewed by a moderator.",
@@ -497,7 +484,6 @@
     "title": "Trained Volunteer course",
     "intro": "Five short pages and a quiz. You need {percent}% to pass. A moderator then verifies your identity outside the chat system. Your first {chats} chats as a volunteer are reviewed.",
     "badgeIntro": "Volunteers get this badge:",
-    "adultOnly": "Volunteering is open to people aged 18 or over.",
     "alreadyVolunteer": "You’re already a Trained Volunteer. Thank you!",
     "goHelp": "Go to volunteer mode",
     "awaiting": "You passed the quiz. Last step: a moderator verifies your identity outside this chat system. E-mail [volunteer contact e-mail] with your application code {code} to arrange a short check, for example a video call.",
@@ -559,7 +545,7 @@
         "title": "Staying on the platform",
         "paragraphs": [
           "Never move a conversation to another app, a phone call, e-mail or a meeting, even if the other person asks or it seems kind.",
-          "Contact outside the platform removes every safety layer: filters, reports, moderators and separate age groups.",
+          "Contact outside the platform removes every safety layer: filters, reports and moderators.",
           "If someone wants to keep talking, tell them they can start a new chat here any time.",
           "Every attempt to move a chat elsewhere is blocked and reviewed. For a volunteer, it means losing the badge."
         ]
@@ -682,20 +668,20 @@
         {
           "title": "1. Who we are",
           "paragraphs": [
-            "Tiho is run by [name of the organisation], a non-profit organisation registered in [country] under number [registration number], address [registered address]. Contact: [contact e-mail]."
+            "SafeSpace is run by [name of the organisation], a non-profit organisation registered in [country] under number [registration number], address [registered address]. Contact: [contact e-mail]."
           ]
         },
         {
           "title": "2. What the service is",
           "paragraphs": [
-            "Tiho is an anonymous peer-support chat. You can talk one-on-one with another user or with a Trained Volunteer.",
+            "SafeSpace is an anonymous peer-support chat. You can talk one-on-one with another user or with a Trained Volunteer.",
             "It is not therapy, medical care, legal advice or an emergency service. Trained Volunteers are not psychologists or therapists. If you or someone else is in danger, call 112."
           ]
         },
         {
           "title": "3. Who can use it",
           "paragraphs": [
-            "The service is open to all ages. When you start, you choose an age group (under 18, or 18 or older). It must be true. It decides who you can be matched with: people under 18 are only matched with other people under 18 or with Trained Volunteers.",
+            "The service is open to everyone. There are no accounts and we don’t ask for your age. Every conversation is strictly between two people, and all conversations go through the same, stricter safety filters designed to protect younger people too.",
             "In many EU countries, children below a certain age (between 13 and 16, depending on the country) need a parent’s or guardian’s consent for online services that process their data on the basis of consent. If that applies to you, please ask a parent or guardian before using the service. [To be confirmed by a lawyer for each target country.]"
           ]
         },
@@ -706,7 +692,7 @@
             "Don’t share or ask for personal details: names, addresses, schools, workplaces, phone numbers, e-mails, social media, photos.",
             "Don’t try to move conversations to other apps, calls or meetings.",
             "No sexual content, and nothing that sexualises anyone.",
-            "Don’t pretend to be someone else, lie about your age group, or use the service to advertise or recruit.",
+            "Don’t pretend to be someone else, or use the service to advertise or recruit.",
             "Don’t try to get around the safety filters."
           ]
         },
@@ -766,7 +752,7 @@
         {
           "title": "2. What we store and why",
           "items": [
-            "Identity: your age group and, if you create one, a hash of your access key (never the key itself). A strictly necessary cookie on your device keeps you signed in to this identity. Needed to provide the service and keep age groups apart.",
+            "Identity: if you create one, a hash of your access key (never the key itself). A strictly necessary cookie on your device keeps you signed in to this identity. Needed to provide the service.",
             "Profile: your generated name and avatar, the topics and style you pick, and total ratings. Shown to people you chat with.",
             "Chats: your messages, encrypted, for as long as the chat is active and until 5 hours after the last message, then deleted.",
             "Moderation: copies of reported or flagged chats, the text of blocked messages that triggered a flag, and reports. Deleted when the review closes or after [30] days, whichever comes first. A short record of the decision (without the conversation) is kept to handle repeat abuse.",
@@ -796,13 +782,13 @@
           "title": "6. Children and the age of digital consent",
           "paragraphs": [
             "Under GDPR Art. 8, each EU country sets an age of digital consent between 13 and 16. Below that age, consent-based processing of a child’s data needs the consent of a parent or guardian. In Bulgaria this age is [14 – to be confirmed]. Because our users come from different countries, [how parental consent is handled must be decided with a lawyer].",
-            "We keep under-18s in a separate matching pool, apply stricter safety filters in their chats, and collect no data that could identify them."
+            "Because we don’t ask for anyone’s age, every conversation goes through the stricter filters designed to protect younger people, and we collect no data that could identify anyone."
           ]
         },
         {
           "title": "7. Who can see your data",
           "items": [
-            "The person you’re chatting with sees your messages and your public profile, never your age group.",
+            "The person you’re chatting with sees your messages and your public profile.",
             "Moderators can see reported or flagged chats. Every time a moderator opens a conversation, it is recorded in an audit log.",
             "Service providers who process data for us: hosting [provider, country] and, if enabled, Cloudflare Turnstile for the bot check at sign-up [to be confirmed]."
           ]
@@ -830,7 +816,7 @@
     }
   },
   "admin": {
-    "title": "Tiho moderation",
+    "title": "SafeSpace moderation",
     "nav": {
       "label": "Moderation",
       "queue": "Queue",
@@ -875,7 +861,6 @@
         "personal_info": "Report: personal details",
         "threats": "Report: threats or violence",
         "off_platform": "Report: moving elsewhere",
-        "age_concern": "Report: lied about age",
         "volunteer_conduct": "Report: volunteer conduct",
         "spam": "Report: spam",
         "other": "Report: other"
@@ -885,13 +870,12 @@
       }
     },
     "flags": {
-      "minor": "Involves a minor",
       "volunteer": "Against a volunteer",
       "probation": "Probation"
     },
     "queue": {
       "title": "Moderation queue",
-      "intro": "Chats involving minors come first, then reports against volunteers.",
+      "intro": "Reports against volunteers come first, then the most serious flags.",
       "tabs": {
         "open": "Open",
         "closed": "Closed"
@@ -913,7 +897,6 @@
       },
       "stats": {
         "open": "Open cases",
-        "minors": "Involving minors",
         "volunteers": "Against volunteers",
         "applications": "Applications waiting"
       },
@@ -928,10 +911,6 @@
       "chatDeleted": "The original chat has been deleted.",
       "participants": "People in the chat",
       "deletedAccount": "deleted account",
-      "brackets": {
-        "under18": "under 18",
-        "adult": "adult"
-      },
       "volunteerInChat": "volunteer in this chat",
       "events": "Reports and flags",
       "sources": {
@@ -958,13 +937,14 @@
         "actioned": "Close, action taken"
       },
       "closed": "This case is closed.",
-      "subjectMarked": "Messages from the account under review are highlighted."
+      "subjectMarked": "Messages from the account under review are highlighted.",
+      "roles": {
+        "talker": "sharing",
+        "listener": "listening",
+        "mutual": "free conversation"
+      }
     },
     "user": {
-      "brackets": {
-        "under18": "Under 18",
-        "adult": "18 or older"
-      },
       "statuses": {
         "active": "active",
         "suspended": "suspended",
@@ -991,15 +971,13 @@
         "volunteerSuspend": "Suspend badge",
         "volunteerRevoke": "Revoke badge",
         "volunteerReinstate": "Reinstate badge",
-        "identity": "Show verified identity",
-        "bracket": "Change age group to {bracket}"
+        "identity": "Show verified identity"
       },
       "confirm": {
         "suspend": "Suspend {handle}? Any chat they’re in ends now.",
         "ban": "Ban {handle}? They are signed out everywhere and any chat ends now.",
         "volunteerSuspend": "Suspend {handle}’s volunteer badge?",
-        "volunteerRevoke": "Revoke {handle}’s volunteer badge?",
-        "bracket": "Change {handle}’s age group? They leave their current pool immediately."
+        "volunteerRevoke": "Revoke {handle}’s volunteer badge?"
       },
       "done": {
         "warn": "Warning sent.",
@@ -1007,12 +985,17 @@
         "unsuspend": "Suspension lifted.",
         "ban": "Account banned.",
         "unban": "Ban lifted.",
-        "age_bracket": "Age group changed.",
         "volunteer_suspend": "Badge suspended.",
         "volunteer_revoke": "Badge revoked.",
         "volunteer_reinstate": "Badge reinstated."
       },
-      "identityNote": "Verified identity (viewing this was recorded in the audit log)"
+      "identityNote": "Verified identity (viewing this was recorded in the audit log)",
+      "identityFields": {
+        "legalName": "Legal name",
+        "verificationMethod": "Verification method",
+        "reference": "Note",
+        "verifiedAt": "Verified on"
+      }
     },
     "userPage": {
       "back": "Back to the queue",
@@ -1040,7 +1023,7 @@
       "modules": "{count} of 5 pages read",
       "review": "Review",
       "adminOnly": "An admin must approve",
-      "verifyNote": "Record only what you verified. Don’t enter document numbers or copies of documents.",
+      "verifyNote": "Record only what you verified, including that the person is an adult. Don’t enter document numbers or copies of documents.",
       "legalName": "Verified legal name",
       "method": "How was identity verified?",
       "methods": {
@@ -1082,8 +1065,7 @@
           "suspend": "Suspended",
           "unsuspend": "Lifted suspension",
           "ban": "Banned",
-          "unban": "Lifted ban",
-          "change_age_bracket": "Changed age group"
+          "unban": "Lifted ban"
         },
         "volunteer": {
           "suspend": "Suspended badge",
@@ -1099,30 +1081,6 @@
       },
       "more": "Load older entries"
     }
-  },
-  "start": {
-    "title": "Start talking",
-    "intro": "No sign-up and no names. Just tell us your age group, so we know who you can be matched with.",
-    "promises": [
-      "Nobody sees who you are: you get a made-up name and a shape.",
-      "Chats are deleted for good 5 hours after the last message.",
-      "Under-18s only meet other under-18s or trained volunteers."
-    ],
-    "age": "How old are you?",
-    "ageOptions": {
-      "under18": "Under 18",
-      "adult": "18 or older"
-    },
-    "ageMeans": {
-      "under18": "You’ll meet other under-18s and trained volunteers.",
-      "adult": "You’ll meet other adults and trained volunteers."
-    },
-    "ageHint": "Please be honest: it keeps younger people safe. We never ask for your exact age, and you can’t change your group later.",
-    "ageRequired": "Choose your age group.",
-    "accept": "I’ve read the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.",
-    "submit": "Start",
-    "starting": "Starting…",
-    "restore": "Been here before on another device? <link>Use your access key</link>"
   },
   "restore": {
     "title": "Use your access key",

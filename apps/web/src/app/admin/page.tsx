@@ -13,7 +13,6 @@ interface CaseRow {
   kind: string;
   priority: number;
   reasons: string[];
-  involvesMinor: boolean;
   againstVolunteer: boolean;
   createdAt: string;
   closedAt: string | null;
@@ -25,7 +24,6 @@ interface CaseRow {
 
 interface Summary {
   open: number;
-  minors: number;
   volunteers: number;
   applications: number;
   oldest: string | null;
@@ -54,7 +52,6 @@ export default function QueuePage() {
   const stats = summary
     ? [
         { label: t('stats.open'), value: summary.open, tone: 'text-ink' },
-        { label: t('stats.minors'), value: summary.minors, tone: summary.minors ? 'text-ember' : 'text-ink' },
         { label: t('stats.volunteers'), value: summary.volunteers, tone: summary.volunteers ? 'text-sun-ink' : 'text-ink' },
         { label: t('stats.applications'), value: summary.applications, tone: 'text-ink', href: '/admin/applications' },
       ]
@@ -83,7 +80,7 @@ export default function QueuePage() {
       </div>
 
       {summary && (
-        <dl className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <dl className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
           {stats.map((s) => {
             const body = (
               <>
@@ -144,7 +141,7 @@ export default function QueuePage() {
                     </Link>
                   </td>
                   <td className="px-4 py-3.5">
-                    <Flags involvesMinor={c.involvesMinor} againstVolunteer={c.againstVolunteer} kind={c.kind} />
+                    <Flags againstVolunteer={c.againstVolunteer} kind={c.kind} />
                     <span className="mt-1.5 flex flex-wrap gap-1.5">
                       {c.reasons.map((r) => (
                         <span key={r} className="rounded-lg bg-fog px-2 py-0.5">

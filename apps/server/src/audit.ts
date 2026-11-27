@@ -15,7 +15,6 @@ export type AuditAction =
   | 'user.unsuspend'
   | 'user.ban'
   | 'user.unban'
-  | 'user.change_age_bracket'
   | 'volunteer.suspend'
   | 'volunteer.revoke'
   | 'volunteer.reinstate'

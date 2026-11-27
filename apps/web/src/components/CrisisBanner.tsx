@@ -8,7 +8,7 @@ import { HelplineList, emergencyNumber } from './Helplines';
  * Shown when a message suggests self-harm or danger: to the writer ("self")
  * and to the other person ("partner"), with a note on responding supportively.
  */
-export function CrisisBanner({ audience, onHide }: { audience: 'self' | 'partner' | 'waiting'; onHide?: () => void }) {
+export function CrisisBanner({ audience, onHide }: { audience: 'self' | 'partner'; onHide?: () => void }) {
   const t = useTranslations('crisis');
   const number = emergencyNumber();
   return (

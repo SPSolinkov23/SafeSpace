@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
-import type { Avatar as AvatarData } from '@liberhack/shared';
+import type { Avatar as AvatarData } from '@safespace/shared';
 import { Avatar } from '@/components/Avatar';
 import { Footer } from '@/components/Footer';
 import { StartButtons } from '@/components/StartButton';
+import { ModeCards } from '@/components/ModeCards';
 import { Icon, type IconName } from '@/components/Icon';
 
 const LEFT: AvatarData = { color: '#5B8C85', shape: 'leaf' };
@@ -25,7 +26,6 @@ export default async function LandingPage() {
   const t = await getTranslations('landing');
   const demo = t.raw('demo.lines') as string[];
   const trust = t.raw('trust') as string[];
-  const steps = t.raw('steps.items') as Array<{ title: string; text: string }>;
   const isList = t.raw('is.items') as string[];
   const isNotList = t.raw('isNot.items') as string[];
   const safety = t.raw('safety.items') as Array<{ title: string; text: string }>;
@@ -94,20 +94,15 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* How it works: a real sequence, so it is numbered. */}
-      <section aria-labelledby="steps" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <h2 id="steps" className="text-2xl font-semibold tracking-tight sm:text-3xl">
-          {t('steps.title')}
+      {/* The three ways to talk: each card opens the chat entry screen with that mode chosen. */}
+      <section aria-labelledby="modes" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <h2 id="modes" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+          {t('modes.title')}
         </h2>
-        <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
-          {steps.map((step, i) => (
-            <li key={step.title} className="relative">
-              <span className="text-[3.25rem] font-[680] leading-none tracking-tight text-lagoon/30 tabular-nums">{i + 1}</span>
-              <h3 className="mt-2 text-lg font-semibold">{step.title}</h3>
-              <p className="mt-1.5 max-w-[34ch] leading-relaxed text-slate">{step.text}</p>
-            </li>
-          ))}
-        </ol>
+        <p className="mt-3 max-w-prose leading-relaxed text-slate">{t('modes.text')}</p>
+        <div className="mt-8">
+          <ModeCards linkPrefix="/talk?mode=" />
+        </div>
       </section>
 
       {/* What it is / isn't */}

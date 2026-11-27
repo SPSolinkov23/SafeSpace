@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Suspense, useEffect, useState } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import type { ChatState } from '@liberhack/shared';
+import type { ChatState } from '@safespace/shared';
 import { api, ApiError } from '@/lib/api';
 import { useRequireUser } from '@/lib/session';
 import { useErrorText } from '@/lib/use-error';

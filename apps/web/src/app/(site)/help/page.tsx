@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { getHelplines } from '@liberhack/shared';
+import { getHelplines } from '@safespace/shared';
 import { HelplineList } from '@/components/Helplines';
 import { Footer } from '@/components/Footer';
 

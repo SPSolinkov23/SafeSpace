@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useTranslations } from 'next-intl';
-import { REPORT_NOTE_MAX, REPORT_REASONS, type ReportReason } from '@liberhack/shared';
+import { REPORT_NOTE_MAX, REPORT_REASONS, type ReportReason } from '@safespace/shared';
 import { api } from '@/lib/api';
 import { useErrorText } from '@/lib/use-error';
 

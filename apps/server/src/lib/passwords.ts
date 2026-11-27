@@ -18,6 +18,6 @@ export async function verifySecret(hash: string, secret: string): Promise<boolea
 // response time the same, so attackers can't probe which usernames exist.
 let dummyHash: Promise<string> | null = null;
 export async function burnVerifyTime(secret: string): Promise<void> {
-  dummyHash ??= hashSecret('liberhack-dummy-password');
+  dummyHash ??= hashSecret('safespace-dummy-password');
   await verifySecret(await dummyHash, secret);
 }

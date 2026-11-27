@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers';
 import { getRequestConfig } from 'next-intl/server';
-import { DEFAULT_LOCALE, LOCALES, type Locale } from '@liberhack/shared';
+import { DEFAULT_LOCALE, LOCALES, type Locale } from '@safespace/shared';
 
 export const LOCALE_COOKIE = 'NEXT_LOCALE';
 

@@ -3,10 +3,9 @@ import {
   generateAvatar,
   generateHandle,
   isTopic,
-  type AgeBracket,
   type MeResponse,
   type SupportStyle,
-} from '@liberhack/shared';
+} from '@safespace/shared';
 import type pg from 'pg';
 import { one, query, tx } from '../db';
 import { accessKeyHash, randomInt, recoveryCode } from '../lib/crypto';
@@ -14,7 +13,7 @@ import { HttpError } from '../lib/http';
 import { createUserSession, type AuthUser } from '../auth/sessions';
 import { endAllChatsFor, getActiveChatId } from '../chat/service';
 import { leaveQueue } from '../matching/queue';
-import { deleteIdentity, getApplicationState, getVolunteerState, setAvailability } from '../volunteers/service';
+import { deleteIdentity, getApplicationState, getVolunteerState } from '../volunteers/service';
 import { disconnectUser } from '../realtime/emit';
 import { unseenNotices } from './notices';
 import { PROFILE_JOIN, PROFILE_SELECT, toPublicProfile, type ProfileRow } from './profile';
@@ -29,9 +28,9 @@ async function uniqueHandle(client: pg.PoolClient, userId: string | null): Promi
 }
 
 /** "Start talking": a new anonymous identity. No username, no password. */
-export async function startAnonymous(ageBracket: AgeBracket) {
+export async function startAnonymous() {
   return tx(async (client) => {
-    const user = await one<{ id: string }>(`INSERT INTO users (age_bracket) VALUES ($1) RETURNING id`, [ageBracket], client);
+    const user = await one<{ id: string }>(`INSERT INTO users DEFAULT VALUES RETURNING id`, [], client);
     const avatar = generateAvatar(randomInt);
     await query(
       `INSERT INTO profiles (user_id, handle, avatar_color, avatar_shape) VALUES ($1, $2, $3, $4)`,
@@ -70,7 +69,6 @@ export async function getMe(user: AuthUser): Promise<MeResponse> {
   if (!profileRow || !account) throw new HttpError(401, 'unauthorized');
   return {
     account: {
-      ageBracket: user.ageBracket,
       status: user.status,
       suspendedUntil: user.suspendedUntil?.toISOString() ?? null,
       createdAt: account.created_at.toISOString(),
@@ -107,7 +105,6 @@ export async function rerollIdentity(userId: string) {
 /** "Forget me": permanently deletes the identity and everything attached to it. */
 export async function deleteAccount(userId: string): Promise<void> {
   await leaveQueue(userId);
-  await setAvailability(userId, false).catch(() => {});
   await endAllChatsFor(userId, 'account_deleted');
   await deleteIdentity(userId);
   await query(`DELETE FROM users WHERE id = $1`, [userId]);

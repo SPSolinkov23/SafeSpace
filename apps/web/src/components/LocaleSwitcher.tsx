@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { LOCALES } from '@liberhack/shared';
+import { LOCALES } from '@safespace/shared';
 
 export function LocaleSwitcher({ className = '' }: { className?: string }) {
   const locale = useLocale();

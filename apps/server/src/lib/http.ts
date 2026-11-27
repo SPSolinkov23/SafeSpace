@@ -1,5 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
-import type { ErrorCode } from '@liberhack/shared';
+import type { ErrorCode } from '@safespace/shared';
 import { z } from 'zod';
 
 /** Errors carry a machine-readable code; the browser translates it. */

@@ -4,7 +4,7 @@
  * server uses the Redis adapter).
  */
 import type { Server } from 'socket.io';
-import type { ClientToServerEvents, ServerToClientEvents } from '@liberhack/shared';
+import type { ClientToServerEvents, ServerToClientEvents } from '@safespace/shared';
 
 type IO = Server<ClientToServerEvents, ServerToClientEvents>;
 let io: IO | null = null;

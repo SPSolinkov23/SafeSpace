@@ -52,7 +52,7 @@ export function Header() {
             </>
           )}
           {!loading && !me && (
-            <Link href="/start" className="btn btn-primary btn-small">
+            <Link href="/talk" className="btn btn-primary btn-small">
               {t('nav.start')}
             </Link>
           )}

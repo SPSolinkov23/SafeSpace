@@ -4,15 +4,15 @@ services:
   postgres:
     image: postgres:17-alpine
     environment:
-      POSTGRES_USER: liberhack
-      POSTGRES_PASSWORD: liberhack
-      POSTGRES_DB: liberhack
+      POSTGRES_USER: safespace
+      POSTGRES_PASSWORD: safespace
+      POSTGRES_DB: safespace
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U liberhack -d liberhack"]
+      test: ["CMD-SHELL", "pg_isready -U safespace -d safespace"]
       interval: 3s
       timeout: 3s
       retries: 20
@@ -39,7 +39,7 @@ services:
       - path: .env
         required: false
     environment:
-      DATABASE_URL: postgres://liberhack:liberhack@postgres:5432/liberhack
+      DATABASE_URL: postgres://safespace:safespace@postgres:5432/safespace
       REDIS_URL: redis://redis:6379
       WEB_ORIGIN: http://localhost:8080
     depends_on:

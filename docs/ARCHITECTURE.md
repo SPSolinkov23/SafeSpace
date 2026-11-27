@@ -1,6 +1,6 @@
 # Architecture
 
-Tiho (working name) is an anonymous, one-on-one peer-support chat. This document is
+SafeSpace (working name) is an anonymous, one-on-one peer-support chat. This document is
 the "propose the schema and folder structure first" step from `PROMPT.md`.
 
 ## Stack
@@ -10,14 +10,14 @@ the "propose the schema and folder structure first" step from `PROMPT.md`.
 | Web | Next.js 16 (App Router), React 19, Tailwind 4, next-intl 4 | Calm, mobile-first UI; all text in `apps/web/messages/*.json` (Bulgarian default, English) |
 | API | Node.js + Express 5 + Socket.IO 4 (TypeScript, run with `tsx`) | REST for pages, WebSockets for chat, matching and volunteer availability |
 | Database | PostgreSQL 17 | Accounts, chats, messages, moderation |
-| Ephemeral state | Redis 7 (no persistence) | Matching queues (one per age pool), rate limits with hashed IPs, strike counters, Socket.IO adapter |
+| Ephemeral state | Redis 7 (no persistence) | Matching queues (one per mode: talk / listen / mutual), rate limits with hashed IPs, strike counters, Socket.IO adapter |
 | Jobs | BullMQ | One repeatable "sweep" job: expiry warnings, deletion, retention purge |
 | Dev / deploy | Docker Compose (+ Caddy for HTTPS) | `docker compose up -d postgres redis` for development |
 
 ## Folder structure
 
 ```
-LiberHack/
+SafeSpace/
 ├─ PROMPT.md                     the brief
 ├─ docker-compose.yml, Caddyfile, .env.example
 ├─ docs/                         this file, STEPS.md (build notes + decisions)
@@ -58,7 +58,7 @@ LiberHack/
 
 | Table | Holds | Notes |
 | --- | --- | --- |
-| `users` | anonymous identity: **age_bracket**, status, suspended_until, optional `access_key_hash` | No username, password, e-mail, phone, birth date or IP (migration `002_accountless.sql`). Trigger blocks age-bracket changes unless an admin transaction sets `app.admin_bracket_change` |
+| `users` | anonymous identity: status, suspended_until, optional `access_key_hash` (no age; migration `003`) | No username, password, e-mail, phone, birth date or IP (migration `002_accountless.sql`). Trigger blocks age-bracket changes unless an admin transaction sets `app.admin_bracket_change` |
 | `profiles` | public face: generated handle, avatar colour + shape, can_help / needs_help topic slugs, style, setup_done, **aggregate** ratings | No bio, no free text. Ratings are counters only, so no record of who talked to whom survives |
 | `sessions` / `admin_sessions` | SHA-256 of the cookie token, expiry | Admin sessions are separate and short (8 h) |
 | `blocks` | blocker → blocked | "Never match these two again" |
@@ -76,18 +76,22 @@ LiberHack/
 | `volunteer_usage` | seconds volunteered per day | Daily cap |
 | `restricted.volunteer_identities` | **separate schema**, identity encrypted with its own key, linked by `HMAC(key, user_id)` | Without the HMAC key nobody can tell which account an identity belongs to |
 
-### How age pools are modelled
+### How the three modes and one-on-one chats are modelled
 
-1. `users.age_bracket` is chosen once when someone starts (`under18` / `adult`). There is no endpoint to
-   change it; the only path is the admin action, and a database trigger refuses any other update.
-2. Matching keeps **one Redis queue per bracket** (`mq:pool:under18`, `mq:pool:adult`) plus one
-   queue for "Trained Volunteer only". `matching/pairing.ts` (pure, unit-tested) only pairs
-   peers from the same bracket. A volunteer must be an adult with an active badge, and badge
-   holders on probation are kept away from minors unless `PROBATION_VOLUNTEERS_WITH_MINORS=true`.
-3. `createMatch` re-checks the rule, and a trigger on `chat_participants` refuses any chat that
-   mixes an under-18 user with an adult who is not that chat's certified volunteer.
-4. `chats.involves_minor` switches the filters to strict mode. The other person's bracket is
-   never sent to the browser.
+Migration `003_modes_without_ages.sql` removed age groups everywhere (column, triggers, chat and case
+flags) and introduced:
+
+* three Redis queues, `mq:talk`, `mq:listen`, `mq:mutual`;
+* `chats.kind` = `support` (one talker + one listener) or `mutual` (two people in free conversation);
+* `chat_participants.role` = `talker` / `listener` / `mutual`;
+* a trigger, `enforce_one_on_one`, that refuses a third participant and any role mix other than
+  talker + listener or mutual + mutual.
+
+`matching/pairing.ts` (pure, unit-tested) pairs `talk` with `listen` and `mutual` with `mutual`,
+oldest-first, preferring the best topic fit (the talker's needs against the listener's strengths).
+Blocked pairs and the last partner are skipped, and only people with an open connection are matched.
+A listener with a valid Trained Volunteer badge becomes the chat's volunteer (badge, probation review,
+daily cap). Because ages are unknown, every chat uses the stricter filter rules (`FILTER_MODE=strict`).
 
 ### How volunteer status is modelled
 
@@ -131,14 +135,14 @@ social handles, street addresses, soft warnings, grooming categories and crisis 
 
 ## Identity without accounts
 
-There is no sign-up. `POST /api/auth/start` (age group + terms + captcha) creates an anonymous
+There is no sign-up. `POST /api/auth/start` (terms + captcha, no age) creates an anonymous
 `users` row and a session cookie. That cookie *is* the identity. `POST /api/me/access-key`
 creates a random key (shown once, only its SHA-256 is stored), and `POST /api/auth/restore`
 uses it to bring the identity to another device. Volunteers must have a key, because their verified
 badge must survive a cleared browser. "Forget me" deletes the identity outright.
 
 Trade-off, stated plainly: without accounts, someone who clears their cookies starts over with a
-new identity. That is also a way around a ban, and a way to choose a different age group. The
+new identity. That is also a way around a ban. The
 captcha and the hashed-IP rate limit on `/start` slow this down. Moderation acts on the identity
 in front of it, and repeat offenders reappear in the queue through the filters and reports.
 

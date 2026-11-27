@@ -5,7 +5,7 @@
  * The copy is deleted when the case is closed or when `retain_until` passes.
  */
 import type pg from 'pg';
-import type { ReportReason } from '@liberhack/shared';
+import type { ReportReason } from '@safespace/shared';
 import { config } from '../config';
 import { one, query, tx } from '../db';
 import { decrypt, decryptJson, encrypt, encryptJson } from '../lib/crypto';
@@ -23,7 +23,6 @@ interface CaseRow {
   kind: CaseKind;
   chat_id: string | null;
   subject_user_id: string | null;
-  involves_minor: boolean;
   against_volunteer: boolean;
   priority: number;
   reasons: string[];
@@ -40,9 +39,9 @@ interface CaseRow {
 async function captureSnapshot(client: pg.PoolClient, caseId: string, chatId: string): Promise<boolean> {
   const chat = await getChat(chatId, client);
   if (!chat) return false;
-  const parts = await query<{ user_id: string; handle: string | null; age_bracket: string }>(
-    `SELECT cp.user_id, p.handle, u.age_bracket
-       FROM chat_participants cp JOIN users u ON u.id = cp.user_id LEFT JOIN profiles p ON p.user_id = cp.user_id
+  const parts = await query<{ user_id: string; handle: string | null; role: string }>(
+    `SELECT cp.user_id, p.handle, cp.role
+       FROM chat_participants cp LEFT JOIN profiles p ON p.user_id = cp.user_id
       WHERE cp.chat_id = $1`,
     [chatId],
     client,
@@ -51,7 +50,7 @@ async function captureSnapshot(client: pg.PoolClient, caseId: string, chatId: st
   const participants = parts.rows.map((p) => ({
     userId: p.user_id,
     handle: p.handle,
-    ageBracket: p.age_bracket,
+    role: p.role,
     isVolunteer: chat.volunteer_id === p.user_id,
   }));
   const transcript = messages.map((m) => ({ senderId: m.senderId, text: m.text, at: m.at.toISOString() }));
@@ -84,10 +83,10 @@ export async function flagChat(input: {
     if (!chat) return null;
 
     await query(
-      `INSERT INTO moderation_cases (kind, chat_id, subject_user_id, involves_minor, retain_until)
-       VALUES ($1, $2, $3, $4, now() + make_interval(days => $5))
+      `INSERT INTO moderation_cases (kind, chat_id, subject_user_id, retain_until)
+       VALUES ($1, $2, $3, now() + make_interval(days => $4))
        ON CONFLICT (chat_id, kind) WHERE status = 'open' AND chat_id IS NOT NULL DO NOTHING`,
-      [kind, input.chatId, input.subjectUserId, chat.involves_minor, config.moderation.maxRetentionDays],
+      [kind, input.chatId, input.subjectUserId, config.moderation.maxRetentionDays],
       client,
     );
     const c = await one<CaseRow>(
@@ -111,7 +110,6 @@ export async function flagChat(input: {
     const count = await one<{ n: number }>(`SELECT count(*)::int AS n FROM case_events WHERE case_id = $1`, [c.id], client);
     const priority = computePriority({
       kind,
-      involvesMinor: c.involves_minor,
       againstVolunteer,
       reasons,
       eventCount: count?.n ?? 1,
@@ -188,7 +186,7 @@ async function checkReportThreshold(userId: string, chatId: string): Promise<voi
 
 export async function listCases(status: 'open' | 'closed', limit = 100) {
   const res = await query(
-    `SELECT c.id, c.kind, c.priority, c.reasons, c.involves_minor, c.against_volunteer, c.status,
+    `SELECT c.id, c.kind, c.priority, c.reasons, c.against_volunteer, c.status,
             c.created_at, c.updated_at, c.closed_at, c.resolution, c.subject_user_id,
             p.handle AS subject_handle,
             (SELECT count(*)::int FROM case_events e WHERE e.case_id = c.id) AS event_count,
@@ -204,7 +202,6 @@ export async function listCases(status: 'open' | 'closed', limit = 100) {
     kind: r.kind,
     priority: r.priority,
     reasons: r.reasons,
-    involvesMinor: r.involves_minor,
     againstVolunteer: r.against_volunteer,
     status: r.status,
     createdAt: r.created_at,
@@ -242,7 +239,6 @@ export async function getCase(caseId: string) {
     chatId: c.chat_id,
     chatStillExists,
     subjectUserId: c.subject_user_id,
-    involvesMinor: c.involves_minor,
     againstVolunteer: c.against_volunteer,
     priority: c.priority,
     reasons: c.reasons,
@@ -279,7 +275,7 @@ export async function openCaseContent(caseId: string) {
   const handles = new Map((snap?.participants ?? []).map((p) => [p.userId, p.handle]));
   const transcript = snap
     ? decryptJson<Array<{ senderId: string | null; text: string; at: string }>>(snap.transcript_enc).map((m) => ({
-        sender: m.senderId ? handles.get(m.senderId) ?? 'deleted account' : 'deleted account',
+        sender: m.senderId ? handles.get(m.senderId) ?? null : null,
         senderId: m.senderId,
         text: m.text,
         at: m.at,

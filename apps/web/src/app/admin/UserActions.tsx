@@ -5,14 +5,13 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { api } from '@/lib/api';
 import { useErrorText } from '@/lib/use-error';
 import { Avatar } from '@/components/Avatar';
-import type { AvatarShape } from '@liberhack/shared';
+import type { AvatarShape } from '@safespace/shared';
 import { useAdmin } from './AdminShell';
 
 export interface UserSummary {
   id: string;
   handle: string;
   avatar: { color: string; shape: AvatarShape };
-  ageBracket: 'under18' | 'adult';
   status: 'active' | 'suspended' | 'banned';
   suspendedUntil: string | null;
   createdAt: string;
@@ -31,7 +30,6 @@ type Action =
   | { action: 'unsuspend' }
   | { action: 'ban' }
   | { action: 'unban' }
-  | { action: 'age_bracket'; bracket: 'under18' | 'adult' }
   | { action: 'volunteer_suspend' }
   | { action: 'volunteer_revoke' }
   | { action: 'volunteer_reinstate' };
@@ -39,6 +37,7 @@ type Action =
 /** Account summary + every moderation action. Each action is audit-logged by the server. */
 export function UserActions({ user, caseId, onChange }: { user: UserSummary; caseId?: string; onChange: (u: UserSummary) => void }) {
   const t = useTranslations('admin.user');
+  const tm = useTranslations('admin.applications');
   const format = useFormatter();
   const errorText = useErrorText();
   const admin = useAdmin();
@@ -83,7 +82,7 @@ export function UserActions({ user, caseId, onChange }: { user: UserSummary; cas
         <div className="min-w-0 flex-1">
           <p className="text-lg font-semibold">{user.handle}</p>
           <p className="text-sm text-slate">
-            {t(`brackets.${user.ageBracket}`)}, {t(`statuses.${user.status}`)}
+            {t(`statuses.${user.status}`)}
             {user.suspendedUntil && ` (${format.dateTime(new Date(user.suspendedUntil), { dateStyle: 'short', timeStyle: 'short' })})`}
             {user.volunteerStatus && `, ${t(`volunteer.${user.volunteerStatus}`)}`}
           </p>
@@ -173,28 +172,19 @@ export function UserActions({ user, caseId, onChange }: { user: UserSummary; cas
         </div>
       )}
 
-      {isAdmin && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            className="btn btn-quiet btn-small"
-            disabled={busy}
-            onClick={() =>
-              run({ action: 'age_bracket', bracket: user.ageBracket === 'adult' ? 'under18' : 'adult' }, 'confirm.bracket')
-            }
-          >
-            {t('actions.bracket', { bracket: t(`brackets.${user.ageBracket === 'adult' ? 'under18' : 'adult'}`) })}
-          </button>
-        </div>
-      )}
-
       {identity && (
         <dl className="notice notice-warn mt-4 grid gap-1 text-sm">
           <p className="font-semibold">{t('identityNote')}</p>
           {Object.entries(identity).map(([k, v]) => (
             <div key={k}>
-              <dt className="inline text-sun-ink/80">{k}: </dt>
-              <dd className="inline">{v}</dd>
+              <dt className="inline text-sun-ink/80">{t.has(`identityFields.${k}`) ? t(`identityFields.${k}`) : k}: </dt>
+              <dd className="inline">
+                {k === 'verificationMethod' && tm.has(`methods.${v}`)
+                  ? tm(`methods.${v}`)
+                  : k === 'verifiedAt'
+                    ? format.dateTime(new Date(v), { dateStyle: 'medium', timeStyle: 'short' })
+                    : v}
+              </dd>
             </div>
           ))}
         </dl>

@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import type { MeResponse } from '@liberhack/shared';
+import type { MeResponse } from '@safespace/shared';
 import { api, ApiError } from './api';
 
 interface SessionState {
@@ -48,17 +48,14 @@ export function useSession() {
   return useContext(SessionContext);
 }
 
-/** For pages that need an identity: sends newcomers to /start, and fresh identities to /profile first. */
-export function useRequireUser(options: { allowIncompleteProfile?: boolean } = {}) {
+/** For pages that need an identity: newcomers go to the chat entry screen (/talk). The profile is optional. */
+export function useRequireUser(_options: { allowIncompleteProfile?: boolean } = {}) {
   const { me, loading } = useSession();
   const router = useRouter();
-  const allowIncomplete = options.allowIncompleteProfile ?? false;
 
   useEffect(() => {
-    if (loading) return;
-    if (!me) router.replace('/start');
-    else if (!allowIncomplete && !me.profile.setupDone) router.replace('/profile');
-  }, [loading, me, allowIncomplete, router]);
+    if (!loading && !me) router.replace('/talk');
+  }, [loading, me, router]);
 
-  return { me, ready: !loading && me !== null && (allowIncomplete || me.profile.setupDone) };
+  return { me, ready: !loading && me !== null };
 }

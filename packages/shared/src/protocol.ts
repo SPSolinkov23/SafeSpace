@@ -3,10 +3,9 @@
  *
  * Privacy rule: internal account ids are never sent to the browser. A person
  * only ever sees the other side's handle, avatar, tags, style, trust signals
- * and (if certified) the Trained Volunteer badge. The other person's age
- * bracket is never sent.
+ * and (if certified) the Trained Volunteer badge.
  */
-import type { AgeBracket, MatchMode, ReportReason, SupportStyle } from './constants';
+import type { ChatKind, ChatRole, MatchMode, ReportReason, SupportStyle } from './constants';
 import type { Avatar } from './avatar';
 import type { Topic } from './topics';
 
@@ -25,7 +24,6 @@ export type ErrorCode =
   | 'chat_expired'
   | 'chat_ended'
   | 'already_in_chat'
-  | 'adult_only'
   | 'already_volunteer'
   | 'application_exists'
   | 'training_incomplete'
@@ -61,7 +59,6 @@ export interface VolunteerState {
   dailyCapMinutes: number;
   maxDailyCapMinutes: number;
   usedMinutesToday: number;
-  available: boolean;
 }
 
 export type ApplicationStatus = 'training' | 'awaiting_review' | 'approved' | 'rejected';
@@ -77,7 +74,7 @@ export interface ApplicationState {
   retryAvailableAt: string | null;
 }
 
-export type NoticeKind = 'warning' | 'suspension' | 'ban' | 'volunteer_suspended' | 'volunteer_revoked' | 'volunteer_approved' | 'volunteer_rejected' | 'bracket_changed';
+export type NoticeKind = 'warning' | 'suspension' | 'ban' | 'volunteer_suspended' | 'volunteer_revoked' | 'volunteer_approved' | 'volunteer_rejected';
 
 export interface Notice {
   id: string;
@@ -88,7 +85,6 @@ export interface Notice {
 
 export interface MeResponse {
   account: {
-    ageBracket: AgeBracket;
     status: 'active' | 'suspended' | 'banned';
     suspendedUntil: string | null;
     createdAt: string;
@@ -113,7 +109,10 @@ export type ChatEndReason = 'left' | 'blocked' | 'moderation' | 'account_deleted
 
 export interface ChatState {
   id: string;
-  mode: MatchMode;
+  /** support = one person shares, the other listens; mutual = both share and listen. */
+  kind: ChatKind;
+  myRole: ChatRole;
+  partnerRole: ChatRole;
   status: 'active' | 'ended';
   endReason: ChatEndReason | null;
   iLeft: boolean;
@@ -161,16 +160,13 @@ export type SendResult =
 export interface QueueStatus {
   mode: MatchMode;
   waitingSince: string;
-  /** Position among people waiting for a volunteer (1 = next). */
-  position: number | null;
-  volunteersOnline: number | null;
-  /** Topic search widened to anyone in the pool. */
-  widened: boolean;
+  /** How many people are waiting in the mode that matches yours (0 = you're next for the first who arrives). */
+  partnersWaiting: number;
 }
 
 export type QueueJoinResult =
   | { ok: true; status: QueueStatus }
-  | { ok: false; error: 'already_in_chat' | 'suspended' | 'profile_incomplete' | 'unauthorized'; chatId?: string };
+  | { ok: false; error: 'already_in_chat' | 'suspended' | 'unauthorized' | 'volunteer_cap_reached' | 'invalid_mode'; chatId?: string };
 
 export interface SafetyEvent {
   chatId: string;
@@ -203,10 +199,6 @@ export interface ClientToServerEvents {
     ack: (res: SendResult) => void,
   ) => void;
   'chat:typing': (data: { chatId: string }) => void;
-  'volunteer:availability': (
-    data: { available: boolean },
-    ack: (res: { ok: true; state: VolunteerState } | { ok: false; error: string }) => void,
-  ) => void;
 }
 
 export interface ReportRequest {

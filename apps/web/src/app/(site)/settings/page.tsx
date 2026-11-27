@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import type { MeResponse, VolunteerState } from '@liberhack/shared';
+import type { MeResponse, VolunteerState } from '@safespace/shared';
 import { api } from '@/lib/api';
 import { useRequireUser, useSession } from '@/lib/session';
 import { useErrorText } from '@/lib/use-error';
@@ -102,9 +102,6 @@ export default function SettingsPage() {
 
         <Section id="language" icon="chat" title={t('language')}>
           <LocaleSwitcher className="inline-flex" />
-          <p className="hint mt-3">
-            {t('ageGroup')}: <span className="font-medium text-ink">{t(`ageGroups.${me.account.ageBracket}`)}</span>. {t('ageGroupNote')}
-          </p>
         </Section>
 
         <VolunteerSection me={me} onChange={refresh} />
@@ -175,9 +172,7 @@ function VolunteerSection({ me, onChange }: { me: MeResponse; onChange: () => Pr
       )}
       {v && (v.status === 'suspended' || v.status === 'revoked') && <p className="notice notice-warn">{t(`status.${v.status}`)}</p>}
 
-      {!v && me.account.ageBracket === 'under18' && <p className="text-slate">{t('adultOnly')}</p>}
-
-      {!v && me.account.ageBracket === 'adult' && (
+      {!v && (
         <div>
           <p className="max-w-prose leading-relaxed text-slate">{t('intro')}</p>
           {app?.status === 'awaiting_review' && <p className="notice notice-calm mt-3">{t('status.awaiting_review')}</p>}

@@ -1,4 +1,4 @@
-import { isAvatarShape, isTopic, type PublicProfile, type SupportStyle, type Topic } from '@liberhack/shared';
+import { isAvatarShape, isTopic, type PublicProfile, type SupportStyle, type Topic } from '@safespace/shared';
 import { one, type Db } from '../db';
 
 export interface ProfileRow {

@@ -1,5 +1,5 @@
 {
-  "name": "liberhack",
+  "name": "safespace",
   "private": true,
   "version": "0.1.0",
   "description": "Anonymous one-on-one peer-support chat (non-profit).",
@@ -13,15 +13,15 @@
   "scripts": {
     "dev": "npm run dev:all",
     "dev:all": "node scripts/dev.mjs",
-    "dev:server": "npm run dev -w @liberhack/server",
-    "dev:web": "npm run dev -w @liberhack/web",
+    "dev:server": "npm run dev -w @safespace/server",
+    "dev:web": "npm run dev -w @safespace/web",
     "db:up": "docker compose up -d postgres redis",
-    "db:migrate": "npm run migrate -w @liberhack/server",
-    "admin:create": "npm run admin:create -w @liberhack/server --",
-    "seed": "npm run seed -w @liberhack/server",
-    "test": "npm test -w @liberhack/filters && npm test -w @liberhack/server",
+    "db:migrate": "npm run migrate -w @safespace/server",
+    "admin:create": "npm run admin:create -w @safespace/server --",
+    "seed": "npm run seed -w @safespace/server",
+    "test": "npm test -w @safespace/filters && npm test -w @safespace/server",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "build": "npm run build -w @liberhack/web"
+    "build": "npm run build -w @safespace/web"
   },
   "devDependencies": {
     "typescript": "~6.0.3",

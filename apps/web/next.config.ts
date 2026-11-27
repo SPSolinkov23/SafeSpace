@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   outputFileTracingRoot: path.resolve(process.cwd(), '../..'),
   poweredByHeader: false,
-  transpilePackages: ['@liberhack/shared'],
+  transpilePackages: ['@safespace/shared'],
   env: {
     NEXT_PUBLIC_SOCKET_URL: socketUrl,
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '',

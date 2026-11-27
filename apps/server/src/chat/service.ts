@@ -1,4 +1,4 @@
-import type { ChatEndReason, ChatMessage, ChatState, MatchMode } from '@liberhack/shared';
+import type { ChatEndReason, ChatKind, ChatMessage, ChatRole, ChatState } from '@safespace/shared';
 import type pg from 'pg';
 import { config } from '../config';
 import { one, query, tx, type Db } from '../db';
@@ -11,8 +11,7 @@ import { finalizeVolunteerChat } from '../volunteers/service';
 
 export interface ChatRow {
   id: string;
-  mode: MatchMode;
-  involves_minor: boolean;
+  kind: ChatKind;
   volunteer_id: string | null;
   review_required: boolean;
   status: 'active' | 'ended';
@@ -28,6 +27,7 @@ export interface ChatRow {
 
 export interface ParticipantRow {
   user_id: string;
+  role: ChatRole;
   left_at: Date | null;
   rated_at: Date | null;
   reported_at: Date | null;
@@ -44,15 +44,26 @@ const inactivitySeconds = () => Math.round(config.chat.inactivityMs / 1000);
 
 export async function createChat(
   client: pg.PoolClient,
-  input: { userIds: [string, string]; mode: MatchMode; involvesMinor: boolean; volunteerId: string | null; reviewRequired: boolean },
+  input: {
+    kind: ChatKind;
+    /** Exactly two people: strictly one-on-one. */
+    participants: [{ userId: string; role: ChatRole }, { userId: string; role: ChatRole }];
+    volunteerId: string | null;
+    reviewRequired: boolean;
+  },
 ): Promise<string> {
   const chat = await one<{ id: string }>(
-    `INSERT INTO chats (mode, involves_minor, volunteer_id, review_required, expires_at)
-     VALUES ($1, $2, $3, $4, now() + make_interval(secs => $5)) RETURNING id`,
-    [input.mode, input.involvesMinor, input.volunteerId, input.reviewRequired, inactivitySeconds()],
+    `INSERT INTO chats (kind, volunteer_id, review_required, expires_at)
+     VALUES ($1, $2, $3, now() + make_interval(secs => $4)) RETURNING id`,
+    [input.kind, input.volunteerId, input.reviewRequired, inactivitySeconds()],
     client,
   );
-  await query(`INSERT INTO chat_participants (chat_id, user_id) VALUES ($1, $2), ($1, $3)`, [chat!.id, ...input.userIds], client);
+  const [a, b] = input.participants;
+  await query(
+    `INSERT INTO chat_participants (chat_id, user_id, role) VALUES ($1, $2, $3), ($1, $4, $5)`,
+    [chat!.id, a.userId, a.role, b.userId, b.role],
+    client,
+  );
   return chat!.id;
 }
 
@@ -62,7 +73,7 @@ export async function getChat(chatId: string, db?: Db): Promise<ChatRow | null> 
 
 export async function getParticipants(chatId: string, db?: Db): Promise<ParticipantRow[]> {
   const res = await query<ParticipantRow>(
-    `SELECT user_id, left_at, rated_at, reported_at FROM chat_participants WHERE chat_id = $1`,
+    `SELECT user_id, role, left_at, rated_at, reported_at FROM chat_participants WHERE chat_id = $1`,
     [chatId],
     db,
   );
@@ -134,7 +145,9 @@ export async function getChatState(chatId: string, userId: string): Promise<Chat
   const warningAt = chat.expires_at.getTime() - config.chat.warningMs;
   return {
     id: chat.id,
-    mode: chat.mode,
+    kind: chat.kind,
+    myRole: me.role,
+    partnerRole: partner?.role ?? (me.role === 'talker' ? 'listener' : me.role === 'listener' ? 'talker' : 'mutual'),
     status: chat.status,
     endReason: chat.end_reason,
     iLeft: me.left_at !== null,
@@ -147,7 +160,7 @@ export async function getChatState(chatId: string, userId: string): Promise<Chat
     crisisRole: chat.crisis_by ? (chat.crisis_by === userId ? 'self' : 'partner') : null,
     iAmVolunteer: chat.volunteer_id === userId,
     partnerIsVolunteer: Boolean(partner && chat.volunteer_id === partner.user_id),
-    mayBeReviewed: chat.mode === 'volunteer',
+    mayBeReviewed: chat.volunteer_id !== null,
     canRate: chat.status === 'ended' && !me.rated_at && partner !== null && messages.length > 0,
     alreadyReported: me.reported_at !== null,
   };

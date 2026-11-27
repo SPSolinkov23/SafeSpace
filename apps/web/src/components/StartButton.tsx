@@ -10,7 +10,7 @@ export function StartButtons({ secondary = true }: { secondary?: boolean }) {
   const { me } = useSession();
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-      <Link href={me ? '/talk' : '/start'} className="btn btn-primary h-12 px-7 text-[1.05rem]">
+      <Link href="/talk" className="btn btn-primary h-12 px-7 text-[1.05rem]">
         <Icon name="chat" size={19} />
         {me ? t('continueTalking') : t('start')}
       </Link>

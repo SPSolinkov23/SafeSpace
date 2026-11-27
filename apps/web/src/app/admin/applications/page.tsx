@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import type { AvatarShape } from '@liberhack/shared';
+import type { AvatarShape } from '@safespace/shared';
 import { api } from '@/lib/api';
 import { useErrorText } from '@/lib/use-error';
 import { Avatar } from '@/components/Avatar';

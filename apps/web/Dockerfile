@@ -15,12 +15,12 @@ COPY packages/shared/package.json packages/shared/
 COPY packages/filters/package.json packages/filters/
 COPY apps/server/package.json apps/server/
 COPY apps/web/package.json apps/web/
-RUN npm ci --workspace @liberhack/web --include-workspace-root
+RUN npm ci --workspace @safespace/web --include-workspace-root
 
 COPY tsconfig.base.json ./
 COPY packages/shared packages/shared
 COPY apps/web apps/web
-RUN npm run build -w @liberhack/web
+RUN npm run build -w @safespace/web
 
 FROM node:24-slim
 WORKDIR /app

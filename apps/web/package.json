@@ -1,5 +1,5 @@
 {
-  "name": "@liberhack/web",
+  "name": "@safespace/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.3.1",
-    "@liberhack/shared": "*",
+    "@safespace/shared": "*",
     "next": "^16.4.6",
     "next-intl": "^4.16.2",
     "react": "^19.3.1",

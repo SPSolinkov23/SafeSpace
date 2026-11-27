@@ -1,8 +1,8 @@
 import type { CookieOptions, Response } from 'express';
 import { config } from '../config';
 
-export const USER_COOKIE = 'lh_session';
-export const ADMIN_COOKIE = 'lh_admin';
+export const USER_COOKIE = 'ss_session';
+export const ADMIN_COOKIE = 'ss_admin';
 
 export function parseCookies(header: string | undefined): Record<string, string> {
   const out: Record<string, string> = {};

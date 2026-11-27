@@ -1,5 +1,4 @@
 /** Admin actions against an account. Each one is audit-logged by the route. */
-import type { AgeBracket } from '@liberhack/shared';
 import { one, query, tx } from '../db';
 import { HttpError } from '../lib/http';
 import { destroyAllUserSessions } from '../auth/sessions';
@@ -7,11 +6,10 @@ import { endAllChatsFor } from '../chat/service';
 import { leaveQueue } from '../matching/queue';
 import { addNotice } from '../users/notices';
 import { disconnectUser } from '../realtime/emit';
-import { setAvailability, setBadgeStatus } from '../volunteers/service';
+import { setBadgeStatus } from '../volunteers/service';
 
 async function takeOffline(userId: string): Promise<void> {
   await leaveQueue(userId);
-  await setAvailability(userId, false).catch(() => {});
   await endAllChatsFor(userId, 'moderation');
 }
 
@@ -48,30 +46,9 @@ export async function unbanUser(userId: string): Promise<void> {
   await query(`UPDATE users SET status = 'active' WHERE id = $1 AND status = 'banned'`, [userId]);
 }
 
-/**
- * Only path that may change an age bracket. The database trigger refuses the
- * update unless `app.admin_bracket_change` is set for this transaction.
- */
-export async function changeAgeBracket(userId: string, bracket: AgeBracket): Promise<void> {
-  const changed = await tx(async (client) => {
-    await client.query(`SELECT set_config('app.admin_bracket_change', 'on', true)`);
-    const row = await one(
-      `UPDATE users SET age_bracket = $2 WHERE id = $1 AND age_bracket <> $2 RETURNING id`,
-      [userId, bracket],
-      client,
-    );
-    return Boolean(row);
-  });
-  if (!changed) return;
-  // Leave the old pool immediately.
-  await takeOffline(userId);
-  if (bracket === 'under18') await setBadgeStatus(userId, 'revoked');
-  await addNotice(userId, 'bracket_changed');
-}
-
 export async function userSummary(userId: string) {
   const user = await one(
-    `SELECT u.id, u.age_bracket, u.status, u.suspended_until, u.created_at,
+    `SELECT u.id, u.status, u.suspended_until, u.created_at,
             p.handle, p.avatar_color, p.avatar_shape, p.helped_count, p.rating_sum, p.rating_count,
             v.status AS volunteer_status, v.probation_remaining
        FROM users u JOIN profiles p ON p.user_id = u.id LEFT JOIN volunteers v ON v.user_id = u.id
@@ -94,7 +71,6 @@ export async function userSummary(userId: string) {
     id: user.id,
     handle: user.handle,
     avatar: { color: user.avatar_color, shape: user.avatar_shape },
-    ageBracket: user.age_bracket,
     status: user.status,
     suspendedUntil: user.suspended_until,
     createdAt: user.created_at,

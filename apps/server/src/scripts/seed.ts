@@ -5,13 +5,13 @@
  *
  * Creates (if missing):
  *   admin / dev-admin-password  (role admin, prints the 2FA secret + QR)
- *   five demo identities with FIXED access keys (two adults, two under-18s,
- *   one approved Trained Volunteer). Paste a key at /restore to become one.
+ *   five demo identities with FIXED access keys (four people with different
+ *   topics, one approved Trained Volunteer). Paste a key at /restore to become one.
  *
  * `npm run seed -- --code` prints the admin's current 2FA code instead.
  */
 import QRCode from 'qrcode';
-import { generateAvatar, generateHandle, type AgeBracket, type SupportStyle } from '@liberhack/shared';
+import { generateAvatar, generateHandle, type SupportStyle } from '@safespace/shared';
 import { config } from '../config';
 import { one, pool, query } from '../db';
 import { migrate } from '../migrate';
@@ -30,7 +30,6 @@ interface Demo {
   label: string;
   /** Fixed demo access key so you can switch between demo identities. */
   key: string;
-  bracket: AgeBracket;
   canHelp: string[];
   needsHelp: string[];
   style: SupportStyle;
@@ -38,14 +37,13 @@ interface Demo {
 }
 
 const DEMOS: Demo[] = [
-  { label: 'adult 1', key: 'ADLT-AAAA-2222-2222', bracket: 'adult', canHelp: ['work_burnout', 'loneliness'], needsHelp: ['breakups'], style: 'listen' },
-  { label: 'adult 2', key: 'ADLT-BBBB-2222-2222', bracket: 'adult', canHelp: ['breakups', 'anxiety'], needsHelp: ['work_burnout'], style: 'listen' },
-  { label: 'teen 1', key: 'TEEN-AAAA-2222-2222', bracket: 'under18', canHelp: ['friendships'], needsHelp: ['school_stress', 'exams'], style: 'advice' },
-  { label: 'teen 2', key: 'TEEN-BBBB-2222-2222', bracket: 'under18', canHelp: ['exams', 'school_stress'], needsHelp: ['family'], style: 'advice' },
+  { label: 'demo 1', key: 'DEMA-AAAA-2222-2222', canHelp: ['work_burnout', 'loneliness'], needsHelp: ['breakups'], style: 'listen' },
+  { label: 'demo 2', key: 'DEMB-BBBB-2222-2222', canHelp: ['breakups', 'anxiety'], needsHelp: ['work_burnout'], style: 'listen' },
+  { label: 'demo 3', key: 'DEMC-CCCC-2222-2222', canHelp: ['friendships'], needsHelp: ['school_stress', 'exams'], style: 'advice' },
+  { label: 'demo 4', key: 'DEMD-DDDD-2222-2222', canHelp: ['exams', 'school_stress'], needsHelp: ['family'], style: 'advice' },
   {
     label: 'Trained Volunteer',
     key: 'VLNT-AAAA-2222-2222',
-    bracket: 'adult',
     canHelp: ['school_stress', 'anxiety', 'loneliness', 'family'],
     needsHelp: [],
     style: 'listen',
@@ -69,8 +67,8 @@ async function seedIdentity(demo: Demo) {
   const exists = await one(`SELECT 1 FROM users WHERE access_key_hash = $1`, [hash]);
   if (!exists) {
     const user = await one<{ id: string }>(
-      `INSERT INTO users (age_bracket, access_key_hash) VALUES ($1, $2) RETURNING id`,
-      [demo.bracket, hash],
+      `INSERT INTO users (access_key_hash) VALUES ($1) RETURNING id`,
+      [hash],
     );
     const avatar = generateAvatar(randomInt);
     await query(
@@ -100,7 +98,7 @@ async function printCode() {
     return;
   }
   const secret = decrypt(admin.totp_secret_enc);
-  console.log(`Current 2FA code for "admin": ${totp(secret)}   (${otpauthUrl('LiberHack', 'admin', secret)})`);
+  console.log(`Current 2FA code for "admin": ${totp(secret)}   (${otpauthUrl('SafeSpace', 'admin', secret)})`);
 }
 
 async function main() {

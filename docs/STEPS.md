@@ -7,7 +7,7 @@ decision**. A consolidated checklist is at the end.
 
 ## 1. Starting (no accounts) and profiles (with age bracket)
 
-**Built:** there are **no accounts**. "Start talking" asks for the age group and acceptance of
+**Built:** there are **no accounts and no age groups**. The chat entry screen asks only for acceptance of
 the terms, protected by a hashed-IP rate limit (10/hour) and Cloudflare Turnstile when
 `TURNSTILE_SECRET_KEY` is set. It creates an anonymous identity kept in an httpOnly cookie. The age
 bracket is locked: there is no endpoint to change it, and a DB trigger enforces this. Each identity
@@ -21,25 +21,24 @@ badge.
 web `start`, `restore`, `profile`, `settings`.
 
 **Needs a human decision**
-- The **site name**: "Тихо / Tiho" is a working name (`brand.name` in `messages/*.json`).
-- The trade-off of having no accounts: clearing cookies gives a fresh identity (ban evasion, a
-  different age group). Is captcha + rate limiting enough, or should starting require more friction?
-- Turnstile keys for production, and whether a CAPTCHA is acceptable for under-18 users.
+- The **site name**: "SafeSpace / SafeSpace" is a working name (`brand.name` in `messages/*.json`).
+- The trade-off of having no accounts: clearing cookies gives a fresh identity (ban evasion). Is captcha + rate limiting enough, or should starting require more friction?
+- Turnstile keys for production.
 - The topic list (`packages/shared/src/topics.ts`) and handle word lists (`avatar.ts`).
 
 ## 2. Matching with separate pools
 
-**Built:** Redis queues per age pool plus a "Trained Volunteer only" queue. Modes are random,
-topic (needs ↔ strengths, widening to anyone after `TOPIC_FALLBACK_SECONDS`) and volunteer-only
-(shows position, number of volunteers online, and the helpline banner while waiting). Blocks and
-the last partner are never re-matched. One person can only be in one chat at a time. The pairing
-rules are a pure, unit-tested function. The DB trigger is a second, independent guard.
-
+**Built (updated):** three modes, each a Redis queue: *"Имам нужда да бъда изслушан"* (talk) ↔ *"Искам да
+изслушам някого"* (listen), and *"Свободен разговор"* (mutual) ↔ mutual. Every chat is exactly two people,
+enforced in code and by a database trigger. The waiting screen shows how many people wait on the other
+side and has a cancel button. The chat shows who shares and who listens. Blocks and the last partner are
+never re-matched; one person is in at most one chat.
 *Files:* `apps/server/src/matching/*`, web `talk`.
 
 **Needs a human decision**
-- May volunteers **on probation** talk to under-18s? (Default: no, `PROBATION_VOLUNTEERS_WITH_MINORS=false`.)
-- Topic fallback delay (90 s), and whether volunteers should also receive "random" seekers.
+- **Age groups were removed on request**: minors and adults can now be matched with each other. All chats use
+  the strict (child-safe) filter rules to compensate, but this is a deliberate safety trade-off to review.
+- What happens when many people want to be heard and few want to listen (queues can grow on one side).
 
 ## 3. Real-time chat
 
@@ -92,7 +91,7 @@ comes first. Users are told plainly that the other person can still screenshot.
 respond supportively" banner to the other person, and the banner stays up on reload. Grooming
 categories are age, school and location questions, appearance questions, checking whether the
 child is alone, photo or camera requests, secrecy, meeting in person, moving to another app,
-gifts and money, and sexual content. In **strict mode** (any under-18 participant) these flag
+gifts and money, and sexual content. In **strict mode** (now used for every chat, since ages are unknown) these flag
 sooner or are blocked. Meeting, photo and off-platform attempts are always blocked and flagged.
 Explicit sexual content is always blocked. Each category's action is configurable per mode in
 `filter-rules.ts`. Reports with reasons and an optional note work in the chat and on the post-chat

@@ -1,4 +1,4 @@
-import type { Avatar as AvatarData, AvatarShape } from '@liberhack/shared';
+import type { Avatar as AvatarData, AvatarShape } from '@safespace/shared';
 
 const SHAPES: Record<AvatarShape, React.ReactNode> = {
   circle: <circle cx="20" cy="20" r="12.5" />,

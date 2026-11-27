@@ -5,7 +5,6 @@
  */
 import { Router } from 'express';
 import { z } from 'zod';
-import { AGE_BRACKETS } from '@liberhack/shared';
 import { one, query } from '../db';
 import { decrypt } from '../lib/crypto';
 import { HttpError, parse, uuidParam } from '../lib/http';
@@ -19,7 +18,6 @@ import { audit } from '../audit';
 import { closeCase, getCase, listCases, openCaseContent } from '../moderation/service';
 import {
   banUser,
-  changeAgeBracket,
   suspendUser,
   unbanUser,
   unsuspendUser,
@@ -79,10 +77,9 @@ adminRouter.get('/me', requireAdmin(), (req, res) => {
 /* ───────────────────────────────────────────────────────────── queue ──── */
 
 adminRouter.get('/summary', requireAdmin(), async (_req, res) => {
-  const row = await one<{ open: number; minors: number; volunteers: number; applications: number; oldest: Date | null }>(
+  const row = await one<{ open: number; volunteers: number; applications: number; oldest: Date | null }>(
     `SELECT
        (SELECT count(*)::int FROM moderation_cases WHERE status = 'open') AS open,
-       (SELECT count(*)::int FROM moderation_cases WHERE status = 'open' AND involves_minor) AS minors,
        (SELECT count(*)::int FROM moderation_cases WHERE status = 'open' AND against_volunteer) AS volunteers,
        (SELECT count(*)::int FROM volunteer_applications WHERE status = 'awaiting_review') AS applications,
        (SELECT min(created_at) FROM moderation_cases WHERE status = 'open' AND kind = 'chat') AS oldest`,
@@ -136,13 +133,12 @@ const actionSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('unsuspend') }),
   z.object({ action: z.literal('ban'), caseId: z.string().uuid().optional() }),
   z.object({ action: z.literal('unban') }),
-  z.object({ action: z.literal('age_bracket'), bracket: z.enum(AGE_BRACKETS) }),
   z.object({ action: z.literal('volunteer_suspend') }),
   z.object({ action: z.literal('volunteer_revoke') }),
   z.object({ action: z.literal('volunteer_reinstate') }),
 ]);
 
-const ADMIN_ONLY = new Set(['ban', 'unban', 'age_bracket', 'volunteer_revoke', 'volunteer_reinstate']);
+const ADMIN_ONLY = new Set(['ban', 'unban', 'volunteer_revoke', 'volunteer_reinstate']);
 
 adminRouter.post('/users/:id/actions', requireAdmin(), async (req, res) => {
   const id = parse(uuidParam, req.params.id);
@@ -172,10 +168,6 @@ adminRouter.post('/users/:id/actions', requireAdmin(), async (req, res) => {
     case 'unban':
       await unbanUser(id);
       await audit(req.admin!, 'user.unban', target);
-      break;
-    case 'age_bracket':
-      await changeAgeBracket(id, body.bracket);
-      await audit(req.admin!, 'user.change_age_bracket', target, { bracket: body.bracket });
       break;
     case 'volunteer_suspend':
       if (!(await setBadgeStatus(id, 'suspended'))) throw new HttpError(404, 'not_volunteer');

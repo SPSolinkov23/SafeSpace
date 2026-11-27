@@ -57,10 +57,10 @@ describe('encryption at rest', () => {
 });
 
 describe('moderation queue priority', () => {
-  const base = { kind: 'chat' as const, involvesMinor: false, againstVolunteer: false, reasons: ['report.harassment'], eventCount: 1 };
+  const base = { kind: 'chat' as const, againstVolunteer: false, reasons: ['report.harassment'], eventCount: 1 };
 
-  it('puts chats involving minors first', () => {
-    expect(computePriority({ ...base, involvesMinor: true })).toBeGreaterThan(computePriority({ ...base, againstVolunteer: true }));
+  it('ranks serious automatic flags above ordinary reports', () => {
+    expect(computePriority({ ...base, reasons: ['auto.sexualExplicit'] })).toBeGreaterThan(computePriority(base));
   });
 
   it('puts reports against volunteers above ordinary reports', () => {

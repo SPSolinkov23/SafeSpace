@@ -1,14 +1,12 @@
-import type { ApplicationState, VolunteerState } from '@liberhack/shared';
+import type { ApplicationState, VolunteerState } from '@safespace/shared';
 import type { AuthAdmin, AuthUser } from '../auth/sessions';
 import { config } from '../config';
 import { one, query, tx } from '../db';
 import { decryptJson, encryptJson, hmac } from '../lib/crypto';
 import { HttpError } from '../lib/http';
-import { redis } from '../redis';
 import { emitToUser } from '../realtime/emit';
 import { addNotice } from '../users/notices';
 import { audit } from '../audit';
-import { keys } from '../matching/keys';
 import { flagChat } from '../moderation/service';
 import { endChat, type ChatRow } from '../chat/service';
 import { QUIZ, TRAINING_MODULES, gradeQuiz, isTrainingModule } from './training';
@@ -33,14 +31,13 @@ export async function getVolunteerState(userId: string): Promise<VolunteerState 
     [userId],
   );
   if (!row) return null;
-  const [used, available] = await Promise.all([usedSecondsToday(userId), redis.sismember(keys.availableVolunteers, userId)]);
+  const used = await usedSecondsToday(userId);
   return {
     status: row.status,
     probationRemaining: row.probation_remaining,
     dailyCapMinutes: row.daily_cap_minutes,
     maxDailyCapMinutes: config.volunteers.maxDailyCapMinutes,
     usedMinutesToday: Math.floor(used / 60),
-    available: available === 1,
   };
 }
 
@@ -90,7 +87,6 @@ export async function getApplicationState(userId: string): Promise<ApplicationSt
 }
 
 export async function startApplication(user: AuthUser): Promise<void> {
-  if (user.ageBracket !== 'adult') throw new HttpError(403, 'adult_only');
   const vol = await one<{ status: string }>(`SELECT status FROM volunteers WHERE user_id = $1`, [user.id]);
   if (vol?.status === 'revoked') throw new HttpError(403, 'forbidden');
   if (vol) throw new HttpError(409, 'already_volunteer');
@@ -155,25 +151,6 @@ export async function setDailyCap(userId: string, minutes: number): Promise<Volu
   return state;
 }
 
-export async function setAvailability(userId: string, available: boolean): Promise<VolunteerState> {
-  if (!available) {
-    await redis.srem(keys.availableVolunteers, userId);
-    const state = await getVolunteerState(userId);
-    if (!state) throw new HttpError(403, 'not_volunteer');
-    return state;
-  }
-  const row = await one<{ status: string; user_status: string }>(
-    `SELECT v.status, u.status AS user_status FROM volunteers v JOIN users u ON u.id = v.user_id WHERE v.user_id = $1`,
-    [userId],
-  );
-  if (!row || (row.status !== 'probation' && row.status !== 'active')) throw new HttpError(403, 'not_volunteer');
-  if (row.user_status !== 'active') throw new HttpError(403, 'account_suspended');
-  const state = (await getVolunteerState(userId))!;
-  if (state.usedMinutesToday >= state.dailyCapMinutes) throw new HttpError(403, 'volunteer_cap_reached');
-  await redis.sadd(keys.availableVolunteers, userId);
-  return { ...state, available: true };
-}
-
 /**
  * Bookkeeping when a volunteer chat ends: daily usage, probation count, and a
  * review copy of the chat while the volunteer is on probation.
@@ -204,10 +181,6 @@ export async function finalizeVolunteerChat(chat: ChatRow): Promise<void> {
 
   const state = await getVolunteerState(volunteerId);
   if (!state) return;
-  if (state.available && state.usedMinutesToday >= state.dailyCapMinutes) {
-    await redis.srem(keys.availableVolunteers, volunteerId);
-    state.available = false;
-  }
   emitToUser(volunteerId, 'volunteer:state', state);
 }
 
@@ -230,8 +203,9 @@ export async function approveApplication(admin: AuthAdmin, applicationId: string
     );
     if (!app) throw new HttpError(404, 'not_found');
     if (app.status !== 'awaiting_review') throw new HttpError(409, 'validation');
-    const user = await one<{ age_bracket: string; status: string }>(`SELECT age_bracket, status FROM users WHERE id = $1`, [app.user_id], client);
-    if (!user || user.age_bracket !== 'adult') throw new HttpError(400, 'adult_only');
+    // There are no age groups: the identity check outside the chat confirms the volunteer is an adult.
+    const user = await one(`SELECT 1 FROM users WHERE id = $1`, [app.user_id], client);
+    if (!user) throw new HttpError(404, 'not_found');
 
     await query(
       `INSERT INTO restricted.volunteer_identities (subject_hmac, identity_enc, verified_by) VALUES ($1, $2, $3)
@@ -275,7 +249,6 @@ export async function setBadgeStatus(userId: string, status: 'suspended' | 'revo
   const res = await query(`UPDATE volunteers SET status = $2, updated_at = now() WHERE user_id = $1`, [userId, status]);
   if (!res.rowCount) return false;
   if (status !== 'active') {
-    await redis.srem(keys.availableVolunteers, userId);
     // End any chat in which this person is currently acting as the volunteer.
     const chats = await query<{ id: string }>(`SELECT id FROM chats WHERE volunteer_id = $1 AND status = 'active'`, [userId]);
     for (const c of chats.rows) await endChat(c.id, 'moderation', null);

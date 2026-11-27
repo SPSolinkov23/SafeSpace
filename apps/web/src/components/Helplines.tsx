@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { getHelplines } from '@liberhack/shared';
+import { getHelplines } from '@safespace/shared';
 
 const COUNTRY = process.env.NEXT_PUBLIC_HELPLINE_COUNTRY || 'BG';
 

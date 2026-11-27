@@ -1,68 +1,74 @@
 /**
- * Waiting queues live in Redis (one per age pool + one for "volunteer only").
+ * Waiting queues live in Redis, one per mode (talk / listen / mutual).
  * A matcher, guarded by a Redis lock so only one server instance runs it at a
- * time, pairs people using the pure rules in ./pairing.ts.
+ * time, pairs people using the pure rules in ./pairing.ts:
+ *
+ *   talk ↔ listen        (one shares, the other listens)
+ *   mutual ↔ mutual      (both share and listen)
+ *
+ * Every match is exactly two people. A certified Trained Volunteer who joins
+ * as a listener is recorded as the chat's volunteer (badge, probation review,
+ * daily cap).
  */
-import { AGE_BRACKETS, type AgeBracket, type MatchMode, type QueueJoinResult, type QueueStatus } from '@liberhack/shared';
+import {
+  MATCH_MODES,
+  PARTNER_MODE,
+  ROLE_FOR_MODE,
+  type MatchMode,
+  type QueueJoinResult,
+  type QueueStatus,
+} from '@safespace/shared';
 import type { AuthUser } from '../auth/sessions';
-import { config } from '../config';
 import { one, query, tx } from '../db';
 import { randomToken } from '../lib/crypto';
 import { redis } from '../redis';
 import { emitToUser, isUserOnline } from '../realtime/emit';
 import { createChat, getActiveChatId } from '../chat/service';
+import { getVolunteerState } from '../volunteers/service';
 import { ENTRY_TTL_SECONDS, keys } from './keys';
-import {
-  isWidened,
-  pairPeers,
-  pairWithVolunteers,
-  type PairingContext,
-  type VolunteerCandidate,
-  type Waiting,
-} from './pairing';
+import { pairWaiting, type PairingContext, type Waiting } from './pairing';
 
 export async function joinQueue(user: AuthUser, mode: MatchMode): Promise<QueueJoinResult> {
   if (user.status !== 'active') return { ok: false, error: 'suspended' };
   const activeChat = await getActiveChatId(user.id);
   if (activeChat) return { ok: false, error: 'already_in_chat', chatId: activeChat };
-  const profile = await one<{ setup_done: boolean; can_help: string[]; needs_help: string[]; style: Waiting['style'] }>(
-    `SELECT setup_done, can_help, needs_help, style FROM profiles WHERE user_id = $1`,
+
+  // A volunteer who has used up today's limit can still talk, but not listen.
+  if (mode === 'listen') {
+    const volunteer = await getVolunteerState(user.id);
+    if (volunteer && (volunteer.status === 'active' || volunteer.status === 'probation') && volunteer.usedMinutesToday >= volunteer.dailyCapMinutes) {
+      return { ok: false, error: 'volunteer_cap_reached' };
+    }
+  }
+
+  const profile = await one<{ can_help: string[]; needs_help: string[]; style: Waiting['style'] }>(
+    `SELECT can_help, needs_help, style FROM profiles WHERE user_id = $1`,
     [user.id],
   );
-  if (!profile?.setup_done) return { ok: false, error: 'profile_incomplete' };
 
   await leaveQueue(user.id);
-  // Someone looking for support is not available to give it at the same time.
-  await redis.srem(keys.availableVolunteers, user.id);
-
   const entry: Waiting = {
     userId: user.id,
-    bracket: user.ageBracket,
     mode,
-    canHelp: profile.can_help,
-    needsHelp: profile.needs_help,
-    style: profile.style,
+    canHelp: profile?.can_help ?? [],
+    needsHelp: profile?.needs_help ?? [],
+    style: profile?.style ?? 'listen',
     joinedAt: Date.now(),
   };
-  const queueKey = mode === 'volunteer' ? keys.volunteerQueue : keys.pool(user.ageBracket);
   await redis
     .multi()
     .set(keys.entry(user.id), JSON.stringify(entry), 'EX', ENTRY_TTL_SECONDS)
-    .zadd(queueKey, entry.joinedAt, user.id)
+    .zadd(keys.queue(mode), entry.joinedAt, user.id)
     .exec();
 
   scheduleMatch();
-  return { ok: true, status: await statusFor(entry, Date.now()) };
+  return { ok: true, status: await statusFor(entry) };
 }
 
 export async function leaveQueue(userId: string): Promise<void> {
-  const multi = redis.multi().zrem(keys.volunteerQueue, userId).del(keys.entry(userId));
-  for (const bracket of AGE_BRACKETS) multi.zrem(keys.pool(bracket), userId);
+  const multi = redis.multi().del(keys.entry(userId));
+  for (const mode of MATCH_MODES) multi.zrem(keys.queue(mode), userId);
   await multi.exec();
-}
-
-export async function isQueued(userId: string): Promise<boolean> {
-  return (await redis.exists(keys.entry(userId))) === 1;
 }
 
 /* ───────────────────────────────────────────────────────────── matcher ─── */
@@ -83,16 +89,19 @@ export async function runMatcher(): Promise<void> {
   const locked = await redis.set(keys.matcherLock, token, 'PX', 10_000, 'NX');
   if (!locked) return;
   try {
-    const now = Date.now();
-    for (const bracket of AGE_BRACKETS) await matchPool(bracket, now);
-    await matchVolunteers(now);
-    await broadcastStatuses(now);
+    const waiting = (await Promise.all(MATCH_MODES.map((m) => loadEntries(m)))).flat();
+    if (waiting.length >= 2) {
+      const ctx: PairingContext = { avoid: await avoidPredicate(waiting.map((w) => w.userId)) };
+      for (const [a, b] of pairWaiting(waiting, ctx)) await createMatch(a, b);
+    }
+    await broadcastStatuses();
   } finally {
     if ((await redis.get(keys.matcherLock)) === token) await redis.del(keys.matcherLock);
   }
 }
 
-async function loadEntries(queueKey: string): Promise<Waiting[]> {
+async function loadEntries(mode: MatchMode): Promise<Waiting[]> {
+  const queueKey = keys.queue(mode);
   const ids = await redis.zrange(queueKey, 0, -1);
   if (ids.length === 0) return [];
   const raws = await redis.mget(ids.map(keys.entry));
@@ -132,72 +141,11 @@ async function avoidPredicate(userIds: string[]): Promise<PairingContext['avoid'
   return (a, b) => blocked.has(`${a}:${b}`) || blocked.has(`${b}:${a}`) || lastPartner.get(a) === b || lastPartner.get(b) === a;
 }
 
-function context(now: number, avoid: PairingContext['avoid']): PairingContext {
-  return {
-    now,
-    topicFallbackMs: config.matching.topicFallbackMs,
-    probationWithMinors: config.volunteers.probationWithMinors,
-    avoid,
-  };
-}
-
-async function matchPool(bracket: AgeBracket, now: number): Promise<void> {
-  const waiting = await loadEntries(keys.pool(bracket));
-  if (waiting.length < 2) return;
-  const ctx = context(now, await avoidPredicate(waiting.map((w) => w.userId)));
-  for (const [a, b] of pairPeers(waiting, ctx)) {
-    await createMatch(a, b, {
-      mode: a.mode === 'topic' || b.mode === 'topic' ? 'topic' : 'random',
-      volunteer: null,
-    });
-  }
-}
-
-async function eligibleVolunteers(): Promise<VolunteerCandidate[]> {
-  const ids = await redis.smembers(keys.availableVolunteers);
-  if (ids.length === 0) return [];
-  const res = await query<{ user_id: string; status: 'probation' | 'active'; age_bracket: AgeBracket; can_help: string[]; style: Waiting['style'] }>(
-    `SELECT v.user_id, v.status, u.age_bracket, p.can_help, p.style
-       FROM volunteers v
-       JOIN users u ON u.id = v.user_id
-       JOIN profiles p ON p.user_id = v.user_id
-       LEFT JOIN volunteer_usage vu ON vu.user_id = v.user_id AND vu.day = current_date
-      WHERE v.user_id = ANY($1::uuid[])
-        AND v.status IN ('probation', 'active')
-        AND u.status = 'active'
-        AND u.age_bracket = 'adult'
-        AND coalesce(vu.seconds, 0) < v.daily_cap_minutes * 60
-        AND NOT EXISTS (SELECT 1 FROM chat_participants cp JOIN chats c ON c.id = cp.chat_id
-                         WHERE cp.user_id = v.user_id AND c.status = 'active')`,
-    [ids],
-  );
-  const candidates = res.rows.map((r) => ({ userId: r.user_id, status: r.status, bracket: r.age_bracket, canHelp: r.can_help, style: r.style }));
-  return onlineOnly(candidates, async (gone) => {
-    await redis.srem(keys.availableVolunteers, ...gone.map((v) => v.userId));
-  });
-}
-
-async function matchVolunteers(now: number): Promise<void> {
-  const seekers = await loadEntries(keys.volunteerQueue);
-  if (seekers.length === 0) return;
-  const volunteers = await eligibleVolunteers();
-  if (volunteers.length === 0) return;
-  const ctx = context(now, await avoidPredicate([...seekers.map((s) => s.userId), ...volunteers.map((v) => v.userId)]));
-  for (const { seeker, volunteer } of pairWithVolunteers(seekers, volunteers, ctx)) {
-    await createMatch(seeker, { userId: volunteer.userId, bracket: volunteer.bracket }, { mode: 'volunteer', volunteer });
-  }
-}
-
-async function createMatch(
-  a: Pick<Waiting, 'userId' | 'bracket'>,
-  b: Pick<Waiting, 'userId' | 'bracket'>,
-  opts: { mode: MatchMode; volunteer: VolunteerCandidate | null },
-): Promise<void> {
+async function createMatch(a: Waiting, b: Waiting): Promise<void> {
   // Last line of defence in code (the database trigger is the one after this).
-  if (!opts.volunteer && a.bracket !== b.bracket) throw new Error('age pool violation in peer match');
-  if (opts.volunteer && (opts.volunteer.bracket !== 'adult' || opts.volunteer.userId !== b.userId)) {
-    throw new Error('volunteer match without a certified adult volunteer');
-  }
+  if (PARTNER_MODE[a.mode] !== b.mode) throw new Error(`incompatible modes ${a.mode}/${b.mode}`);
+  const kind = a.mode === 'mutual' ? 'mutual' : 'support';
+  const listener = a.mode === 'listen' ? a : b.mode === 'listen' ? b : null;
 
   let chatId: string | null = null;
   try {
@@ -209,12 +157,22 @@ async function createMatch(
         client,
       );
       if (busy) return null;
+      // A listener with a valid badge is the chat's Trained Volunteer.
+      const volunteer = listener
+        ? await one<{ status: 'probation' | 'active' }>(
+            `SELECT status FROM volunteers WHERE user_id = $1 AND status IN ('probation', 'active')`,
+            [listener.userId],
+            client,
+          )
+        : null;
       return createChat(client, {
-        userIds: [a.userId, b.userId],
-        mode: opts.mode,
-        involvesMinor: a.bracket === 'under18' || b.bracket === 'under18',
-        volunteerId: opts.volunteer?.userId ?? null,
-        reviewRequired: opts.volunteer?.status === 'probation',
+        kind,
+        participants: [
+          { userId: a.userId, role: ROLE_FOR_MODE[a.mode] },
+          { userId: b.userId, role: ROLE_FOR_MODE[b.mode] },
+        ],
+        volunteerId: volunteer && listener ? listener.userId : null,
+        reviewRequired: volunteer?.status === 'probation',
       });
     });
   } catch (err) {
@@ -236,37 +194,24 @@ async function createMatch(
 
 /* ───────────────────────────────────────────────────────────── status ──── */
 
-async function statusFor(entry: Waiting, now: number): Promise<QueueStatus> {
-  const base: QueueStatus = {
-    mode: entry.mode,
-    waitingSince: new Date(entry.joinedAt).toISOString(),
-    position: null,
-    volunteersOnline: null,
-    widened: isWidened(entry, { now, topicFallbackMs: config.matching.topicFallbackMs }),
-  };
-  if (entry.mode !== 'volunteer') return base;
-  const [rank, online] = await Promise.all([redis.zrank(keys.volunteerQueue, entry.userId), redis.scard(keys.availableVolunteers)]);
-  return { ...base, position: rank === null ? null : rank + 1, volunteersOnline: online };
+async function partnersWaiting(mode: MatchMode, userId: string): Promise<number> {
+  const partnerQueue = keys.queue(PARTNER_MODE[mode]);
+  const count = await redis.zcard(partnerQueue);
+  // In the mutual queue you are counted yourself.
+  if (mode === 'mutual' && (await redis.zscore(partnerQueue, userId)) !== null) return Math.max(0, count - 1);
+  return count;
 }
 
-async function broadcastStatuses(now: number): Promise<void> {
-  for (const bracket of AGE_BRACKETS) {
-    for (const w of await loadEntries(keys.pool(bracket))) {
-      emitToUser(w.userId, 'queue:status', await statusFor(w, now));
-    }
+async function statusFor(entry: Waiting): Promise<QueueStatus> {
+  return {
+    mode: entry.mode,
+    waitingSince: new Date(entry.joinedAt).toISOString(),
+    partnersWaiting: await partnersWaiting(entry.mode, entry.userId),
+  };
+}
+
+async function broadcastStatuses(): Promise<void> {
+  for (const mode of MATCH_MODES) {
+    for (const w of await loadEntries(mode)) emitToUser(w.userId, 'queue:status', await statusFor(w));
   }
-  const seekers = await loadEntries(keys.volunteerQueue);
-  if (seekers.length === 0) return;
-  const online = (await eligibleVolunteers()).length;
-  seekers
-    .sort((x, y) => x.joinedAt - y.joinedAt)
-    .forEach((s, i) => {
-      emitToUser(s.userId, 'queue:status', {
-        mode: 'volunteer',
-        waitingSince: new Date(s.joinedAt).toISOString(),
-        position: i + 1,
-        volunteersOnline: online,
-        widened: false,
-      });
-    });
 }

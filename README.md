@@ -1,14 +1,16 @@
-# Tiho: anonymous peer-support chat
+# SafeSpace: anonymous peer-support chat
 
 A non-profit website where people talk through their problems one-on-one, privately and
 anonymously, with another user or a certified Trained Volunteer. Bulgarian by default, English
 included. Built from [`PROMPT.md`](PROMPT.md).
 
-* **No accounts**: no sign-up, username, password or e-mail. People pick an age group and start;
+* **No accounts and no age groups**: no sign-up, username, password or e-mail. People choose how
+  they want to talk and start;
   they get a generated handle and a colour-and-shape avatar. An optional *access key* moves that
   anonymous identity to another device (required for Trained Volunteers).
-* Under-18s and adults are in **separate matching pools**. Under-18s only meet other under-18s or
-  Trained Volunteers (enforced in code *and* in the database).
+* **Three ways to talk, always strictly one-on-one** (two people, never groups):
+  *Имам нужда да бъда изслушан* (I need to be heard) ↔ *Искам да изслушам някого* (I want to listen),
+  and *Свободен разговор* (free conversation) ↔ *Свободен разговор*. The chat shows who shares and who listens.
 * Every message is filtered **before delivery** for phone numbers, e-mails, links, handles and
   addresses, in Cyrillic, Bulgarian written in Latin letters, and English, including obfuscations.
 * Grooming-pattern and crisis detection, reports, blocks and a prioritised moderation queue.
@@ -38,19 +40,20 @@ app talks to the wrong database ("password authentication failed"). Pick other p
 ```bash
 POSTGRES_PORT=5433
 REDIS_PORT=6380
-DATABASE_URL=postgres://liberhack:liberhack@127.0.0.1:5433/liberhack
+DATABASE_URL=postgres://safespace:safespace@127.0.0.1:5433/safespace
 REDIS_URL=redis://127.0.0.1:6380
 ```
 
-**Try it:** press *Start talking*, pick an age group and you're in. To chat with yourself, open
-a second browser (or a private window) and start there too, with the same age group.
+**Try it:** open <http://localhost:3000/talk>, choose one of the three ways and accept the terms. To
+chat with yourself, open a second browser (or a private window) and choose the matching option
+("I need to be heard" + "I want to listen", or "Free conversation" in both).
 
 **Demo identities** (paste the key at <http://localhost:3000/restore>):
 
 | Who | Access key |
 | --- | --- |
-| Adult 1 / Adult 2 | `ADLT-AAAA-2222-2222` / `ADLT-BBBB-2222-2222` |
-| Teen 1 / Teen 2 (under 18) | `TEEN-AAAA-2222-2222` / `TEEN-BBBB-2222-2222` |
+| Demo 1 / Demo 2 | `DEMA-AAAA-2222-2222` / `DEMB-BBBB-2222-2222` |
+| Demo 3 / Demo 4 | `DEMC-CCCC-2222-2222` / `DEMD-DDDD-2222-2222` |
 | Trained Volunteer | `VLNT-AAAA-2222-2222` |
 
 **Admin:** <http://localhost:3000/admin/login>, user `admin`, password `dev-admin-password`.
@@ -77,12 +80,12 @@ The site is served by Caddy on <http://localhost:8080>. Set `SITE_ADDRESS` in
 
 ```bash
 npm test                                          # filter engine (299) + server unit tests
-npm run test:integration -w @liberhack/server     # end-to-end against Postgres + Redis
+npm run test:integration -w @safespace/server     # end-to-end against Postgres + Redis
 npm run build                                     # type-checks and builds the website
 ```
 
 The integration test boots the API in-process and checks the safety-critical paths. It covers
-the age pools (including the database trigger), PII blocking and strike escalation, the confirm
+all three matching flows (including the one-on-one database trigger), PII blocking and strike escalation, the confirm
 step for soft warnings, crisis banners for both people, strict-mode grooming flags with
 snapshots, volunteer matching for minors, access keys and "forget me", the course and quiz, admin 2FA with replay protection,
 the audit log, encrypted identities, and deletion with the snapshot-on-report exception.

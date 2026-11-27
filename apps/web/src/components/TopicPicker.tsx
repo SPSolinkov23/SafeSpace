@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { MAX_TAGS_PER_LIST, TOPICS, type Topic } from '@liberhack/shared';
+import { MAX_TAGS_PER_LIST, TOPICS, type Topic } from '@safespace/shared';
 
 export function TopicPicker({
   value,
