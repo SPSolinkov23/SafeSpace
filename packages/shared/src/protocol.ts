@@ -1,0 +1,216 @@
+/**
+ * Shapes exchanged between the browser and the server (REST + Socket.IO).
+ *
+ * Privacy rule: internal account ids are never sent to the browser. A person
+ * only ever sees the other side's handle, avatar, tags, style, trust signals
+ * and (if certified) the Trained Volunteer badge. The other person's age
+ * bracket is never sent.
+ */
+import type { AgeBracket, MatchMode, ReportReason, SupportStyle } from './constants';
+import type { Avatar } from './avatar';
+import type { Topic } from './topics';
+
+export type ErrorCode =
+  | 'unauthorized'
+  | 'forbidden'
+  | 'validation'
+  | 'rate_limited'
+  | 'captcha_failed'
+  | 'invalid_credentials'
+  | 'invalid_access_key'
+  | 'access_key_required'
+  | 'account_banned'
+  | 'account_suspended'
+  | 'not_found'
+  | 'chat_expired'
+  | 'chat_ended'
+  | 'already_in_chat'
+  | 'adult_only'
+  | 'already_volunteer'
+  | 'application_exists'
+  | 'training_incomplete'
+  | 'quiz_cooldown'
+  | 'not_volunteer'
+  | 'volunteer_cap_reached'
+  | 'totp_required'
+  | 'server_error';
+
+export interface ApiError {
+  error: ErrorCode;
+  /** Optional extra data, e.g. seconds to wait. Never a user-facing sentence. */
+  details?: Record<string, unknown>;
+}
+
+export interface PublicProfile {
+  handle: string;
+  avatar: Avatar;
+  canHelp: Topic[];
+  needsHelp: Topic[];
+  style: SupportStyle;
+  helpedCount: number;
+  ratingAverage: number | null;
+  ratingCount: number;
+  isTrainedVolunteer: boolean;
+}
+
+export type VolunteerStatus = 'probation' | 'active' | 'suspended' | 'revoked';
+
+export interface VolunteerState {
+  status: VolunteerStatus;
+  probationRemaining: number;
+  dailyCapMinutes: number;
+  maxDailyCapMinutes: number;
+  usedMinutesToday: number;
+  available: boolean;
+}
+
+export type ApplicationStatus = 'training' | 'awaiting_review' | 'approved' | 'rejected';
+
+export interface ApplicationState {
+  status: ApplicationStatus;
+  /** Short code the applicant quotes when arranging the identity check. */
+  reference: string;
+  modulesCompleted: string[];
+  quizAttempts: number;
+  quizBestScore: number | null;
+  quizPassed: boolean;
+  retryAvailableAt: string | null;
+}
+
+export type NoticeKind = 'warning' | 'suspension' | 'ban' | 'volunteer_suspended' | 'volunteer_revoked' | 'volunteer_approved' | 'volunteer_rejected' | 'bracket_changed';
+
+export interface Notice {
+  id: string;
+  kind: NoticeKind;
+  until: string | null;
+  createdAt: string;
+}
+
+export interface MeResponse {
+  account: {
+    ageBracket: AgeBracket;
+    status: 'active' | 'suspended' | 'banned';
+    suspendedUntil: string | null;
+    createdAt: string;
+    /** An access key exists, so this identity can be restored on another device. */
+    hasAccessKey: boolean;
+  };
+  profile: PublicProfile & { setupDone: boolean };
+  volunteer: VolunteerState | null;
+  application: ApplicationState | null;
+  notices: Notice[];
+  activeChatId: string | null;
+}
+
+export interface ChatMessage {
+  id: string;
+  mine: boolean;
+  text: string;
+  at: string;
+}
+
+export type ChatEndReason = 'left' | 'blocked' | 'moderation' | 'account_deleted' | 'expired';
+
+export interface ChatState {
+  id: string;
+  mode: MatchMode;
+  status: 'active' | 'ended';
+  endReason: ChatEndReason | null;
+  iLeft: boolean;
+  partnerLeft: boolean;
+  /** null when the other person deleted their account. */
+  partner: PublicProfile | null;
+  messages: ChatMessage[];
+  createdAt: string;
+  expiresAt: string;
+  expiryWarning: boolean;
+  /** A crisis message was detected in this chat: keep showing the helpline banner. */
+  crisisRole: 'self' | 'partner' | null;
+  iAmVolunteer: boolean;
+  partnerIsVolunteer: boolean;
+  /** Volunteer chats may be reviewed by moderators (probation / quality). */
+  mayBeReviewed: boolean;
+  canRate: boolean;
+  alreadyReported: boolean;
+}
+
+/* ------------------------------------------------------------------ socket */
+
+export type SafetyBlockCode =
+  | 'pii_blocked'
+  | 'off_platform_blocked'
+  | 'meeting_blocked'
+  | 'photo_blocked'
+  | 'secrecy_blocked'
+  | 'sexual_blocked'
+  | 'safety_blocked';
+
+export type SoftWarningCode = 'share_name' | 'share_location' | 'share_school' | 'share_work' | 'contact_request';
+
+export type SendResult =
+  | { ok: true; message: ChatMessage }
+  | {
+      ok: false;
+      error: SafetyBlockCode;
+      /** 'strong' after repeated attempts; 'flagged' once the account was sent for review. */
+      strikeLevel: 'normal' | 'strong' | 'flagged';
+    }
+  | { ok: false; error: 'needs_confirm'; warnings: SoftWarningCode[] }
+  | { ok: false; error: 'rate_limited' | 'too_long' | 'empty' | 'chat_ended' | 'not_found' | 'suspended' };
+
+export interface QueueStatus {
+  mode: MatchMode;
+  waitingSince: string;
+  /** Position among people waiting for a volunteer (1 = next). */
+  position: number | null;
+  volunteersOnline: number | null;
+  /** Topic search widened to anyone in the pool. */
+  widened: boolean;
+}
+
+export type QueueJoinResult =
+  | { ok: true; status: QueueStatus }
+  | { ok: false; error: 'already_in_chat' | 'suspended' | 'profile_incomplete' | 'unauthorized'; chatId?: string };
+
+export interface SafetyEvent {
+  chatId: string;
+  kind: 'crisis' | 'personal_question';
+  /** 'self' = the person who wrote it; 'partner' = the other person. */
+  audience: 'self' | 'partner';
+}
+
+export interface ServerToClientEvents {
+  'queue:status': (status: QueueStatus) => void;
+  'queue:left': () => void;
+  'match:found': (data: { chatId: string }) => void;
+  'chat:message': (data: { chatId: string; message: ChatMessage }) => void;
+  'chat:typing': (data: { chatId: string }) => void;
+  'chat:ended': (data: { chatId: string; reason: ChatEndReason; byMe: boolean }) => void;
+  'chat:expiry_warning': (data: { chatId: string; expiresAt: string }) => void;
+  'chat:expiry_reset': (data: { chatId: string; expiresAt: string }) => void;
+  'chat:deleted': (data: { chatId: string }) => void;
+  'chat:safety': (data: SafetyEvent) => void;
+  'volunteer:state': (state: VolunteerState) => void;
+  'account:notice': (notice: Notice) => void;
+}
+
+export interface ClientToServerEvents {
+  'queue:join': (data: { mode: MatchMode }, ack: (res: QueueJoinResult) => void) => void;
+  'queue:leave': (ack?: (res: { ok: true }) => void) => void;
+  'chat:watch': (data: { chatId: string }, ack: (res: { ok: boolean }) => void) => void;
+  'chat:send': (
+    data: { chatId: string; text: string; confirm?: boolean },
+    ack: (res: SendResult) => void,
+  ) => void;
+  'chat:typing': (data: { chatId: string }) => void;
+  'volunteer:availability': (
+    data: { available: boolean },
+    ack: (res: { ok: true; state: VolunteerState } | { ok: false; error: string }) => void,
+  ) => void;
+}
+
+export interface ReportRequest {
+  reason: ReportReason;
+  note?: string;
+  block?: boolean;
+}

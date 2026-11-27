@@ -1,0 +1,22 @@
+# Reverse proxy in front of web (Next.js) and server (API + Socket.IO).
+# With SITE_ADDRESS set to a real domain, Caddy obtains and renews a TLS
+# certificate automatically, so all traffic is HTTPS.
+#
+# There is deliberately NO `log` directive: Caddy then writes no access log,
+# so visitor IP addresses are never written to disk here either.
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+	}
+
+	@backend path /api/* /socket.io/*
+	reverse_proxy @backend server:4000
+
+	reverse_proxy web:3000
+}

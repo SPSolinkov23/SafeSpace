@@ -1,0 +1,109 @@
+/**
+ * All server configuration comes from environment variables (see .env.example
+ * at the repository root). Every value has a development default; in
+ * production the encryption keys are required.
+ */
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const rootEnv = path.resolve(import.meta.dirname, '../../../.env');
+if (fs.existsSync(rootEnv)) process.loadEnvFile(rootEnv);
+
+const env = process.env;
+const isProd = env.NODE_ENV === 'production';
+
+function int(name: string, fallback: number): number {
+  const raw = env[name];
+  if (raw === undefined || raw === '') return fallback;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) throw new Error(`${name} must be a number`);
+  return n;
+}
+
+function bool(name: string, fallback: boolean): boolean {
+  const raw = env[name];
+  if (raw === undefined || raw === '') return fallback;
+  return raw === 'true' || raw === '1';
+}
+
+function key(name: string): Buffer {
+  const raw = env[name];
+  if (raw) {
+    const buf = Buffer.from(raw, 'base64');
+    if (buf.length !== 32) throw new Error(`${name} must be 32 bytes, base64-encoded`);
+    return buf;
+  }
+  if (isProd) throw new Error(`${name} is required in production`);
+  // Stable development key so data survives restarts. NEVER used in production.
+  return crypto.createHash('sha256').update(`liberhack-development-only:${name}`).digest();
+}
+
+const missingKeys = ['DATA_ENCRYPTION_KEY', 'IDENTITY_ENCRYPTION_KEY', 'IDENTITY_HMAC_KEY', 'RATE_LIMIT_SALT'].filter((k) => !env[k]);
+if (missingKeys.length && !isProd) {
+  console.warn(`[config] Using development keys for: ${missingKeys.join(', ')}. Set them in .env before deploying.`);
+}
+
+export const config = {
+  isProd,
+  port: int('PORT', 4000),
+  webOrigins: (env.WEB_ORIGIN ?? 'http://localhost:3000')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean),
+  databaseUrl: env.DATABASE_URL ?? 'postgres://liberhack:liberhack@localhost:5432/liberhack',
+  databasePoolMax: int('DATABASE_POOL_MAX', 10),
+  redisUrl: env.REDIS_URL ?? 'redis://localhost:6379',
+  cookieSecure: bool('COOKIE_SECURE', isProd),
+  trustProxyHops: int('TRUST_PROXY_HOPS', 1),
+  runWorker: bool('RUN_WORKER', true),
+
+  keys: {
+    data: key('DATA_ENCRYPTION_KEY'),
+    identity: key('IDENTITY_ENCRYPTION_KEY'),
+    identityHmac: key('IDENTITY_HMAC_KEY'),
+    rateLimitSalt: env.RATE_LIMIT_SALT || (isProd ? '' : 'liberhack-development-salt'),
+  },
+
+  turnstileSecret: env.TURNSTILE_SECRET_KEY || null,
+
+  sessions: {
+    userTtlDays: int('SESSION_TTL_DAYS', 30),
+    adminTtlHours: int('ADMIN_SESSION_TTL_HOURS', 8),
+  },
+
+  chat: {
+    inactivityMs: int('CHAT_INACTIVITY_MINUTES', 300) * 60_000,
+    warningMs: int('CHAT_EXPIRY_WARNING_MINUTES', 30) * 60_000,
+    sweepIntervalMs: int('SWEEP_INTERVAL_SECONDS', 60) * 1000,
+    maxLength: int('MESSAGE_MAX_LENGTH', 2000),
+  },
+
+  matching: {
+    topicFallbackMs: int('TOPIC_FALLBACK_SECONDS', 90) * 1000,
+    disconnectGraceMs: int('DISCONNECT_GRACE_SECONDS', 20) * 1000,
+  },
+
+  moderation: {
+    maxRetentionDays: int('MODERATION_MAX_RETENTION_DAYS', 30),
+    reportSuspendThreshold: int('REPORT_SUSPEND_THRESHOLD', 3),
+    reportWindowDays: int('REPORT_WINDOW_DAYS', 7),
+    autoSuspendHours: int('AUTO_SUSPEND_HOURS', 24),
+  },
+
+  volunteers: {
+    probationChats: int('VOLUNTEER_PROBATION_CHATS', 10),
+    defaultDailyCapMinutes: int('VOLUNTEER_DEFAULT_DAILY_CAP_MINUTES', 120),
+    maxDailyCapMinutes: int('VOLUNTEER_MAX_DAILY_CAP_MINUTES', 240),
+    probationWithMinors: bool('PROBATION_VOLUNTEERS_WITH_MINORS', false),
+    quizPassPercent: int('QUIZ_PASS_PERCENT', 80),
+    quizRetryCooldownMinutes: int('QUIZ_RETRY_COOLDOWN_MINUTES', 60),
+  },
+};
+
+if (isProd && !config.keys.rateLimitSalt) throw new Error('RATE_LIMIT_SALT is required in production');
+if (isProd && !config.turnstileSecret) {
+  console.warn('[config] TURNSTILE_SECRET_KEY is not set: signup is NOT protected by a captcha.');
+}
+
+export type Config = typeof config;

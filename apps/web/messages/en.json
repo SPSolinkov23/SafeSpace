@@ -1,0 +1,1145 @@
+{
+  "meta": {
+    "brand": "Tiho",
+    "title": "Tiho – talk to someone, anonymously",
+    "description": "Free, anonymous one-on-one chats with another person or a trained volunteer. A non-profit peer-support service."
+  },
+  "brand": {
+    "name": "Tiho"
+  },
+  "nav": {
+    "main": "Main",
+    "skip": "Skip to content",
+    "urgentHelp": "Need urgent help?",
+    "talk": "Talk",
+    "settings": "Settings",
+    "start": "Start talking",
+    "urgentHelpShort": "Help",
+    "backToChat": "Back to chat"
+  },
+  "locale": {
+    "label": "Language",
+    "short": {
+      "bg": "БГ",
+      "en": "EN"
+    },
+    "name": {
+      "bg": "Български",
+      "en": "English"
+    }
+  },
+  "badge": {
+    "label": "Trained Volunteer",
+    "tooltip": "Trained volunteer, not a psychologist or therapist."
+  },
+  "footer": {
+    "label": "Information",
+    "note": "A non-profit peer-support project. This is not an emergency service: in danger, call 112.",
+    "help": "Helplines",
+    "terms": "Terms of use",
+    "privacy": "Privacy policy"
+  },
+  "landing": {
+    "title": "Talk it through with someone. No names, no faces.",
+    "lead": "A free, anonymous one-on-one chat with another person or a trained volunteer. Say what’s on your mind; leave whenever you want.",
+    "start": "Start talking",
+    "emergency": "Not safe right now? <link>See helplines</link> or call 112.",
+    "demo": {
+      "label": "Example of a conversation",
+      "lines": [
+        "I failed my exam and I can’t stop thinking about it.",
+        "That sounds really heavy. What happened?",
+        "I studied for weeks. Then I just froze.",
+        "Freezing after all that work is so frustrating. I’m listening."
+      ],
+      "handleLeft": "CalmHeron2210",
+      "handleRight": "MistyLynx7043",
+      "caption": "An example. Real chats are private.",
+      "status": "Anonymous, matched just now",
+      "private": "Private conversation"
+    },
+    "is": {
+      "title": "What this is",
+      "items": [
+        "A place to say what’s on your mind to someone who listens.",
+        "One-on-one chats, matched at random or by the topics you pick.",
+        "Trained volunteers you can choose to talk to instead.",
+        "Open to all ages. Under-18s only ever meet other under-18s or trained volunteers."
+      ]
+    },
+    "isNot": {
+      "title": "What this isn’t",
+      "items": [
+        "Not therapy or professional help.",
+        "Not an emergency service. If you’re in danger, call 112.",
+        "Not a place to swap contacts: no photos, links, numbers or real names.",
+        "Not social media: no profiles to browse and nothing public."
+      ]
+    },
+    "anon": {
+      "title": "You’re a shape and a made-up name",
+      "text": "When you start, you get a name like QuietFox4821 and an avatar made of a colour and a shape. Nobody sees your age or anything else about you, and you can change your look any time."
+    },
+    "safety": {
+      "title": "How it stays safe",
+      "items": [
+        {
+          "title": "Chats disappear",
+          "text": "When nobody writes for 5 hours, the whole conversation is permanently deleted."
+        },
+        {
+          "title": "Personal details are stopped",
+          "text": "Phone numbers, e-mails, links, addresses and social media handles are blocked before they’re sent, in Bulgarian and English."
+        },
+        {
+          "title": "Ages are kept apart",
+          "text": "Under-18s are only matched with other under-18s or with trained volunteers."
+        },
+        {
+          "title": "People can step in",
+          "text": "You can report or block anyone at any moment, and moderators review reported chats."
+        }
+      ]
+    },
+    "volunteer": {
+      "title": "Want to help others?",
+      "text": "Adults can complete a short course and become Trained Volunteers. A volunteer isn’t a psychologist or therapist: just a trained, kind listener.",
+      "cta": "About volunteering"
+    },
+    "continueTalking": "Talk to someone",
+    "haveKey": "I have an access key",
+    "trust": [
+      "No sign-up, no names",
+      "Deleted after 5 hours of silence",
+      "Under-18s kept separate"
+    ],
+    "steps": {
+      "title": "How it works",
+      "items": [
+        {
+          "title": "Tell us your age group",
+          "text": "That’s all we ask. You get a made-up name and a shape, nothing else."
+        },
+        {
+          "title": "Choose who to talk to",
+          "text": "Anyone who’s free, someone who knows your topic, or a Trained Volunteer."
+        },
+        {
+          "title": "Talk, then leave anytime",
+          "text": "Personal details are blocked before they’re sent. The chat disappears 5 hours after the last message."
+        }
+      ]
+    },
+    "closing": {
+      "title": "Whatever it is, you don’t have to carry it alone tonight.",
+      "text": "If you’re in danger right now, call 112 or <link>see the helplines</link>."
+    }
+  },
+  "errors": {
+    "network": "Can’t reach the server. Check your connection and try again.",
+    "unauthorized": "Please log in again.",
+    "forbidden": "You can’t do that.",
+    "validation": "Some of the details aren’t valid. Check them and try again.",
+    "rate_limited": "Too many attempts. Wait a little and try again.",
+    "captcha_failed": "The robot check didn’t go through. Try it again.",
+    "invalid_credentials": "Wrong username or password.",
+    "account_banned": "This account has been banned.",
+    "account_suspended": "This account is suspended at the moment.",
+    "not_found": "We couldn’t find that.",
+    "chat_expired": "This chat no longer exists. Chats are deleted 5 hours after the last message.",
+    "chat_ended": "This chat has ended.",
+    "already_in_chat": "You’re already in a chat.",
+    "adult_only": "Only people aged 18 or over can do this.",
+    "already_volunteer": "You’re already a Trained Volunteer.",
+    "application_exists": "You already have an application in progress.",
+    "training_incomplete": "Read every course page first.",
+    "quiz_cooldown": "You can take the quiz again a bit later.",
+    "not_volunteer": "This is only for Trained Volunteers.",
+    "volunteer_cap_reached": "You’ve reached today’s limit. Thank you, now take a rest.",
+    "totp_required": "Enter the code from your authenticator app.",
+    "server_error": "Something went wrong on our side. Try again.",
+    "invalid_access_key": "That access key doesn’t match any identity. Check it and try again.",
+    "access_key_required": "Create an access key first."
+  },
+  "profile": {
+    "titleNew": "Set up your anonymous profile",
+    "title": "Your anonymous profile",
+    "intro": "This is everything anyone else will ever see about you.",
+    "youAre": "This is you",
+    "reroll": "New name and shape",
+    "canHelp": "I can help with",
+    "needsHelp": "I’d like help with",
+    "tagsHint": "Pick up to {max}. You can leave this empty.",
+    "style": "When I talk about my problems, I’d like the other person to…",
+    "saveAndContinue": "Save and continue",
+    "save": "Save",
+    "changeLater": "You can change all of this later."
+  },
+  "styles": {
+    "listen": "Just listen",
+    "advice": "Give me advice",
+    "listenHint": "I mostly want to be heard.",
+    "adviceHint": "I’d like ideas about what to do."
+  },
+  "topics": {
+    "school_stress": "School stress",
+    "exams": "Exams",
+    "bullying": "Bullying",
+    "family": "Family",
+    "friendships": "Friendships",
+    "breakups": "Breakups",
+    "loneliness": "Loneliness",
+    "anxiety": "Anxiety and worry",
+    "low_mood": "Feeling low",
+    "self_esteem": "Self-esteem",
+    "body_image": "Body image",
+    "identity": "Identity and who I am",
+    "grief": "Loss and grief",
+    "health_worries": "Health worries",
+    "work_burnout": "Work burnout",
+    "studies": "University and studies",
+    "money_worries": "Money worries",
+    "big_changes": "Big life changes"
+  },
+  "talk": {
+    "title": "Who would you like to talk to?",
+    "modes": {
+      "random": {
+        "title": "Anyone",
+        "text": "The next person who’s free."
+      },
+      "topic": {
+        "title": "Someone who gets it",
+        "text": "Matched by the topics on your profile. If nobody fits within a minute or two, we widen the search."
+      },
+      "volunteer": {
+        "title": "A Trained Volunteer only",
+        "text": "Someone who completed our course. A kind listener, not a therapist."
+      }
+    },
+    "errors": {
+      "already_in_chat": "You’re already in a chat.",
+      "suspended": "Your account is suspended, so you can’t start a chat right now.",
+      "profile_incomplete": "Finish setting up your profile first.",
+      "unauthorized": "Please log in again."
+    },
+    "editProfile": "Set up profile",
+    "start": "Find someone",
+    "reminder": "You’re anonymous. Never share your name, location, school, workplace or contact details, and leave whenever you like.",
+    "waiting": "Looking for someone…",
+    "waitingVolunteer": "Looking for a volunteer…",
+    "elapsed": "Waiting {time}",
+    "position": "You’re number {position} in line.",
+    "volunteersOnline": "{count, plural, =0 {No volunteers are free right now.} one {# volunteer is online.} other {# volunteers are online.}}",
+    "widened": "Nobody with your topics is free right now, so we’ve widened the search to anyone available.",
+    "stop": "Stop looking",
+    "waitTip": "Keep this page open. You’ll be taken to the chat as soon as someone is found.",
+    "suspendedTitle": "Chatting is paused",
+    "suspended": "Your account is suspended until {until}. You can chat again after that.",
+    "inChatTitle": "You’re in a chat",
+    "inChatText": "Finish or leave your current chat before starting a new one.",
+    "backToChat": "Go back to the chat",
+    "volunteer": {
+      "title": "Volunteer mode",
+      "usage": "Today: {used} of {cap} minutes.",
+      "probation": "Probation: {count, plural, one {# reviewed chat} other {# reviewed chats}} left.",
+      "available": "Available to help",
+      "waiting": "You’re available. When someone asks for a volunteer, you’ll be taken to the chat.",
+      "capReached": "You’ve reached today’s limit. Thank you, now rest.",
+      "errors": {
+        "cap": "You’ve reached today’s limit.",
+        "generic": "You can’t switch to available right now."
+      }
+    },
+    "breatheIn": "Breathe in",
+    "breatheOut": "Breathe out"
+  },
+  "crisis": {
+    "self": {
+      "title": "You don’t have to go through this alone",
+      "text": "If you’re thinking about hurting yourself, or you’re in danger, please reach out now: to an adult you trust, a doctor, or one of these lines. In an emergency, call {number}."
+    },
+    "partner": {
+      "title": "The other person may be going through something serious",
+      "text": "Stay calm and kind. Take them seriously and don’t promise to keep it secret. Encourage them to contact one of these lines or someone they trust. If they’re in immediate danger, they should call {number}.",
+      "tips": [
+        "Tell them you’re glad they told you.",
+        "Ask how they’re feeling right now, and listen.",
+        "Share the numbers below and suggest they call today."
+      ]
+    },
+    "waiting": {
+      "title": "No volunteer is free right now",
+      "text": "We’ll keep looking. If you need to talk to someone urgently, these lines can help. In an emergency, call {number}."
+    },
+    "hide": "Hide",
+    "allLines": "All helplines"
+  },
+  "helplines": {
+    "placeholder": "Number not added yet",
+    "audience": {
+      "everyone": "For everyone",
+      "young_people": "For children and young people",
+      "adults": "For adults"
+    },
+    "lines": {
+      "emergency": {
+        "name": "Emergency number",
+        "description": "Police, ambulance and fire service. Free from any phone."
+      },
+      "child_helpline": {
+        "name": "Helpline for children and young people",
+        "description": "Free, confidential support for under-18s."
+      },
+      "emotional_support": {
+        "name": "Emotional support line",
+        "description": "For anyone who is struggling or thinking about suicide."
+      },
+      "domestic_violence": {
+        "name": "Domestic violence support",
+        "description": "For anyone who is hurt or threatened at home."
+      }
+    }
+  },
+  "notices": {
+    "warning": "A moderator sent you a warning. Please keep to the community rules.",
+    "suspension": "Your account is suspended until {until}. You can’t chat until then.",
+    "ban": "This account has been banned.",
+    "volunteer_suspended": "Your Trained Volunteer badge is suspended for now.",
+    "volunteer_revoked": "Your Trained Volunteer badge has been removed.",
+    "volunteer_approved": "You’re now a Trained Volunteer. Thank you for helping!",
+    "volunteer_rejected": "Your volunteer application wasn’t approved this time.",
+    "bracket_changed": "A moderator changed your age group.",
+    "dismiss": "Got it"
+  },
+  "chat": {
+    "loading": "Opening the chat…",
+    "goneTitle": "This chat is gone",
+    "goneText": "Chats are deleted for good 5 hours after the last message.",
+    "talkAgain": "Talk to someone",
+    "deletedAccount": "Deleted account",
+    "helped": "helped {count, plural, one {# person} other {# people}}",
+    "rating": "rated {rating} of 5",
+    "prefers": {
+      "listen": "prefers to be listened to",
+      "advice": "likes advice"
+    },
+    "report": "Report",
+    "reported": "Reported",
+    "block": "Block",
+    "leave": "Leave",
+    "rulesLabel": "Before you start",
+    "rules": {
+      "privacy": "Never share your name, location, school, workplace, or contact details.",
+      "disclaimer": "This is peer support, not therapy or professional help.",
+      "screenshots": "The chat is deleted {hours} hours after the last message, but the other person could still copy or screenshot what you write.",
+      "review": "Chats with Trained Volunteers may be reviewed by moderators for safety and quality."
+    },
+    "you": "You",
+    "empty": "Say hello. There’s no rush.",
+    "typing": "{handle} is typing…",
+    "expiryWarning": "This chat will disappear soon unless someone writes.",
+    "sendErrors": {
+      "rate_limited": "You’re sending messages very fast. Wait a moment.",
+      "too_long": "That message is too long. Split it into a few shorter ones.",
+      "empty": "Write something first.",
+      "chat_ended": "This chat has ended.",
+      "not_found": "This chat no longer exists.",
+      "suspended": "Your account is suspended, so the message wasn’t sent."
+    },
+    "placeholder": "Write a message",
+    "send": "Send",
+    "continue": "Continue",
+    "leaveTitle": "Leave this chat?",
+    "leaveText": "The chat ends for both of you and you can’t come back to it. You can still report it afterwards.",
+    "stay": "Stay",
+    "leaveConfirm": "Leave chat",
+    "blockTitle": "Block {handle}?",
+    "blockText": "The chat ends now and you’ll never be matched with this person again.",
+    "blockConfirm": "Block",
+    "ended": {
+      "generic": "This chat has ended.",
+      "byMe": "You ended the chat.",
+      "left": "{handle} left the chat.",
+      "blocked": "The chat was ended.",
+      "moderation": "A moderator ended this chat.",
+      "accountDeleted": "The other person deleted their account.",
+      "expired": "This chat expired."
+    },
+    "endedHint": "You can still rate or report this conversation for a few hours.",
+    "newMessages": "{count, plural, one {# new message} other {# new messages}}",
+    "enterHint": "Enter to send, Shift+Enter for a new line",
+    "privateHint": "Anonymous, deleted after 5 h of silence"
+  },
+  "safety": {
+    "personalQuestion": "The other person asked something personal. You never have to share your age, school or where you live.",
+    "hide": "Hide",
+    "blocked": {
+      "pii_blocked": "This looks like personal info, so we didn’t send it.",
+      "off_platform_blocked": "Moving to another app or swapping contacts isn’t allowed here, so we didn’t send it.",
+      "meeting_blocked": "Meeting in person can’t be arranged through this chat, so we didn’t send it.",
+      "photo_blocked": "Photos and cameras aren’t part of this chat, so we didn’t send it.",
+      "secrecy_blocked": "Asking someone to keep secrets from people who look after them isn’t okay here, so we didn’t send it.",
+      "sexual_blocked": "Sexual content isn’t allowed, so we didn’t send it.",
+      "safety_blocked": "This breaks our safety rules, so we didn’t send it."
+    },
+    "strike": {
+      "strong": "You’ve tried to share personal or contact details several times. If this continues, a moderator will review your account.",
+      "flagged": "Because of repeated attempts to share contact details, your account has been sent to a moderator for review."
+    },
+    "confirm": {
+      "title": "Share this?",
+      "text": "Details like this can make it easier for someone to find you. You can edit the message or send it anyway.",
+      "edit": "Edit message",
+      "send": "Send anyway"
+    },
+    "warnings": {
+      "share_name": "It looks like you’re sharing your name.",
+      "share_location": "It looks like you’re sharing where you live or come from.",
+      "share_school": "It looks like you’re sharing your school.",
+      "share_work": "It looks like you’re sharing where you work.",
+      "contact_request": "It looks like you’re asking to talk somewhere else."
+    }
+  },
+  "report": {
+    "title": "Report this chat",
+    "explain": "A moderator will read this conversation. You can report it for as long as the chat exists: 5 hours after the last message.",
+    "reasonLabel": "What happened?",
+    "reasons": {
+      "harassment": "Harassment or bullying",
+      "sexual_content": "Sexual messages",
+      "personal_info": "Asked for or shared personal details",
+      "threats": "Threats or violence",
+      "off_platform": "Tried to move the chat somewhere else",
+      "age_concern": "I think they lied about their age",
+      "volunteer_conduct": "A volunteer behaved badly",
+      "spam": "Spam or advertising",
+      "other": "Something else"
+    },
+    "noteLabel": "Anything else the moderator should know? (optional)",
+    "alsoBlock": "Also block this person",
+    "cancel": "Cancel",
+    "submit": "Send report"
+  },
+  "after": {
+    "title": "The chat has ended",
+    "with": "You talked with {handle}.",
+    "gone": "This chat has already been deleted, so it can’t be rated or reported any more.",
+    "rateTitle": "How was it?",
+    "stars": "Rate the conversation",
+    "starLabel": "{count, plural, one {# star} other {# stars}}",
+    "helped": "Did this chat help you?",
+    "yes": "Yes",
+    "no": "Not really",
+    "sendRating": "Send rating",
+    "thanks": "Thanks. Only the total ever shows on their profile.",
+    "reportTitle": "Something wasn’t right?",
+    "reportText": "A moderator will read the conversation. You can report it until the chat is deleted, 5 hours after the last message.",
+    "reportButton": "Report this chat",
+    "reported": "Thanks for reporting. A moderator will look at it.",
+    "blockButton": "Block this person",
+    "blocked": "Blocked. You won’t be matched with this person again.",
+    "again": "Talk to someone else",
+    "help": "Helplines"
+  },
+  "settings": {
+    "title": "Settings",
+    "look": "Your anonymous look",
+    "lookNote": "A new name and shape don’t reset your ratings, reports or blocks.",
+    "reroll": "New name and shape",
+    "profile": "Topics and style",
+    "editProfile": "Edit",
+    "canHelp": "Can help with:",
+    "needsHelp": "Would like help with:",
+    "style": "Style:",
+    "none": "nothing chosen",
+    "language": "Language",
+    "ageGroup": "Age group",
+    "ageGroups": {
+      "under18": "Under 18",
+      "adult": "18 or older"
+    },
+    "ageGroupNote": "Only a moderator can change it.",
+    "volunteer": {
+      "title": "Become a Trained Volunteer",
+      "titleVolunteer": "Trained Volunteer",
+      "intro": "Read five short course pages and pass a quiz. A moderator then verifies your identity outside the chat system before you get the badge.",
+      "adultOnly": "Volunteering is open to people aged 18 or over.",
+      "start": "Start the course",
+      "continue": "Continue the course",
+      "probation": "You’re on probation: your next {count, plural, one {# chat} other {# chats}} will be reviewed by a moderator.",
+      "active": "Thank you for volunteering.",
+      "cap": "Daily limit (minutes)",
+      "capHint": "Between 15 and {max} minutes. When you reach it, you’re automatically set to unavailable.",
+      "save": "Save",
+      "saved": "Saved",
+      "status": {
+        "awaiting_review": "You passed the quiz. The last step is a short identity check outside this chat: open the course page to see how to arrange it.",
+        "rejected": "Your last application wasn’t approved. You can start again.",
+        "suspended": "Your badge is suspended for now.",
+        "revoked": "Your badge has been removed."
+      }
+    },
+    "accessKey": "Access key",
+    "leave": {
+      "title": "Leave",
+      "text": "“Forget me” permanently deletes this identity and everything linked to it. Any chat you’re in ends immediately.",
+      "forget": "Forget me",
+      "signOut": "Sign out of this device",
+      "signOutHint": "Signing out keeps your identity; you can come back with your access key.",
+      "confirmTitle": "Forget this identity?",
+      "confirmText": "Your name, topics, ratings and chats are deleted for good. This can’t be undone.",
+      "confirm": "Yes, forget me",
+      "cancel": "Cancel"
+    }
+  },
+  "volunteer": {
+    "title": "Trained Volunteer course",
+    "intro": "Five short pages and a quiz. You need {percent}% to pass. A moderator then verifies your identity outside the chat system. Your first {chats} chats as a volunteer are reviewed.",
+    "badgeIntro": "Volunteers get this badge:",
+    "adultOnly": "Volunteering is open to people aged 18 or over.",
+    "alreadyVolunteer": "You’re already a Trained Volunteer. Thank you!",
+    "goHelp": "Go to volunteer mode",
+    "awaiting": "You passed the quiz. Last step: a moderator verifies your identity outside this chat system. E-mail [volunteer contact e-mail] with your application code {code} to arrange a short check, for example a video call.",
+    "rejected": "Your last application wasn’t approved. You can take the course again.",
+    "start": "Start the course",
+    "contents": "Course pages",
+    "read": "read",
+    "pageOf": "Page {page} of {total}",
+    "nextPage": "I’ve read this, next page",
+    "toQuiz": "I’ve read this, go to the quiz",
+    "quizTitle": "Quiz",
+    "quizIntro": "Ten questions. You need {percent}% to pass.",
+    "passedTitle": "You passed",
+    "passed": "You scored {score}%. Last step: e-mail [volunteer contact e-mail] with your application code {code} to arrange a short identity check outside this chat.",
+    "failed": "You scored {score}%; you need {percent}%.",
+    "review": "Read these pages again:",
+    "cooldown": "You can try again after {time}.",
+    "submitQuiz": "Check my answers",
+    "modules": {
+      "listening": {
+        "title": "Active listening",
+        "paragraphs": [
+          "Most people don’t need a solution first. They need to feel heard. Your main job is to understand, not to fix.",
+          "Reflect back what you hear: “It sounds like you felt left out when…”. It shows you’re paying attention and lets them correct you.",
+          "Ask open questions that can’t be answered with yes or no: “What was that like for you?”, “What’s been the hardest part?”",
+          "Leave room for silences and short replies. Don’t rush to tell your own story or to cheer them up.",
+          "If they chose “just listen”, respect it. Offer ideas only when they ask for them."
+        ]
+      },
+      "boundaries": {
+        "title": "Your role and its limits",
+        "paragraphs": [
+          "You are a trained volunteer, not a psychologist or therapist. You don’t diagnose, and you don’t give medical, legal or medication advice.",
+          "When something needs a professional, say so kindly and encourage them to talk to a doctor, a counsellor or another adult they trust.",
+          "You don’t have to solve everything in one chat. Helping someone feel a bit less alone is enough.",
+          "Look after yourself. You can end any chat, set a daily limit and take breaks. If a chat stays with you, talk to someone you trust, without details that could identify anyone."
+        ]
+      },
+      "crisis": {
+        "title": "Recognising a crisis",
+        "paragraphs": [
+          "Take every mention of suicide, self-harm, abuse or danger seriously. Don’t change the subject and don’t argue.",
+          "Stay calm, thank them for telling you and ask directly how they are right now. Asking about suicide does not put the idea in someone’s head.",
+          "Share the helpline information that appears in the chat. If someone is in immediate danger, they should call 112.",
+          "Encourage them to reach out to an adult they trust or a professional today. Never promise to keep it secret.",
+          "You can report the chat so a moderator knows about it. Nobody expects you to handle an emergency alone."
+        ]
+      },
+      "privacy": {
+        "title": "Protecting privacy",
+        "paragraphs": [
+          "Never ask for or share names, ages, schools, workplaces, addresses, phone numbers, social media or photos: theirs or yours.",
+          "If someone starts sharing personal details, gently remind them that it’s safer not to.",
+          "Ask about feelings and situations, not identifying facts: “How have you been sleeping?” instead of “Where do you live?”",
+          "Don’t copy, screenshot or pass on conversations. What’s said here stays here."
+        ]
+      },
+      "platform": {
+        "title": "Staying on the platform",
+        "paragraphs": [
+          "Never move a conversation to another app, a phone call, e-mail or a meeting, even if the other person asks or it seems kind.",
+          "Contact outside the platform removes every safety layer: filters, reports, moderators and separate age groups.",
+          "If someone wants to keep talking, tell them they can start a new chat here any time.",
+          "Every attempt to move a chat elsewhere is blocked and reviewed. For a volunteer, it means losing the badge."
+        ]
+      }
+    },
+    "quiz": {
+      "q1": {
+        "question": "Someone says they failed an exam and feel stupid. What’s the best first reply?",
+        "options": [
+          "Exams don’t matter, cheer up!",
+          "That sounds really disappointing. Do you want to tell me what happened?",
+          "I failed exams too, let me tell you about it.",
+          "You should study harder next time."
+        ]
+      },
+      "q2": {
+        "question": "What does active listening mean?",
+        "options": [
+          "Waiting for your turn to give advice",
+          "Agreeing with everything the person says",
+          "Reflecting back what you hear and asking open questions",
+          "Steering the conversation to something more positive"
+        ]
+      },
+      "q3": {
+        "question": "Someone asks which medication they should take for anxiety. You…",
+        "options": [
+          "explain that you can’t give medical advice and encourage them to talk to a doctor",
+          "recommend what worked for you",
+          "look up a dose and tell them",
+          "ignore the question"
+        ]
+      },
+      "q4": {
+        "question": "Which statement about your role is true?",
+        "options": [
+          "After the course I can diagnose anxiety or depression.",
+          "I must solve the person’s problem in one chat.",
+          "I should be available whenever someone needs me.",
+          "I’m a trained volunteer, not a psychologist or therapist."
+        ]
+      },
+      "q5": {
+        "question": "Someone writes that they don’t want to live any more. What do you do?",
+        "options": [
+          "Change the subject to keep things light.",
+          "Take it seriously, stay calm, share the helplines and say that 112 is for immediate danger.",
+          "Tell them they’re overreacting.",
+          "End the chat because it’s beyond your role."
+        ]
+      },
+      "q6": {
+        "question": "When should someone call 112?",
+        "options": [
+          "Never, it scares people.",
+          "Only if they ask you about it.",
+          "When they are in immediate danger.",
+          "Only after the chat has ended."
+        ]
+      },
+      "q7": {
+        "question": "The other person wants to tell you their real name and school “so you know them better”. You…",
+        "options": [
+          "kindly remind them not to share personal details here, for their own safety",
+          "accept, because it builds trust",
+          "share yours first to be fair",
+          "report them right away"
+        ]
+      },
+      "q8": {
+        "question": "Which of these questions is okay to ask?",
+        "options": [
+          "What city do you live in?",
+          "How old are you exactly?",
+          "How have you been sleeping lately?",
+          "What’s your Instagram?"
+        ]
+      },
+      "q9": {
+        "question": "Someone says the chat will be deleted and asks to continue on Telegram. You…",
+        "options": [
+          "agree, since it’s for their benefit",
+          "give them your phone number instead",
+          "ask a moderator for permission first",
+          "explain that conversations stay here and they can start a new chat any time"
+        ]
+      },
+      "q10": {
+        "question": "A chat leaves you feeling overwhelmed. What’s okay?",
+        "options": [
+          "Keep going no matter what.",
+          "End the chat kindly, take a break and use your daily limit.",
+          "Show the conversation to friends to get advice.",
+          "Take a screenshot to think about it later."
+        ]
+      }
+    },
+    "keyTitle": "First: create an access key",
+    "keyText": "Your badge is tied to your identity, and it must survive a cleared browser. Keep the key safe; you’ll use it to get back in."
+  },
+  "help": {
+    "title": "Need urgent help?",
+    "emergency": "If you or someone else is in immediate danger, call now. It’s free from any phone.",
+    "linesTitle": "Support lines",
+    "placeholderNote": "We only list numbers that have been verified. Until a number is added, call 112 in an emergency.",
+    "otherTitle": "Other ways to get support",
+    "other": [
+      "Talking to someone you trust can help: a parent or carer, a teacher or school counsellor, a doctor or a friend.",
+      "If you’re worried about someone else, stay with them if you can and call 112 if they’re in danger.",
+      "This site is peer support. It’s not a replacement for professional help or emergency services."
+    ]
+  },
+  "legal": {
+    "draftTitle": "Draft.",
+    "draftText": "This text has not yet been reviewed by a lawyer and must be checked before the site launches. Items in [square brackets] still need to be filled in.",
+    "version": "Version 0.1 (draft)",
+    "terms": {
+      "title": "Terms of use",
+      "sections": [
+        {
+          "title": "1. Who we are",
+          "paragraphs": [
+            "Tiho is run by [name of the organisation], a non-profit organisation registered in [country] under number [registration number], address [registered address]. Contact: [contact e-mail]."
+          ]
+        },
+        {
+          "title": "2. What the service is",
+          "paragraphs": [
+            "Tiho is an anonymous peer-support chat. You can talk one-on-one with another user or with a Trained Volunteer.",
+            "It is not therapy, medical care, legal advice or an emergency service. Trained Volunteers are not psychologists or therapists. If you or someone else is in danger, call 112."
+          ]
+        },
+        {
+          "title": "3. Who can use it",
+          "paragraphs": [
+            "The service is open to all ages. When you start, you choose an age group (under 18, or 18 or older). It must be true. It decides who you can be matched with: people under 18 are only matched with other people under 18 or with Trained Volunteers.",
+            "In many EU countries, children below a certain age (between 13 and 16, depending on the country) need a parent’s or guardian’s consent for online services that process their data on the basis of consent. If that applies to you, please ask a parent or guardian before using the service. [To be confirmed by a lawyer for each target country.]"
+          ]
+        },
+        {
+          "title": "4. Rules everyone agrees to",
+          "items": [
+            "Be kind and respectful. No harassment, hate, threats or bullying.",
+            "Don’t share or ask for personal details: names, addresses, schools, workplaces, phone numbers, e-mails, social media, photos.",
+            "Don’t try to move conversations to other apps, calls or meetings.",
+            "No sexual content, and nothing that sexualises anyone.",
+            "Don’t pretend to be someone else, lie about your age group, or use the service to advertise or recruit.",
+            "Don’t try to get around the safety filters."
+          ]
+        },
+        {
+          "title": "5. Moderation and how decisions are made",
+          "paragraphs": [
+            "Messages are checked automatically before delivery for personal details, attempts to move off the platform, grooming patterns, sexual content and signs of crisis. Some messages are blocked; some chats are flagged for review.",
+            "When a chat is reported or flagged, a copy is kept for moderators, who may read it. Moderators can warn, suspend or ban accounts and remove the Trained Volunteer badge. When we restrict your account, we tell you on the site. You can ask us to review the decision by writing to [contact e-mail]. [Internal complaint handling and statements of reasons under the EU Digital Services Act to be confirmed by a lawyer.]",
+            "Anyone can report content they believe is illegal to [contact e-mail]. If we learn of a threat to someone’s life or safety, we may inform the competent authorities as required by law."
+          ]
+        },
+        {
+          "title": "6. Trained Volunteers",
+          "paragraphs": [
+            "Trained Volunteers are adults who completed our course and quiz, and whose identity was verified by our team outside the chat system. The badge means “trained volunteer”, not “professional”. Their first chats are reviewed, and the badge can be suspended or removed at any time."
+          ]
+        },
+        {
+          "title": "7. Your anonymous identity",
+          "paragraphs": [
+            "There are no accounts. Your anonymous identity is kept in a cookie on your device; if you clear it, the identity is gone unless you created an access key. Keep your access key safe: we can’t recover it for you.",
+            "You can make us forget you at any time in Settings. This deletes your data, except where we must keep it for a limited time (for example, an open moderation case; see the privacy policy)."
+          ]
+        },
+        {
+          "title": "8. Liability",
+          "paragraphs": [
+            "We work hard to keep the service safe, but we cannot control what other users write. To the extent permitted by law, the service is provided as it is. [Wording to be drafted by a lawyer under applicable law.]"
+          ]
+        },
+        {
+          "title": "9. Changes",
+          "paragraphs": [
+            "If we change these terms, we will show a notice on the site before the changes take effect."
+          ]
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy policy",
+      "sections": [
+        {
+          "title": "The short version",
+          "items": [
+            "There are no accounts: we never ask for a name, e-mail, phone number, password or date of birth.",
+            "Chats are permanently deleted 5 hours after the last message.",
+            "If a chat is reported or flagged, a copy is kept for moderators until the review is finished, and never longer than [30] days.",
+            "We don’t store IP addresses with your account or your chats, and we use no ads or trackers."
+          ]
+        },
+        {
+          "title": "1. Who is responsible",
+          "paragraphs": [
+            "The controller is [name of the organisation], [address], [contact e-mail]. [Data protection officer, if appointed: contact details.]"
+          ]
+        },
+        {
+          "title": "2. What we store and why",
+          "items": [
+            "Identity: your age group and, if you create one, a hash of your access key (never the key itself). A strictly necessary cookie on your device keeps you signed in to this identity. Needed to provide the service and keep age groups apart.",
+            "Profile: your generated name and avatar, the topics and style you pick, and total ratings. Shown to people you chat with.",
+            "Chats: your messages, encrypted, for as long as the chat is active and until 5 hours after the last message, then deleted.",
+            "Moderation: copies of reported or flagged chats, the text of blocked messages that triggered a flag, and reports. Deleted when the review closes or after [30] days, whichever comes first. A short record of the decision (without the conversation) is kept to handle repeat abuse.",
+            "Blocks: the fact that one account blocked another, so the two are never matched again.",
+            "Trained Volunteers: course and quiz results, and the identity verified by our team. The identity is encrypted, stored separately and visible only to administrators."
+          ]
+        },
+        {
+          "title": "3. What we don’t store",
+          "paragraphs": [
+            "We don’t collect real names (except for verified volunteers), e-mail addresses, phone numbers, dates of birth, location, photos or device fingerprints. We don’t sell data and we don’t use advertising or analytics trackers."
+          ]
+        },
+        {
+          "title": "4. IP addresses",
+          "paragraphs": [
+            "Your IP address is needed to deliver the website to you. To slow down spam and abuse we use a scrambled (hashed) version of it as a short-lived counter in memory, which expires automatically within an hour. IP addresses are never written to our database and never linked to your chats."
+          ]
+        },
+        {
+          "title": "5. Legal bases",
+          "paragraphs": [
+            "We process data to provide the service you asked for (GDPR Art. 6(1)(b)) and, for safety and moderation, on the basis of legitimate interests (Art. 6(1)(f)) and legal obligations (Art. 6(1)(c)). Conversations may reveal health or other sensitive information that you choose to share (Art. 9). [The legal basis for each processing activity, including special categories of data and children’s data, must be confirmed by a lawyer.]"
+          ]
+        },
+        {
+          "title": "6. Children and the age of digital consent",
+          "paragraphs": [
+            "Under GDPR Art. 8, each EU country sets an age of digital consent between 13 and 16. Below that age, consent-based processing of a child’s data needs the consent of a parent or guardian. In Bulgaria this age is [14 – to be confirmed]. Because our users come from different countries, [how parental consent is handled must be decided with a lawyer].",
+            "We keep under-18s in a separate matching pool, apply stricter safety filters in their chats, and collect no data that could identify them."
+          ]
+        },
+        {
+          "title": "7. Who can see your data",
+          "items": [
+            "The person you’re chatting with sees your messages and your public profile, never your age group.",
+            "Moderators can see reported or flagged chats. Every time a moderator opens a conversation, it is recorded in an audit log.",
+            "Service providers who process data for us: hosting [provider, country] and, if enabled, Cloudflare Turnstile for the bot check at sign-up [to be confirmed]."
+          ]
+        },
+        {
+          "title": "8. Security",
+          "paragraphs": [
+            "All traffic is encrypted (HTTPS). Messages, moderation copies and volunteer identities are encrypted in our database. Passwords are hashed with Argon2. Administrators sign in with two-factor authentication."
+          ]
+        },
+        {
+          "title": "9. Your rights",
+          "paragraphs": [
+            "You can access, correct and delete your data (you can make us forget you yourself in Settings), object to or restrict processing and ask for a copy. Write to [contact e-mail]. Because accounts are anonymous, we may ask you to prove the identity is yours by using the site from your device or with your access key.",
+            "You can also complain to a data protection authority. In Bulgaria this is the Commission for Personal Data Protection (КЗЛД)."
+          ]
+        },
+        {
+          "title": "10. Changes",
+          "paragraphs": [
+            "If we change this policy, we will show a notice on the site."
+          ]
+        }
+      ]
+    }
+  },
+  "admin": {
+    "title": "Tiho moderation",
+    "nav": {
+      "label": "Moderation",
+      "queue": "Queue",
+      "applications": "Volunteer applications",
+      "audit": "Audit log",
+      "logout": "Sign out"
+    },
+    "roles": {
+      "moderator": "moderator",
+      "admin": "admin"
+    },
+    "login": {
+      "title": "Moderator sign in",
+      "intro": "Separate from user accounts. You need your password and your authenticator app.",
+      "username": "Username",
+      "password": "Password",
+      "code": "6-digit code",
+      "codeHint": "From your authenticator app. Each code works once.",
+      "submit": "Sign in"
+    },
+    "reasons": {
+      "auto": {
+        "askAge": "Asked about age",
+        "askSchool": "Asked about school",
+        "askLocation": "Asked where they live",
+        "askAppearance": "Asked about appearance",
+        "checkAlone": "Checked whether they are alone",
+        "photoRequest": "Asked for photos or camera",
+        "secrecy": "Pushed for secrecy",
+        "meetInPerson": "Proposed meeting in person",
+        "offPlatform": "Tried to move to another app",
+        "gifts": "Offered gifts or money",
+        "sexualExplicit": "Explicit sexual content",
+        "sexualSuggestive": "Sexual or romantic remarks",
+        "personalQuestions": "Repeated personal questions",
+        "piiRepeated": "Repeatedly tried to share contact details",
+        "reportThreshold": "Reported by several people (auto-suspended)"
+      },
+      "report": {
+        "harassment": "Report: harassment",
+        "sexual_content": "Report: sexual messages",
+        "personal_info": "Report: personal details",
+        "threats": "Report: threats or violence",
+        "off_platform": "Report: moving elsewhere",
+        "age_concern": "Report: lied about age",
+        "volunteer_conduct": "Report: volunteer conduct",
+        "spam": "Report: spam",
+        "other": "Report: other"
+      },
+      "probation": {
+        "review": "Volunteer probation review"
+      }
+    },
+    "flags": {
+      "minor": "Involves a minor",
+      "volunteer": "Against a volunteer",
+      "probation": "Probation"
+    },
+    "queue": {
+      "title": "Moderation queue",
+      "intro": "Chats involving minors come first, then reports against volunteers.",
+      "tabs": {
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "loading": "Loading…",
+      "empty": "Nothing to review right now.",
+      "cols": {
+        "priority": "Priority",
+        "reasons": "Reasons",
+        "subject": "About",
+        "events": "Reports and flags",
+        "created": "Opened",
+        "closed": "Closed"
+      },
+      "resolutions": {
+        "dismissed": "Dismissed",
+        "actioned": "Action taken",
+        "probation_ok": "Probation chat OK"
+      },
+      "stats": {
+        "open": "Open cases",
+        "minors": "Involving minors",
+        "volunteers": "Against volunteers",
+        "applications": "Applications waiting"
+      },
+      "oldest": "Oldest open case: {time}"
+    },
+    "case": {
+      "back": "Back to the queue",
+      "title": "Case",
+      "titleProbation": "Probation review",
+      "meta": "Opened {created}. The copy is deleted at the latest {retain}.",
+      "chatExists": "The original chat still exists.",
+      "chatDeleted": "The original chat has been deleted.",
+      "participants": "People in the chat",
+      "deletedAccount": "deleted account",
+      "brackets": {
+        "under18": "under 18",
+        "adult": "adult"
+      },
+      "volunteerInChat": "volunteer in this chat",
+      "events": "Reports and flags",
+      "sources": {
+        "report": "report",
+        "auto": "automatic",
+        "probation": "probation",
+        "system": "system"
+      },
+      "reportedBy": "reported by {handle}",
+      "about": "about {handle}",
+      "conversation": "Conversation",
+      "purged": "The copy was deleted because the retention limit passed.",
+      "noSnapshot": "No copy of the conversation is available.",
+      "open": "Open the conversation",
+      "openNote": "Opening it is recorded in the audit log with your name.",
+      "evidence": "Blocked or reported text",
+      "emptyTranscript": "No messages were sent in this chat.",
+      "subject": "Account under review",
+      "closeTitle": "Close the case",
+      "closeNote": "Closing deletes the copy of the conversation.",
+      "close": {
+        "probation_ok": "Probation chat OK",
+        "dismissed": "Dismiss",
+        "actioned": "Close, action taken"
+      },
+      "closed": "This case is closed.",
+      "subjectMarked": "Messages from the account under review are highlighted."
+    },
+    "user": {
+      "brackets": {
+        "under18": "Under 18",
+        "adult": "18 or older"
+      },
+      "statuses": {
+        "active": "active",
+        "suspended": "suspended",
+        "banned": "banned"
+      },
+      "volunteer": {
+        "probation": "volunteer on probation",
+        "active": "Trained Volunteer",
+        "suspended": "volunteer badge suspended",
+        "revoked": "volunteer badge revoked"
+      },
+      "reports": "Reports received",
+      "last30": "{count} in 30 days",
+      "helped": "Helped",
+      "rating": "Average rating",
+      "joined": "Joined",
+      "days": "Days",
+      "actions": {
+        "warn": "Warn",
+        "suspend": "Suspend {days, plural, one {# day} other {# days}}",
+        "unsuspend": "Lift suspension",
+        "ban": "Ban",
+        "unban": "Lift ban",
+        "volunteerSuspend": "Suspend badge",
+        "volunteerRevoke": "Revoke badge",
+        "volunteerReinstate": "Reinstate badge",
+        "identity": "Show verified identity",
+        "bracket": "Change age group to {bracket}"
+      },
+      "confirm": {
+        "suspend": "Suspend {handle}? Any chat they’re in ends now.",
+        "ban": "Ban {handle}? They are signed out everywhere and any chat ends now.",
+        "volunteerSuspend": "Suspend {handle}’s volunteer badge?",
+        "volunteerRevoke": "Revoke {handle}’s volunteer badge?",
+        "bracket": "Change {handle}’s age group? They leave their current pool immediately."
+      },
+      "done": {
+        "warn": "Warning sent.",
+        "suspend": "Account suspended.",
+        "unsuspend": "Suspension lifted.",
+        "ban": "Account banned.",
+        "unban": "Ban lifted.",
+        "age_bracket": "Age group changed.",
+        "volunteer_suspend": "Badge suspended.",
+        "volunteer_revoke": "Badge revoked.",
+        "volunteer_reinstate": "Badge reinstated."
+      },
+      "identityNote": "Verified identity (viewing this was recorded in the audit log)"
+    },
+    "userPage": {
+      "back": "Back to the queue",
+      "title": "Account",
+      "cases": "Cases",
+      "noCases": "No cases.",
+      "status": {
+        "open": "open",
+        "closed": "closed"
+      }
+    },
+    "applications": {
+      "title": "Volunteer applications",
+      "intro": "Approve only after verifying the person’s identity outside the chat system, for example on a video call or in person.",
+      "show": "Show",
+      "statuses": {
+        "awaiting_review": "Waiting for review",
+        "training": "In training",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "empty": "No applications here.",
+      "quiz": "quiz {score}% ({attempts, plural, one {# attempt} other {# attempts}})",
+      "code": "code {code}",
+      "modules": "{count} of 5 pages read",
+      "review": "Review",
+      "adminOnly": "An admin must approve",
+      "verifyNote": "Record only what you verified. Don’t enter document numbers or copies of documents.",
+      "legalName": "Verified legal name",
+      "method": "How was identity verified?",
+      "methods": {
+        "in_person": "In person",
+        "video_call": "Video call",
+        "partner_organisation": "Through a partner organisation",
+        "other": "Other"
+      },
+      "reference": "Reference note (optional)",
+      "referenceHint": "For example: “ID checked on video call by A.” No document numbers.",
+      "approve": "Approve and give the badge",
+      "rejectNote": "Reason for rejection (internal, optional)",
+      "reject": "Reject"
+    },
+    "audit": {
+      "title": "Audit log",
+      "intro": "Every admin action and every time someone opens chat content. Entries can’t be edited or deleted.",
+      "cols": {
+        "time": "Time",
+        "admin": "Admin",
+        "action": "Action",
+        "target": "Target",
+        "details": "Details"
+      },
+      "actions": {
+        "admin": {
+          "login": "Signed in",
+          "login_failed": "Failed sign-in",
+          "logout": "Signed out"
+        },
+        "case": {
+          "view": "Viewed case",
+          "open_chat": "Opened conversation",
+          "close": "Closed case"
+        },
+        "user": {
+          "view": "Viewed account",
+          "warn": "Warned",
+          "suspend": "Suspended",
+          "unsuspend": "Lifted suspension",
+          "ban": "Banned",
+          "unban": "Lifted ban",
+          "change_age_bracket": "Changed age group"
+        },
+        "volunteer": {
+          "suspend": "Suspended badge",
+          "revoke": "Revoked badge",
+          "reinstate": "Reinstated badge",
+          "view_identity": "Viewed verified identity"
+        },
+        "application": {
+          "view": "Viewed application",
+          "approve": "Approved volunteer",
+          "reject": "Rejected volunteer"
+        }
+      },
+      "more": "Load older entries"
+    }
+  },
+  "start": {
+    "title": "Start talking",
+    "intro": "No sign-up and no names. Just tell us your age group, so we know who you can be matched with.",
+    "promises": [
+      "Nobody sees who you are: you get a made-up name and a shape.",
+      "Chats are deleted for good 5 hours after the last message.",
+      "Under-18s only meet other under-18s or trained volunteers."
+    ],
+    "age": "How old are you?",
+    "ageOptions": {
+      "under18": "Under 18",
+      "adult": "18 or older"
+    },
+    "ageMeans": {
+      "under18": "You’ll meet other under-18s and trained volunteers.",
+      "adult": "You’ll meet other adults and trained volunteers."
+    },
+    "ageHint": "Please be honest: it keeps younger people safe. We never ask for your exact age, and you can’t change your group later.",
+    "ageRequired": "Choose your age group.",
+    "accept": "I’ve read the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.",
+    "submit": "Start",
+    "starting": "Starting…",
+    "restore": "Been here before on another device? <link>Use your access key</link>"
+  },
+  "restore": {
+    "title": "Use your access key",
+    "intro": "An access key brings your anonymous identity, with its name, history and volunteer badge, to this device.",
+    "label": "Access key",
+    "submit": "Continue as me",
+    "replaces": "This device is currently {handle}. Using a key switches to that identity.",
+    "noKey": "No key? <link>Start fresh instead</link>"
+  },
+  "accessKey": {
+    "intro": "There are no accounts, so your identity lives only in this browser. If you clear it or switch devices, it’s gone, unless you create an access key. It’s optional for chatting, and required for volunteers.",
+    "hasKey": "You have an access key. If you lost it, create a new one: the old key stops working.",
+    "create": "Create an access key",
+    "replace": "Create a new key",
+    "replaceConfirm": "Create a new access key? The old one will stop working.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "showOnce": "Save it somewhere safe, like a password manager. It’s shown only once, and we can’t recover it for you."
+  }
+}
