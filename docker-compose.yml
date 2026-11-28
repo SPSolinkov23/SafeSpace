@@ -41,7 +41,9 @@ services:
     environment:
       DATABASE_URL: postgres://safespace:safespace@postgres:5432/safespace
       REDIS_URL: redis://redis:6379
-      WEB_ORIGIN: http://localhost:8080
+      # Comma-separated. scripts/demo.ps1 adds this laptop's network address so
+      # other laptops on the same Wi-Fi can use the site.
+      WEB_ORIGIN: ${FULL_WEB_ORIGIN:-http://localhost:8080}
     depends_on:
       postgres:
         condition: service_healthy
