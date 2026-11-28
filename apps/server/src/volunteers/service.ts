@@ -1,4 +1,4 @@
-import type { ApplicationState, VolunteerState } from '@safespace/shared';
+import type { ApplicationState, NoticeKind, VolunteerState } from '@safespace/shared';
 import type { AuthAdmin, AuthUser } from '../auth/sessions';
 import { config } from '../config';
 import { one, query, tx } from '../db';
@@ -10,11 +10,14 @@ import { audit } from '../audit';
 import { flagChat } from '../moderation/service';
 import { endChat, type ChatRow } from '../chat/service';
 import { QUIZ, TRAINING_MODULES, gradeQuiz, isTrainingModule } from './training';
+import { failsRatingRule } from './rating-rule';
 
 interface VolunteerRow {
   status: VolunteerState['status'];
   probation_remaining: number;
   daily_cap_minutes: number;
+  rating_sum: number;
+  rating_count: number;
 }
 
 export async function usedSecondsToday(userId: string): Promise<number> {
@@ -27,7 +30,7 @@ export async function usedSecondsToday(userId: string): Promise<number> {
 
 export async function getVolunteerState(userId: string): Promise<VolunteerState | null> {
   const row = await one<VolunteerRow>(
-    `SELECT status, probation_remaining, daily_cap_minutes FROM volunteers WHERE user_id = $1`,
+    `SELECT status, probation_remaining, daily_cap_minutes, rating_sum, rating_count FROM volunteers WHERE user_id = $1`,
     [userId],
   );
   if (!row) return null;
@@ -38,6 +41,11 @@ export async function getVolunteerState(userId: string): Promise<VolunteerState 
     dailyCapMinutes: row.daily_cap_minutes,
     maxDailyCapMinutes: config.volunteers.maxDailyCapMinutes,
     usedMinutesToday: Math.floor(used / 60),
+    // Hidden until there are enough ratings (the same threshold the downgrade rule uses).
+    ratingAverage: row.rating_count >= config.volunteers.minRatings ? Math.round((row.rating_sum / row.rating_count) * 10) / 10 : null,
+    ratingCount: row.rating_count,
+    minRatings: config.volunteers.minRatings,
+    minAverageRating: config.volunteers.minAverageRating,
   };
 }
 
@@ -245,17 +253,65 @@ export async function rejectApplication(admin: AuthAdmin, applicationId: string,
 }
 
 /** Suspend / revoke / reinstate the badge. Takes effect immediately. */
-export async function setBadgeStatus(userId: string, status: 'suspended' | 'revoked' | 'active'): Promise<boolean> {
+export async function setBadgeStatus(
+  userId: string,
+  status: 'suspended' | 'revoked' | 'active',
+  notice?: NoticeKind,
+): Promise<boolean> {
   const res = await query(`UPDATE volunteers SET status = $2, updated_at = now() WHERE user_id = $1`, [userId, status]);
   if (!res.rowCount) return false;
   if (status !== 'active') {
     // End any chat in which this person is currently acting as the volunteer.
     const chats = await query<{ id: string }>(`SELECT id FROM chats WHERE volunteer_id = $1 AND status = 'active'`, [userId]);
     for (const c of chats.rows) await endChat(c.id, 'moderation', null);
-    await addNotice(userId, status === 'revoked' ? 'volunteer_revoked' : 'volunteer_suspended');
+    await addNotice(userId, notice ?? (status === 'revoked' ? 'volunteer_revoked' : 'volunteer_suspended'));
   }
   const state = await getVolunteerState(userId);
   if (state) emitToUser(userId, 'volunteer:state', state);
+  return true;
+}
+
+/**
+ * Record a rating the volunteer received while acting as the volunteer (one vote
+ * per person: a newer rating from the same person replaces the old one), then
+ * apply the automatic rule: once they have at least minRatings ratings, an
+ * average below minAverageRating removes the badge (they become a normal user).
+ * Returns true when the badge was removed.
+ */
+export async function applyVolunteerRating(userId: string, raterId: string, score: number): Promise<boolean> {
+  // One vote per person per volunteer: a newer rating replaces the older one.
+  // The rater is stored only as a keyed hash of the pair, never as an id.
+  const pair = hmac(config.keys.identityHmac, `volunteer-rating:${raterId}:${userId}`);
+  const row = await tx(async (client) => {
+    const exists = await one(`SELECT 1 FROM volunteers WHERE user_id = $1 FOR UPDATE`, [userId], client);
+    if (!exists) return null;
+    await query(
+      `INSERT INTO volunteer_rating_votes (pair_hmac, volunteer_id, score) VALUES ($1, $2, $3)
+       ON CONFLICT (pair_hmac) DO UPDATE SET score = EXCLUDED.score, updated_at = now()`,
+      [pair, userId, score],
+      client,
+    );
+    return one<{ rating_sum: number; rating_count: number; status: VolunteerState['status'] }>(
+      `UPDATE volunteers v
+          SET rating_sum = t.sum, rating_count = t.count, updated_at = now()
+         FROM (SELECT coalesce(sum(score), 0)::int AS sum, count(*)::int AS count
+                 FROM volunteer_rating_votes WHERE volunteer_id = $1) t
+        WHERE v.user_id = $1
+        RETURNING v.rating_sum, v.rating_count, v.status`,
+      [userId],
+      client,
+    );
+  });
+  if (!row || row.status === 'revoked') return false;
+  const { minRatings, minAverageRating } = config.volunteers;
+  if (!failsRatingRule(row.rating_sum, row.rating_count, minRatings, minAverageRating)) return false;
+  const average = row.rating_sum / row.rating_count;
+  if (!(await setBadgeStatus(userId, 'revoked', 'volunteer_revoked_rating'))) return false;
+  await audit({ id: null, username: 'system' }, 'volunteer.revoke', { type: 'user', id: userId }, {
+    reason: 'low_rating',
+    average: Math.round(average * 10) / 10,
+    ratings: row.rating_count,
+  });
   return true;
 }
 

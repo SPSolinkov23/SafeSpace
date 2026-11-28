@@ -6,6 +6,7 @@ import { limitByIp } from '../lib/rate-limit';
 import { requireUser } from '../auth/middleware';
 import { blockPartner, getChatState, leaveChat, rateChat } from '../chat/service';
 import { reportChat } from '../moderation/service';
+import { applyVolunteerRating } from '../volunteers/service';
 
 const reportSchema = z.object({
   reason: z.enum(REPORT_REASONS),
@@ -42,6 +43,9 @@ chatsRouter.post('/:id/report', limitByIp('report', 20, 3600), async (req, res) 
 
 chatsRouter.post('/:id/rate', async (req, res) => {
   const body = parse(rateSchema, req.body);
-  await rateChat(parse(uuidParam, req.params.id), req.user!.id, body.score, body.helped);
+  const volunteerId = await rateChat(parse(uuidParam, req.params.id), req.user!.id, body.score, body.helped);
+  // A rating of someone acting as the volunteer also counts towards their volunteer rating.
+  // Only the rater's latest rating of this volunteer counts (one vote per person).
+  if (volunteerId) await applyVolunteerRating(volunteerId, req.user!.id, body.score);
   res.json({ ok: true });
 });

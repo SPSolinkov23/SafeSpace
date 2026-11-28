@@ -19,6 +19,7 @@ import {
   type QueueStatus,
 } from '@safespace/shared';
 import type { AuthUser } from '../auth/sessions';
+import { config } from '../config';
 import { one, query, tx } from '../db';
 import { randomToken } from '../lib/crypto';
 import { redis } from '../redis';
@@ -136,9 +137,12 @@ async function avoidPredicate(userIds: string[]): Promise<PairingContext['avoid'
     [userIds],
   );
   const blocked = new Set(blocks.rows.map((r) => `${r.blocker_id}:${r.blocked_id}`));
+  const isBlocked = (a: string, b: string) => blocked.has(`${a}:${b}`) || blocked.has(`${b}:${a}`);
+  // Optional re-match cooldown (REMATCH_COOLDOWN_SECONDS); off by default.
+  if (config.matching.rematchCooldownSeconds <= 0) return isBlocked;
   const last = await redis.mget(userIds.map(keys.lastPartner));
   const lastPartner = new Map(userIds.map((id, i) => [id, last[i]]));
-  return (a, b) => blocked.has(`${a}:${b}`) || blocked.has(`${b}:${a}`) || lastPartner.get(a) === b || lastPartner.get(b) === a;
+  return (a, b) => isBlocked(a, b) || lastPartner.get(a) === b || lastPartner.get(b) === a;
 }
 
 async function createMatch(a: Waiting, b: Waiting): Promise<void> {
@@ -183,11 +187,14 @@ async function createMatch(a: Waiting, b: Waiting): Promise<void> {
 
   await leaveQueue(a.userId);
   await leaveQueue(b.userId);
-  await redis
-    .multi()
-    .set(keys.lastPartner(a.userId), b.userId, 'EX', 600)
-    .set(keys.lastPartner(b.userId), a.userId, 'EX', 600)
-    .exec();
+  const cooldown = config.matching.rematchCooldownSeconds;
+  if (cooldown > 0) {
+    await redis
+      .multi()
+      .set(keys.lastPartner(a.userId), b.userId, 'EX', cooldown)
+      .set(keys.lastPartner(b.userId), a.userId, 'EX', cooldown)
+      .exec();
+  }
   emitToUser(a.userId, 'match:found', { chatId });
   emitToUser(b.userId, 'match:found', { chatId });
 }

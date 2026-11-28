@@ -239,18 +239,23 @@ export async function blockPartner(chatId: string, userId: string): Promise<void
   if (loaded.chat.status === 'active') await endChat(chatId, 'blocked', userId);
 }
 
-export async function rateChat(chatId: string, userId: string, score: number, helped: boolean): Promise<void> {
+/**
+ * Rate the other person after a chat. Returns their user id when they hold the
+ * volunteer badge (or acted as this chat's volunteer) and the rating was recorded, so the caller
+ * can apply the volunteer-rating rule; otherwise null.
+ */
+export async function rateChat(chatId: string, userId: string, score: number, helped: boolean): Promise<string | null> {
   const loaded = await loadChatFor(chatId, userId);
   if (!loaded || !loaded.partner) throw new HttpError(404, 'not_found');
   if (loaded.chat.status !== 'ended') throw new HttpError(400, 'validation');
   const partnerId = loaded.partner.user_id;
-  await tx(async (client) => {
+  return tx(async (client) => {
     const marked = await one(
       `UPDATE chat_participants SET rated_at = now() WHERE chat_id = $1 AND user_id = $2 AND rated_at IS NULL RETURNING 1`,
       [chatId, userId],
       client,
     );
-    if (!marked) return;
+    if (!marked) return null;
     // Only aggregates are kept: no row links the rater to the person rated.
     await query(
       `UPDATE profiles SET rating_sum = rating_sum + $2, rating_count = rating_count + 1,
@@ -259,6 +264,14 @@ export async function rateChat(chatId: string, userId: string, score: number, he
       [partnerId, score, helped ? 1 : 0],
       client,
     );
+    // Every rating of someone who holds the volunteer badge counts towards their
+    // volunteer rating, whatever the kind of chat (support or free conversation).
+    const badge = await one(
+      `SELECT 1 FROM volunteers WHERE user_id = $1 AND status IN ('probation', 'active')`,
+      [partnerId],
+      client,
+    );
+    return badge || loaded.chat.volunteer_id === partnerId ? partnerId : null;
   });
 }
 

@@ -50,7 +50,7 @@ export async function userSummary(userId: string) {
   const user = await one(
     `SELECT u.id, u.status, u.suspended_until, u.created_at,
             p.handle, p.avatar_color, p.avatar_shape, p.helped_count, p.rating_sum, p.rating_count,
-            v.status AS volunteer_status, v.probation_remaining
+            v.status AS volunteer_status, v.probation_remaining, v.rating_sum AS volunteer_rating_sum, v.rating_count AS volunteer_rating_count
        FROM users u JOIN profiles p ON p.user_id = u.id LEFT JOIN volunteers v ON v.user_id = u.id
       WHERE u.id = $1`,
     [userId],
@@ -76,6 +76,8 @@ export async function userSummary(userId: string) {
     createdAt: user.created_at,
     volunteerStatus: user.volunteer_status,
     probationRemaining: user.probation_remaining,
+    volunteerRatingAverage: user.volunteer_rating_count ? Math.round((user.volunteer_rating_sum / user.volunteer_rating_count) * 10) / 10 : null,
+    volunteerRatingCount: user.volunteer_rating_count ?? 0,
     helpedCount: user.helped_count,
     ratingAverage: user.rating_count ? Math.round((user.rating_sum / user.rating_count) * 10) / 10 : null,
     reportsTotal: reports?.total ?? 0,

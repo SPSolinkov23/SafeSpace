@@ -13,7 +13,7 @@ import { Turnstile, captchaEnabled } from '@/components/Turnstile';
 import { Icon } from '@/components/Icon';
 
 interface Meta {
-  volunteers: { quizPassPercent: number; probationChats: number };
+  volunteers: { quizPassPercent: number; probationChats: number; minRatings: number; minAverageRating: number };
   training: { modules: string[]; quiz: Array<{ id: string; module: string; options: number }> };
 }
 
@@ -61,6 +61,9 @@ export default function VolunteerPage() {
       <h1 className="page-title">{t('title')}</h1>
       <p className="mx-auto mt-3 max-w-[54ch] leading-relaxed text-slate">
         {t('intro', { percent: meta.volunteers.quizPassPercent, chats: meta.volunteers.probationChats })}
+      </p>
+      <p className="mx-auto mt-2 max-w-[54ch] text-sm leading-relaxed text-slate">
+        {t('ratingRule', { min: meta.volunteers.minRatings, avg: meta.volunteers.minAverageRating })}
       </p>
       <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm text-slate">
         {t('badgeIntro')} <VolunteerBadge />

@@ -85,6 +85,12 @@ export const config = {
 
   matching: {
     disconnectGraceMs: int('DISCONNECT_GRACE_SECONDS', 20) * 1000,
+    /**
+     * Seconds after a chat during which the same two people are not matched
+     * again (only each person's most recent partner counts). 0 = off: they can
+     * be matched again straight away. Blocks always apply.
+     */
+    rematchCooldownSeconds: int('REMATCH_COOLDOWN_SECONDS', 0),
   },
 
   moderation: {
@@ -100,6 +106,10 @@ export const config = {
     maxDailyCapMinutes: int('VOLUNTEER_MAX_DAILY_CAP_MINUTES', 240),
     quizPassPercent: int('QUIZ_PASS_PERCENT', 80),
     quizRetryCooldownMinutes: int('QUIZ_RETRY_COOLDOWN_MINUTES', 60),
+    /** Volunteer ratings needed before a low average can remove the badge. */
+    minRatings: int('VOLUNTEER_MIN_RATINGS', 5),
+    /** An average below this (out of 5 stars) removes the badge, once minRatings is reached. */
+    minAverageRating: int('VOLUNTEER_MIN_AVERAGE_RATING', 3),
   },
 };
 

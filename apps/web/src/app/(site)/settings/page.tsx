@@ -144,6 +144,29 @@ function VolunteerSection({ me, onChange }: { me: MeResponse; onChange: () => Pr
       {v && (v.status === 'active' || v.status === 'probation') && (
         <form onSubmit={saveCap} className="space-y-3">
           <p className="text-slate">{v.status === 'probation' ? t('probation', { count: v.probationRemaining }) : t('active')}</p>
+          {/* Their volunteer rating, and the rule that can remove the badge. */}
+          <div className="rounded-2xl bg-fog px-4 py-3">
+            {v.ratingAverage !== null ? (
+              <p className="flex items-center gap-2 font-medium">
+                <Icon name="star" size={18} className="fill-current text-[#D4A24C]" />
+                {t('rating', { average: v.ratingAverage, count: v.ratingCount })}
+              </p>
+            ) : (
+              <>
+                {/* Hidden until there are enough ratings: show how many are left. */}
+                <p className="flex items-center gap-2 font-medium">
+                  <Icon name="star" size={18} className="text-slate" />
+                  {t('ratingHidden', { left: Math.max(0, v.minRatings - v.ratingCount) })}
+                </p>
+                <div role="img" aria-label={t('ratingProgress', { count: v.ratingCount, min: v.minRatings })} className="mt-2.5 flex gap-1.5">
+                  {Array.from({ length: v.minRatings }, (_, i) => (
+                    <span key={i} className={`h-1.5 flex-1 rounded-full ${i < v.ratingCount ? 'bg-[#D4A24C]' : 'bg-line'}`} />
+                  ))}
+                </div>
+              </>
+            )}
+            <p className="mt-2.5 text-sm leading-relaxed text-slate">{t('ratingRule', { min: v.minRatings, avg: v.minAverageRating })}</p>
+          </div>
           <div>
             <label htmlFor="cap" className="label">
               {t('cap')}

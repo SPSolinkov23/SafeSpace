@@ -17,6 +17,8 @@ export interface UserSummary {
   createdAt: string;
   volunteerStatus: string | null;
   probationRemaining: number | null;
+  volunteerRatingAverage: number | null;
+  volunteerRatingCount: number;
   helpedCount: number;
   ratingAverage: number | null;
   reportsTotal: number;
@@ -103,6 +105,14 @@ export function UserActions({ user, caseId, onChange }: { user: UserSummary; cas
           <dt className="text-slate">{t('rating')}</dt>
           <dd className="font-semibold tabular-nums">{user.ratingAverage ?? '—'}</dd>
         </div>
+        {user.volunteerStatus && (
+          <div>
+            <dt className="text-slate">{t('volunteerRating')}</dt>
+            <dd className="font-semibold tabular-nums">
+              {user.volunteerRatingAverage ?? '—'} <span className="font-normal text-slate">({t('ratingsCount', { count: user.volunteerRatingCount })})</span>
+            </dd>
+          </div>
+        )}
         <div>
           <dt className="text-slate">{t('joined')}</dt>
           <dd className="font-semibold">{format.dateTime(new Date(user.createdAt), { dateStyle: 'medium' })}</dd>

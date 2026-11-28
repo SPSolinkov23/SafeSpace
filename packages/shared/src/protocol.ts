@@ -59,6 +59,12 @@ export interface VolunteerState {
   dailyCapMinutes: number;
   maxDailyCapMinutes: number;
   usedMinutesToday: number;
+  /** Average of the ratings received as the volunteer (1–5); null until there are minRatings of them. */
+  ratingAverage: number | null;
+  ratingCount: number;
+  /** The automatic-downgrade rule: after minRatings ratings, an average below minAverageRating removes the badge. */
+  minRatings: number;
+  minAverageRating: number;
 }
 
 export type ApplicationStatus = 'training' | 'awaiting_review' | 'approved' | 'rejected';
@@ -74,7 +80,7 @@ export interface ApplicationState {
   retryAvailableAt: string | null;
 }
 
-export type NoticeKind = 'warning' | 'suspension' | 'ban' | 'volunteer_suspended' | 'volunteer_revoked' | 'volunteer_approved' | 'volunteer_rejected';
+export type NoticeKind = 'warning' | 'suspension' | 'ban' | 'volunteer_suspended' | 'volunteer_revoked' | 'volunteer_revoked_rating' | 'volunteer_approved' | 'volunteer_rejected';
 
 export interface Notice {
   id: string;

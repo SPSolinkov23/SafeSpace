@@ -288,6 +288,7 @@
     "ban": "This account has been banned.",
     "volunteer_suspended": "Your Trained Volunteer badge is suspended for now.",
     "volunteer_revoked": "Your Trained Volunteer badge has been removed.",
+    "volunteer_revoked_rating": "Your Trained Volunteer badge has been removed because the average rating from your volunteer chats fell below the minimum. You can keep using SafeSpace as a regular user.",
     "volunteer_approved": "You’re now a Trained Volunteer. Thank you for helping!",
     "volunteer_rejected": "Your volunteer application wasn’t approved this time.",
     "dismiss": "Got it"
@@ -450,6 +451,10 @@
       "continue": "Continue the course",
       "probation": "You’re on probation: your next {count, plural, one {# chat} other {# chats}} will be reviewed by a moderator.",
       "active": "Thank you for volunteering.",
+      "rating": "Volunteer rating: {average} out of 5 ({count, plural, one {# rating} other {# ratings}})",
+      "ratingHidden": "Your volunteer rating becomes visible after {left, plural, one {# more rating} other {# more ratings}}.",
+      "ratingProgress": "{count} of {min} ratings",
+      "ratingRule": "Your rating becomes visible to you and the people you talk with after {min} ratings. From then on, an average below {avg} stars removes the badge automatically.",
       "cap": "Daily limit (minutes)",
       "capHint": "Between 15 and {max} minutes. When you reach it, you’re automatically set to unavailable.",
       "save": "Save",
@@ -642,6 +647,7 @@
     },
     "adultsOnly": "The course is for adults (18+).",
     "startCourse": "Start the course",
+    "ratingRule": "As a volunteer you are rated after each chat. Your rating becomes visible after {min} ratings; from then on, an average below {avg} stars removes the badge automatically.",
     "keyTitle": "First: create an access key",
     "keyText": "Your badge is tied to your identity, and it must survive a cleared browser. Keep the key safe; you’ll use it to get back in."
   },
@@ -1006,6 +1012,8 @@
       "last30": "{count} in 30 days",
       "helped": "Helped",
       "rating": "Average rating",
+      "volunteerRating": "Volunteer rating",
+      "ratingsCount": "{count, plural, one {# rating} other {# ratings}}",
       "joined": "Joined",
       "days": "Days",
       "actions": {

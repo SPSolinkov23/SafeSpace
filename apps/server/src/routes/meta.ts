@@ -16,6 +16,8 @@ metaRouter.get('/', (_req, res) => {
       probationChats: config.volunteers.probationChats,
       quizPassPercent: config.volunteers.quizPassPercent,
       maxDailyCapMinutes: config.volunteers.maxDailyCapMinutes,
+      minRatings: config.volunteers.minRatings,
+      minAverageRating: config.volunteers.minAverageRating,
     },
     training: {
       modules: TRAINING_MODULES,
