@@ -1,10 +1,33 @@
+# Dependencies and build output
 node_modules/
 .next/
 dist/
 coverage/
-*.log
-.env
-.env.local
-.DS_Store
 next-env.d.ts
 *.tsbuildinfo
+*.log
+
+# Secrets: never commit these. Copy .env.example to .env instead.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.cloudflared/
+
+# Claude Code: personal settings and locally installed tools.
+# Impeccable (design skill) is reinstalled with `npx impeccable install`.
+.claude/settings.local.json
+.claude/skills/impeccable/
+.claude/agents/impeccable-*.md
+
+# Impeccable runtime state (apps/web/PRODUCT.md is meant to be committed)
+.impeccable/hook.cache.json
+**/.impeccable/hook.cache.json
+**/.impeccable/critique/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

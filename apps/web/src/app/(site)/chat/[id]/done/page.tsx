@@ -9,6 +9,7 @@ import { api, ApiError } from '@/lib/api';
 import { useRequireUser } from '@/lib/session';
 import { useErrorText } from '@/lib/use-error';
 import { Avatar } from '@/components/Avatar';
+import { Icon } from '@/components/Icon';
 import { ReportForm } from '@/components/ReportForm';
 
 export default function AfterChatPage() {
@@ -96,11 +97,11 @@ function AfterChat() {
                   aria-label={t('starLabel', { count: n })}
                   aria-pressed={score === n}
                   onClick={() => setScore(n)}
-                  className={`grid h-11 w-11 place-items-center rounded-full text-2xl transition-colors ${
-                    n <= score ? 'text-[#D4A24C]' : 'text-line hover:text-slate'
+                  className={`grid h-11 w-11 place-items-center rounded-full transition-colors hover:bg-fog ${
+                    n <= score ? 'text-[#D4A24C]' : 'text-slate hover:text-ink'
                   }`}
                 >
-                  ★
+                  <Icon name="star" size={26} className={n <= score ? 'fill-current' : ''} />
                 </button>
               ))}
             </div>
@@ -143,15 +144,15 @@ function AfterChat() {
               />
             </div>
           ) : (
-            <>
-              <p className="mt-2 max-w-prose leading-relaxed text-slate">{t('reportText')}</p>
-              <button type="button" className="btn btn-danger mt-4" onClick={() => setReporting(true)}>
-                {t('reportButton')}
-              </button>
-            </>
+            <p className="mt-2 max-w-prose leading-relaxed text-slate">{t('reportText')}</p>
           )}
 
-          <div className="mt-6">
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            {!reported && !reporting && (
+              <button type="button" className="btn btn-danger" onClick={() => setReporting(true)}>
+                {t('reportButton')}
+              </button>
+            )}
             {blocked ? (
               <p className="text-slate">{t('blocked')}</p>
             ) : (

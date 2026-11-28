@@ -1,6 +1,6 @@
 # Build notes, step by step
 
-The build order from `PROMPT.md`, each with a short explanation and **what still needs a human
+The build order from [`PROMPT.md`](PROMPT.md), each with a short explanation and **what still needs a human
 decision**. A consolidated checklist is at the end.
 
 ---

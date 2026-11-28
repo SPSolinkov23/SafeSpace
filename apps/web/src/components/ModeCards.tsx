@@ -1,10 +1,27 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { MATCH_MODES, type MatchMode } from '@safespace/shared';
-import { Icon, type IconName } from './Icon';
+import { OTHER_AVATAR, YOU_AVATAR } from '@/lib/demo-avatars';
+import { Avatar } from './Avatar';
+import { Icon } from './Icon';
 
-const ICONS: Record<MatchMode, IconName> = { talk: 'chat', listen: 'heart', mutual: 'users' };
+/**
+ * Who talks to whom in each way of talking, drawn with the same two example
+ * people as the home page: you (leaf) share → the other listens, the other
+ * shares → you listen, or both directions at once.
+ */
+function Pairing({ mode }: { mode: MatchMode }) {
+  const [from, to] = mode === 'listen' ? [OTHER_AVATAR, YOU_AVATAR] : [YOU_AVATAR, OTHER_AVATAR];
+  return (
+    <span aria-hidden="true" className="flex items-center gap-2">
+      <Avatar avatar={from} size={40} />
+      <Icon name={mode === 'mutual' ? 'swap' : 'arrowRight'} size={18} className="text-lagoon" />
+      <Avatar avatar={to} size={40} />
+    </span>
+  );
+}
 
 /**
  * The three ways to enter a chat, as separate cards:
@@ -25,11 +42,9 @@ export function ModeCards({
 }) {
   const t = useTranslations('talk.modes');
 
-  const body = (m: MatchMode, active: boolean) => (
+  const body = (m: MatchMode) => (
     <>
-      <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${active ? 'bg-lagoon text-on-lagoon' : 'bg-lagoon-soft text-lagoon-strong'}`}>
-        <Icon name={ICONS[m]} size={24} />
-      </span>
+      <Pairing mode={m} />
       <span className="mt-4 block text-lg font-semibold leading-snug">{t(`${m}.title`)}</span>
       <span className="mt-1.5 block leading-snug text-slate">{t(`${m}.text`)}</span>
       <span className="mt-4 block text-sm font-medium text-lagoon-strong">{t(`${m}.match`)}</span>
@@ -41,9 +56,14 @@ export function ModeCards({
       <ul className="grid gap-4 md:grid-cols-3">
         {MATCH_MODES.map((m) => (
           <li key={m}>
-            <a href={`${linkPrefix}${m}`} className="choice h-full flex-col gap-0 p-6 no-underline">
-              {body(m, false)}
-            </a>
+            <Link href={`${linkPrefix}${m}`} className="choice group h-full flex-col gap-0 p-6 no-underline active:scale-[0.99]">
+              {body(m)}
+              {/* A visible action, so the card reads as a choice on touch screens too. */}
+              <span className="mt-auto flex items-center gap-1.5 pt-5 font-semibold text-lagoon-strong">
+                {t('choose')}
+                <Icon name="arrowRight" size={18} className="transition-transform duration-200 group-hover:translate-x-1" />
+              </span>
+            </Link>
           </li>
         ))}
       </ul>
@@ -57,7 +77,7 @@ export function ModeCards({
         {MATCH_MODES.map((m) => (
           <label key={m} className="choice relative h-full flex-col gap-0 p-6">
             <input type="radio" name="mode" className="sr-only" checked={selected === m} onChange={() => onSelect?.(m)} />
-            {body(m, selected === m)}
+            {body(m)}
             <span
               aria-hidden="true"
               className={`absolute right-5 top-5 grid h-5 w-5 place-items-center rounded-full border-2 ${

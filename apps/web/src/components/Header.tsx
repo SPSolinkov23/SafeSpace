@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useSession } from '@/lib/session';
-import { LogoMark } from './Logo';
+import { LogoMark, LogoWordmark } from './Logo';
 import { LocaleSwitcher } from './LocaleSwitcher';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
@@ -17,22 +17,16 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-line-soft bg-fog/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2 rounded-lg text-lg font-semibold tracking-tight">
-          <LogoMark />
-          <span>{t('brand.name')}</span>
+      {/* In a chat the page is an app that fills the window, so the header spans it too. */}
+      <div className={`mx-auto flex h-14 items-center gap-3 px-4 sm:px-6 ${inChat ? 'max-w-none' : 'max-w-6xl'}`}>
+        <Link href="/" className="flex items-center gap-2 rounded-lg text-xl">
+          <LogoMark size={30} />
+          <LogoWordmark name={t('brand.name')} />
         </Link>
 
         <nav aria-label={t('nav.main')} className="ml-auto flex items-center gap-1.5 sm:gap-2">
-          <Link
-            href="/help"
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-ember px-3 text-sm font-semibold text-paper hover:opacity-90"
-          >
-            <Icon name="phone" size={16} />
-            <span className="hidden min-[420px]:inline">{t('nav.urgentHelp')}</span>
-            <span className="min-[420px]:hidden">{t('nav.urgentHelpShort')}</span>
-          </Link>
           <LocaleSwitcher className="hidden sm:flex" />
+          <LocaleSwitcher compact className="sm:hidden" />
           {!loading && me && (
             <>
               {!inChat && (
@@ -51,8 +45,9 @@ export function Header() {
               </Link>
             </>
           )}
+          {/* Phones: the page's own start button carries this; the space goes to the language toggle. */}
           {!loading && !me && (
-            <Link href="/talk" className="btn btn-primary btn-small">
+            <Link href="/talk" className="btn btn-primary btn-small hidden sm:inline-flex">
               {t('nav.start')}
             </Link>
           )}

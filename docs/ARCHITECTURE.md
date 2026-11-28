@@ -1,7 +1,7 @@
 # Architecture
 
 SafeSpace (working name) is an anonymous, one-on-one peer-support chat. This document is
-the "propose the schema and folder structure first" step from `PROMPT.md`.
+the "propose the schema and folder structure first" step from [`PROMPT.md`](PROMPT.md).
 
 ## Stack
 
@@ -18,9 +18,15 @@ the "propose the schema and folder structure first" step from `PROMPT.md`.
 
 ```
 SafeSpace/
-├─ PROMPT.md                     the brief
 ├─ docker-compose.yml, Caddyfile, .env.example
-├─ docs/                         this file, STEPS.md (build notes + decisions)
+├─ docs/
+│  ├─ PROMPT.md                  the brief
+│  ├─ ARCHITECTURE.md            this file
+│  ├─ STEPS.md                   build notes + decisions
+│  └─ brand/logo-sheet.png       the logo (mark, wordmark, on-dark and app-icon versions)
+├─ scripts/
+│  ├─ dev.mjs                    `npm run dev`: API + website together
+│  └─ demo.ps1                   showcase: whole app in Docker, on Wi-Fi, a public link or your domain
 ├─ packages/
 │  ├─ shared/                    types and constants used by web and server
 │  │  └─ src/ topics.ts · avatar.ts · helplines.ts (per country) · protocol.ts · constants.ts

@@ -2,7 +2,7 @@
 
 A non-profit website where people talk through their problems one-on-one, privately and
 anonymously, with another user or a certified Trained Volunteer. Bulgarian by default, English
-included. Built from [`PROMPT.md`](PROMPT.md).
+included. Built from [`docs/PROMPT.md`](docs/PROMPT.md).
 
 * **No accounts and no age groups**: no sign-up, username, password or e-mail. People choose how
   they want to talk and start;
@@ -76,6 +76,22 @@ docker compose --profile full up --build
 The site is served by Caddy on <http://localhost:8080>. Set `SITE_ADDRESS` in
 `docker-compose.yml` to your domain for automatic HTTPS.
 
+## Showcase demo (Windows)
+
+`scripts/demo.ps1` starts the whole app in Docker and makes it reachable from other devices:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\demo.ps1                     # laptops on the same Wi-Fi
+powershell -ExecutionPolicy Bypass -File scripts\demo.ps1 -Public             # anyone, via a random https link
+powershell -ExecutionPolicy Bypass -File scripts\demo.ps1 -Domain example.org # anyone, on your own domain
+powershell -ExecutionPolicy Bypass -File scripts\demo.ps1 -Stop               # stop everything
+```
+
+Add `-Build` after changing the code. `-Public` and `-Domain` need
+[cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/)
+(`winget install --id Cloudflare.cloudflared`); `-Domain` also needs a one-time named-tunnel setup
+(see the top of the script). Tunnel credentials stay in `~/.cloudflared/`, outside the repository.
+
 ## Tests
 
 ```bash
@@ -104,3 +120,16 @@ the audit log, encrypted identities, and deletion with the snapshot-on-report ex
 
 To add a language: add its code to `LOCALES` in `packages/shared/src/constants.ts` and create
 `apps/web/messages/<code>.json` with the same keys as `bg.json`.
+
+## Repository layout
+
+| Path | What's there |
+| --- | --- |
+| `apps/web` | The website (Next.js). Product context for design work: `apps/web/PRODUCT.md` |
+| `apps/server` | The API, chat server and background jobs |
+| `packages/shared`, `packages/filters` | Shared types and constants; the message safety filter |
+| `docs/` | The brief (`PROMPT.md`), architecture, build notes, and the logo (`brand/logo-sheet.png`) |
+| `scripts/` | `dev.mjs` (local development) and `demo.ps1` (showcase) |
+
+Design tooling is optional and not committed: run `npx impeccable install` to add the Impeccable
+design skill for Claude Code.

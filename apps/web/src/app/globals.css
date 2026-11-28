@@ -59,11 +59,15 @@
   --color-sun-soft: var(--sun-soft);
   --color-sun-ink: var(--sun-ink);
   --font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-logo: 'Nunito Variable', 'Onest Variable', ui-sans-serif, sans-serif;
 }
 
 html {
   background: var(--fog);
   color: var(--ink);
+  /* Browser surfaces follow the palette too (both inherit). */
+  caret-color: var(--lagoon);
+  scrollbar-color: var(--line) var(--fog);
   -webkit-text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -76,9 +80,21 @@ body {
   min-height: 100dvh;
 }
 
-:focus-visible {
-  outline: 3px solid var(--lagoon);
-  outline-offset: 2px;
+/* In the base layer so a component can replace it with its own focus treatment
+   (an unlayered rule would beat every Tailwind utility). */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--lagoon);
+    outline-offset: 2px;
+  }
+
+  /* No one-word last lines in running text. */
+  p,
+  li,
+  dd,
+  figcaption {
+    text-wrap: pretty;
+  }
 }
 
 ::selection {
@@ -184,6 +200,16 @@ body {
   textarea.input {
     min-height: 6rem;
     resize: vertical;
+  }
+
+  /* Grows a small control's hit area to at least 44px without changing how it looks. */
+  .tap-target {
+    position: relative;
+  }
+  .tap-target::after {
+    content: "";
+    position: absolute;
+    inset: -4px;
   }
 
   .surface {
@@ -368,11 +394,12 @@ body {
   animation-delay: 0.3s;
 }
 
-/* Hero backdrop: a quiet patch of light behind the conversation. */
+/* Hero backdrop: a quiet patch of light behind the conversation. Both glows fade out
+   before the section's bottom edge, so there is no visible seam. */
 .hero-glow {
   background:
-    radial-gradient(60% 70% at 78% 40%, color-mix(in oklab, var(--lagoon-soft) 85%, transparent), transparent 70%),
-    radial-gradient(40% 50% at 95% 90%, color-mix(in oklab, #d4a24c 14%, transparent), transparent 70%);
+    radial-gradient(60% 65% at 78% 40%, color-mix(in oklab, var(--lagoon-soft) 85%, transparent), transparent 70%),
+    radial-gradient(38% 42% at 92% 62%, color-mix(in oklab, #d4a24c 14%, transparent), transparent 70%);
 }
 
 /* Waiting room: a slow breathing guide (4 s in, 4 s out). */

@@ -218,7 +218,7 @@ function Talk() {
           {mode ? t(`start.${mode}`) : t('startGeneric')}
         </button>
         {!me && (
-          <Link href="/restore" className="text-sm text-slate underline decoration-line underline-offset-4 hover:text-ink">
+          <Link href="/restore" className="tap-target inline-flex min-h-9 items-center text-sm text-slate underline decoration-line underline-offset-4 hover:text-ink">
             {t('haveKey')}
           </Link>
         )}

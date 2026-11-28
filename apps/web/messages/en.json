@@ -10,11 +10,9 @@
   "nav": {
     "main": "Main",
     "skip": "Skip to content",
-    "urgentHelp": "Need urgent help?",
     "talk": "Talk",
     "settings": "Settings",
     "start": "Start talking",
-    "urgentHelpShort": "Help",
     "backToChat": "Back to chat"
   },
   "locale": {
@@ -34,7 +32,7 @@
   },
   "footer": {
     "label": "Information",
-    "note": "A non-profit peer-support project. This is not an emergency service: in danger, call 112.",
+    "note": "A non-profit peer-support project. This is not an emergency service: in danger, call\u00a0112.",
     "help": "Helplines",
     "terms": "Terms of use",
     "privacy": "Privacy policy"
@@ -43,7 +41,6 @@
     "title": "Talk it through with someone. No names, no faces.",
     "lead": "A free, anonymous one-on-one chat. Choose whether you want to be heard, to listen to someone, or simply to talk.",
     "start": "Start talking",
-    "emergency": "Not safe right now? <link>See helplines</link> or call 112.",
     "demo": {
       "label": "Example of a conversation",
       "lines": [
@@ -57,15 +54,6 @@
       "caption": "An example. Real chats are private.",
       "status": "Anonymous, matched just now",
       "private": "Private conversation"
-    },
-    "is": {
-      "title": "What this is",
-      "items": [
-        "A place to say what’s on your mind to someone who listens.",
-        "Strictly one-on-one chats: no groups, channels or third person.",
-        "Three ways in: be heard, listen to someone, or a free conversation.",
-        "Trained volunteers who listen too."
-      ]
     },
     "isNot": {
       "title": "What this isn’t",
@@ -82,6 +70,11 @@
     },
     "safety": {
       "title": "How it stays safe",
+      "demo": {
+        "label": "Example: a phone number stopped before sending",
+        "message": "Here’s my number: 0888 123 456",
+        "caption": "An example. The message never reaches the other person."
+      },
       "items": [
         {
           "title": "Chats disappear",
@@ -90,10 +83,6 @@
         {
           "title": "Personal details are stopped",
           "text": "Phone numbers, e-mails, links, addresses and social media handles are blocked before they’re sent, in Bulgarian and English."
-        },
-        {
-          "title": "Strictly one-on-one",
-          "text": "Every conversation is between exactly two people. No groups, public channels or adding a third person."
         },
         {
           "title": "People can step in",
@@ -106,16 +95,15 @@
       "text": "Adults can complete a short course and become Trained Volunteers. A volunteer isn’t a psychologist or therapist: just a trained, kind listener.",
       "cta": "About volunteering"
     },
-    "continueTalking": "Talk to someone",
-    "haveKey": "I have an access key",
+    "haveKey": "Returning with an access key?",
     "trust": [
       "No sign-up, no names",
       "Deleted after 5 hours of silence",
       "Always just two people"
     ],
     "closing": {
-      "title": "Whatever it is, you don’t have to carry it alone tonight.",
-      "text": "If you’re in danger right now, call 112 or <link>see the helplines</link>."
+      "title": "Whatever is weighing on you, there’s someone to share it with.",
+      "text": "If you’re in danger right now, call\u00a0112 or <link>see the helplines</link>."
     },
     "modes": {
       "title": "How would you like to talk?",
@@ -192,6 +180,7 @@
     "intro": "Choose one of the three ways. We connect you with exactly one person: only the two of you are in the conversation.",
     "modes": {
       "legend": "Way of talking",
+      "choose": "Choose this way",
       "talk": {
         "title": "I need to be heard",
         "text": "Share what’s weighing on you. The other person is there to listen.",
@@ -210,7 +199,7 @@
     },
     "chooseFirst": "First choose how you’d like to talk.",
     "accept": "I’ve read the <terms>terms of use</terms> and the <privacy>privacy policy</privacy>.",
-    "haveKey": "I have an access key",
+    "haveKey": "Returning with an access key?",
     "start": {
       "talk": "Find someone to listen to me",
       "listen": "Find someone to listen to",
@@ -317,6 +306,7 @@
     "block": "Block",
     "leave": "Leave",
     "rulesLabel": "Welcome to SafeSpace",
+    "aboutPartner": "Chat with {handle}",
     "rules": {
       "privacy": "Never share your name, location, school, workplace, or contact details.",
       "disclaimer": "This is peer support, not therapy or professional help.",

@@ -25,6 +25,7 @@ export default function ChatPage() {
   const { id: chatId } = useParams<{ id: string }>();
   const t = useTranslations('chat');
   const ts = useTranslations('safety');
+  const tFooter = useTranslations('footer');
   const format = useFormatter();
   const router = useRouter();
   const { me, ready } = useRequireUser();
@@ -244,10 +245,83 @@ export default function ChatPage() {
       ].filter(Boolean)
     : [];
 
+  const reportLabel = chat.alreadyReported ? t('reported') : t('report');
+
+  /* The ground rules: at the top of the conversation on small screens, in the side panel on large ones. */
+  const rules = (id: string, framed: boolean) => (
+    <section
+      aria-labelledby={id}
+      className={framed ? 'mx-auto mb-7 max-w-md rounded-2xl border border-line-soft bg-paper/70 p-4 text-[0.92rem] lg:hidden' : 'text-[0.92rem]'}
+    >
+      <h2 id={id} className="mb-3 font-semibold">
+        {t('rulesLabel')}
+      </h2>
+      <ul className="space-y-2.5">
+        <li className="flex gap-3">
+          <Icon name="eyeOff" size={18} className="mt-0.5 text-lagoon" />
+          <span className="font-medium">{t('rules.privacy')}</span>
+        </li>
+        <li className="flex gap-3">
+          <Icon name="heart" size={18} className="mt-0.5 text-lagoon" />
+          <span>{t('rules.disclaimer')}</span>
+        </li>
+        <li className="flex gap-3 text-slate">
+          <Icon name="clock" size={18} className="mt-0.5" />
+          <span>{t('rules.screenshots', { hours: 5 })}</span>
+        </li>
+        {chat.mayBeReviewed && (
+          <li className="flex gap-3 text-slate">
+            <Icon name="shield" size={18} className="mt-0.5" />
+            <span>{t('rules.review')}</span>
+          </li>
+        )}
+      </ul>
+    </section>
+  );
+
   return (
-    <div className="mx-auto flex h-[calc(100dvh-3.5rem)] max-w-3xl flex-col">
-      {/* Who you're talking to */}
-      <div className="flex items-center gap-3 border-b border-line-soft px-4 py-3">
+    <>
+    {/* Phones and tablets: one column. Large screens: a side panel plus the conversation, filling the window. */}
+    <div className="flex h-[calc(100dvh-3.5rem)] flex-col lg:grid lg:grid-cols-[20rem_minmax(0,1fr)] xl:grid-cols-[22rem_minmax(0,1fr)]">
+      <aside aria-label={t('aboutPartner', { handle: partnerName })} className="hidden min-h-0 flex-col overflow-y-auto border-r border-line-soft lg:flex">
+        <div className="border-b border-line-soft p-6">
+          {partner ? <Avatar avatar={partner.avatar} size={64} /> : <span className="block h-16 w-16 rounded-2xl bg-line" />}
+          <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h1 className="break-all text-xl font-semibold leading-tight">{partnerName}</h1>
+            {partner?.isTrainedVolunteer && <VolunteerBadge />}
+          </div>
+          {meta.length > 0 && <p className="mt-1 text-sm leading-relaxed text-slate">{meta.join(', ')}</p>}
+          <div className="mt-5 flex flex-col gap-2">
+            <button type="button" className="btn btn-quiet justify-start" onClick={() => setDialog('report')} disabled={chat.alreadyReported}>
+              <Icon name="flag" size={18} />
+              {reportLabel}
+            </button>
+            {!isEnded && (
+              <>
+                <button type="button" className="btn btn-quiet justify-start" onClick={() => setDialog('block')}>
+                  <Icon name="block" size={18} />
+                  {t('block')}
+                </button>
+                <button type="button" className="btn btn-danger justify-start" onClick={() => setDialog('leave')}>
+                  <Icon name="leave" size={18} />
+                  {t('leave')}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+        <div className="flex-1 p-6">{rules('rules-side', false)}</div>
+        <div className="border-t border-line-soft px-6 py-4 text-sm">
+          <Link href="/help" className="link inline-flex items-center gap-2">
+            <Icon name="phone" size={16} />
+            {tFooter('help')}
+          </Link>
+        </div>
+      </aside>
+
+      <div className="flex min-h-0 flex-1 flex-col">
+      {/* Who you're talking to (phones and tablets; the side panel shows this on large screens) */}
+      <div className="flex items-center gap-3 border-b border-line-soft px-4 py-3 lg:hidden">
         {partner ? <Avatar avatar={partner.avatar} size={46} /> : <span className="h-[46px] w-[46px] rounded-xl bg-line" />}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -298,32 +372,8 @@ export default function ChatPage() {
 
       {/* Conversation */}
       <div className="relative min-h-0 flex-1">
-        <div ref={listRef} onScroll={onScroll} className="h-full overflow-y-auto px-4 py-5" aria-live="polite" aria-relevant="additions">
-          <section aria-labelledby="rules-title" className="mx-auto mb-7 max-w-md rounded-2xl border border-line-soft bg-paper/70 p-4 text-[0.92rem]">
-            <h2 id="rules-title" className="mb-3 font-semibold">
-              {t('rulesLabel')}
-            </h2>
-            <ul className="space-y-2.5">
-              <li className="flex gap-3">
-                <Icon name="eyeOff" size={18} className="mt-0.5 text-lagoon" />
-                <span className="font-medium">{t('rules.privacy')}</span>
-              </li>
-              <li className="flex gap-3">
-                <Icon name="heart" size={18} className="mt-0.5 text-lagoon" />
-                <span>{t('rules.disclaimer')}</span>
-              </li>
-              <li className="flex gap-3 text-slate">
-                <Icon name="clock" size={18} className="mt-0.5" />
-                <span>{t('rules.screenshots', { hours: 5 })}</span>
-              </li>
-              {chat.mayBeReviewed && (
-                <li className="flex gap-3 text-slate">
-                  <Icon name="shield" size={18} className="mt-0.5" />
-                  <span>{t('rules.review')}</span>
-                </li>
-              )}
-            </ul>
-          </section>
+        <div ref={listRef} onScroll={onScroll} className="h-full overflow-y-auto px-4 py-5 sm:px-6 lg:px-10 lg:py-8" aria-live="polite" aria-relevant="additions">
+          {rules('rules-title', true)}
 
           {messages.length === 0 && !isEnded && <p className="my-8 text-center text-slate">{t('empty')}</p>}
 
@@ -347,7 +397,7 @@ export default function ChatPage() {
                   )}
                   <div className={`flex ${m.mine ? 'justify-end' : 'justify-start'} ${joinsPrev ? 'mt-1' : 'mt-3'}`}>
                     <div
-                      className={`max-w-[82%] rounded-[1.25rem] px-4 py-2.5 sm:max-w-[72%] ${corner} ${
+                      className={`max-w-[82%] rounded-[1.25rem] px-4 py-2.5 sm:max-w-[72%] lg:max-w-[min(62%,40rem)] ${corner} ${
                         m.mine ? 'bg-lagoon text-on-lagoon' : 'border border-line-soft bg-paper'
                       }`}
                     >
@@ -376,7 +426,7 @@ export default function ChatPage() {
           )}
 
           {personalNote && (
-            <div className="notice notice-warn mt-6 flex items-start gap-3 text-[0.95rem]">
+            <div className="notice notice-warn mx-auto mt-6 flex max-w-2xl items-start gap-3 text-[0.95rem]">
               <Icon name="shield" size={20} className="mt-0.5" />
               <p className="flex-1">{ts('personalQuestion')}</p>
               <button type="button" className="shrink-0 text-sm underline underline-offset-2" onClick={() => setPersonalNote(false)}>
@@ -386,7 +436,7 @@ export default function ChatPage() {
           )}
 
           {crisis && !crisisHidden && (
-            <div className="mt-6">
+            <div className="mx-auto mt-6 max-w-2xl">
               <CrisisBanner audience={crisis} onHide={() => setCrisisHidden(true)} />
             </div>
           )}
@@ -422,7 +472,7 @@ export default function ChatPage() {
 
       {/* Composer */}
       {!isEnded && (
-        <div className="border-t border-line-soft bg-fog px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3">
+        <div className="border-t border-line-soft bg-fog px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 sm:px-6 lg:px-10 lg:pb-5 lg:pt-4">
           {expiryWarning && (
             <p role="status" className="notice notice-warn mb-3 flex items-center gap-2 text-[0.95rem]">
               <Icon name="clock" size={18} />
@@ -443,7 +493,11 @@ export default function ChatPage() {
               {sendError}
             </p>
           )}
-          <form onSubmit={onSubmit} className="flex items-end gap-2 rounded-[1.5rem] border-[1.5px] border-line bg-paper p-1.5 pl-4 focus-within:border-lagoon">
+          {/* The field draws the focus ring for the textarea inside it (no second outline). */}
+          <form
+            onSubmit={onSubmit}
+            className="flex items-end gap-2 rounded-[1.5rem] border-[1.5px] border-line bg-paper p-1.5 pl-4 transition-shadow focus-within:border-lagoon focus-within:shadow-[0_0_0_3px_var(--lagoon-soft)]"
+          >
             <label htmlFor="composer" className="sr-only">
               {t('placeholder')}
             </label>
@@ -483,6 +537,8 @@ export default function ChatPage() {
           </p>
         </div>
       )}
+      </div>
+    </div>
 
       {/* Soft warning: confirm before sending something that might identify you */}
       <Dialog open={confirm !== null} onClose={() => setConfirm(null)} labelledBy="confirm-title">
@@ -550,7 +606,7 @@ export default function ChatPage() {
           }}
         />
       </Dialog>
-    </div>
+    </>
   );
 }
 

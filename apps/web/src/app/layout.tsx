@@ -5,6 +5,8 @@ import { getLocale, getTranslations } from 'next-intl/server';
 // Onest (drawn Cyrillic-first, so Bulgarian looks native), self-hosted from npm:
 // no request to Google from the build or from visitors' browsers.
 import '@fontsource-variable/onest';
+// Nunito only sets the logo wordmark (matching docs/brand/logo-sheet.png); also self-hosted.
+import '@fontsource-variable/nunito/wght.css';
 import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
