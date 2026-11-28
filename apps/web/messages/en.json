@@ -834,7 +834,14 @@
       "password": "Password",
       "code": "6-digit code",
       "codeHint": "From your authenticator app. Each code works once.",
-      "submit": "Sign in"
+      "submit": "Sign in",
+      "panelTitle": "This is where conversations are kept safe.",
+      "panelText": "Moderators review reported chats and volunteer applications.",
+      "factCode": "Sign-in with a password and an app code",
+      "factAudit": "Every action is recorded in the audit log",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "backToSite": "Back to the site"
     },
     "reasons": {
       "auto": {
