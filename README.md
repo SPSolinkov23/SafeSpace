@@ -57,7 +57,7 @@ chat with yourself, open a second browser (or a private window) and choose the m
 | Trained Volunteer | `VLNT-AAAA-2222-2222` |
 
 **Admin:** <http://localhost:3000/admin/login>, user `admin`, password `dev-admin-password`.
-`npm run seed` prints a QR code for an authenticator app, or run `npm run seed -- --code` to print
+`npm run seed` prints a QR code for an authenticator app, or run `npm run seed -w @safespace/server -- --code` to print
 the current 6-digit code.
 
 Create real admins with:

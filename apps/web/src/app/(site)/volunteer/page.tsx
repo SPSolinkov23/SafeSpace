@@ -1,14 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { ApplicationState } from '@safespace/shared';
 import { api } from '@/lib/api';
-import { useRequireUser, useSession } from '@/lib/session';
+import { useSession } from '@/lib/session';
 import { useErrorText } from '@/lib/use-error';
 import { VolunteerBadge } from '@/components/VolunteerBadge';
 import { AccessKeyPanel } from '@/components/AccessKey';
+import { Turnstile, captchaEnabled } from '@/components/Turnstile';
+import { Icon } from '@/components/Icon';
 
 interface Meta {
   volunteers: { quizPassPercent: number; probationChats: number };
@@ -25,9 +27,14 @@ interface QuizResult {
 
 export default function VolunteerPage() {
   const t = useTranslations('volunteer');
+  const tTalk = useTranslations('talk');
   const errorText = useErrorText();
-  const { me, ready } = useRequireUser();
-  const { refresh } = useSession();
+  // Open to visitors without an identity too: they get an intro and can start from here.
+  const { me, loading, refresh } = useSession();
+  const [accept, setAccept] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const onToken = useCallback((token: string | null) => setCaptchaToken(token), []);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [app, setApp] = useState<ApplicationState | null>(null);
   const [step, setStep] = useState<number | 'quiz' | null>(null);
@@ -45,9 +52,87 @@ export default function VolunteerPage() {
     if (me && keyStep === null) setKeyStep(!me.account.hasAccessKey);
   }, [me, keyStep]);
 
-  if (!ready || !me || !meta) return null;
+  if (loading || !meta) return null;
 
   const modules = meta.training.modules;
+
+  const header = (
+    <>
+      <h1 className="page-title">{t('title')}</h1>
+      <p className="mx-auto mt-3 max-w-[54ch] leading-relaxed text-slate">
+        {t('intro', { percent: meta.volunteers.quizPassPercent, chats: meta.volunteers.probationChats })}
+      </p>
+      <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm text-slate">
+        {t('badgeIntro')} <VolunteerBadge />
+      </p>
+    </>
+  );
+
+  const outline = (
+    <ol className="mx-auto mt-8 w-fit space-y-2 text-left">
+      {modules.map((m, i) => (
+        <li key={m} className="flex gap-3">
+          <span className="w-6 shrink-0 text-right tabular-nums text-slate">{i + 1}.</span>
+          {t(`modules.${m}.title`)}
+        </li>
+      ))}
+      <li className="flex gap-3">
+        <span className="w-6 shrink-0 text-right tabular-nums text-slate">{modules.length + 1}.</span>
+        {t('quizTitle')}
+      </li>
+    </ol>
+  );
+
+  /* No anonymous identity yet: show the course and let them begin here. */
+  if (!me) {
+    const begin = async () => {
+      setError(null);
+      setBusy(true);
+      try {
+        await api('/auth/start', { body: { acceptTerms: accept, captchaToken } });
+        await refresh();
+      } catch (err) {
+        setError(errorText(err));
+      } finally {
+        setBusy(false);
+      }
+    };
+    return (
+      <Shell>
+        {header}
+        {outline}
+        <p className="mt-6 text-sm text-slate">{t('adultsOnly')}</p>
+        <div className="mt-6 flex flex-col items-center gap-5">
+          <label className="flex w-fit items-start gap-3 text-left">
+            <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--lagoon)]" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+            <span className="leading-relaxed">
+              {tTalk.rich('accept', {
+                terms: (chunks) => (
+                  <Link href="/terms" target="_blank" className="link">
+                    {chunks}
+                  </Link>
+                ),
+                privacy: (chunks) => (
+                  <Link href="/privacy" target="_blank" className="link">
+                    {chunks}
+                  </Link>
+                ),
+              })}
+            </span>
+          </label>
+          <Turnstile onToken={onToken} />
+        </div>
+        {error && (
+          <p role="alert" className="notice notice-urgent mt-6">
+            {error}
+          </p>
+        )}
+        <button type="button" className="btn btn-primary mt-8 h-12 px-7" onClick={begin} disabled={busy || !accept || (captchaEnabled && !captchaToken)}>
+          {t('startCourse')}
+        </button>
+      </Shell>
+    );
+  }
   const isVolunteer = me.volunteer && me.volunteer.status !== 'revoked';
   const inTraining = app?.status === 'training';
 
@@ -75,35 +160,33 @@ export default function VolunteerPage() {
     }
   };
 
-  const header = (
-    <>
-      <h1 className="page-title">{t('title')}</h1>
-      <p className="mt-3 max-w-prose leading-relaxed text-slate">
-        {t('intro', { percent: meta.volunteers.quizPassPercent, chats: meta.volunteers.probationChats })}
-      </p>
-      <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate">
-        {t('badgeIntro')} <VolunteerBadge />
-      </p>
-    </>
-  );
-
   if (isVolunteer) {
     return (
       <Shell>
-        {header}
-        <p className="notice notice-calm mt-8">{t('alreadyVolunteer')}</p>
-        <Link href="/talk" className="btn btn-primary mt-6">
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-lagoon text-on-lagoon">
+          <Icon name="heart" size={28} />
+        </span>
+        <h1 className="page-title mt-6">{t('title')}</h1>
+        <div className="mt-4 flex justify-center">
+          <VolunteerBadge />
+        </div>
+        <p className="mx-auto mt-5 max-w-[46ch] text-[1.05rem] leading-relaxed text-slate">{t('alreadyVolunteer')}</p>
+        <Link href="/talk" className="btn btn-primary mt-8 h-12 px-7">
           {t('goHelp')}
         </Link>
       </Shell>
     );
   }
 
+  /* Passed and waiting for the identity check: the same calm close as right after the quiz. */
   if (app?.status === 'awaiting_review') {
     return (
       <Shell>
-        {header}
-        <p className="notice notice-calm mt-8">{t('awaiting', { code: app.reference })}</p>
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-lagoon text-on-lagoon">
+          <Icon name="check" size={30} />
+        </span>
+        <h1 className="page-title mt-6">{t('passedTitle')}</h1>
+        <p className="mx-auto mt-4 max-w-[48ch] text-[1.05rem] leading-relaxed text-slate">{t('awaiting', { code: app.reference })}</p>
       </Shell>
     );
   }
@@ -112,21 +195,10 @@ export default function VolunteerPage() {
     return (
       <Shell>
         {header}
-        <ol className="mt-8 space-y-2">
-          {modules.map((m, i) => (
-            <li key={m} className="flex gap-3">
-              <span className="w-6 shrink-0 text-right tabular-nums text-slate">{i + 1}.</span>
-              {t(`modules.${m}.title`)}
-            </li>
-          ))}
-          <li className="flex gap-3">
-            <span className="w-6 shrink-0 text-right tabular-nums text-slate">{modules.length + 1}.</span>
-            {t('quizTitle')}
-          </li>
-        </ol>
+        {outline}
         {app?.status === 'rejected' && <p className="notice notice-warn mt-6">{t('rejected')}</p>}
         {keyStep && (
-          <section className="surface mt-8 p-5 sm:p-6">
+          <section className="surface mx-auto mt-8 max-w-lg p-5 text-left sm:p-6">
             <h2 className="text-lg font-semibold">{t('keyTitle')}</h2>
             <p className="mt-1 max-w-prose leading-relaxed text-slate">{t('keyText')}</p>
             <AccessKeyPanel hasKey={false} compact />
@@ -137,7 +209,7 @@ export default function VolunteerPage() {
             {error}
           </p>
         )}
-        <button type="button" className="btn btn-primary mt-8" onClick={apply} disabled={!me.account.hasAccessKey}>
+        <button type="button" className="btn btn-primary mt-8 h-12 px-7" onClick={apply} disabled={!me.account.hasAccessKey}>
           {t('start')}
         </button>
       </Shell>
@@ -149,67 +221,80 @@ export default function VolunteerPage() {
   const current = step ?? (allRead ? 'quiz' : Math.max(0, modules.findIndex((m) => !done.has(m))));
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-10 px-4 py-12 md:grid-cols-[14rem_1fr]">
-      <nav aria-label={t('contents')} className="md:sticky md:top-24 md:self-start">
-        <ol className="space-y-1">
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:py-14">
+      {/* Progress through the course: five pages, then the quiz. Finished steps can be revisited. */}
+      <nav aria-label={t('contents')}>
+        <ol className="flex gap-1.5">
           {modules.map((m, i) => (
-            <li key={m}>
+            <li key={m} className="flex-1">
               <button
                 type="button"
                 onClick={() => setStep(i)}
+                disabled={!done.has(m) && current !== i}
                 aria-current={current === i ? 'step' : undefined}
-                className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left ${current === i ? 'bg-paper font-semibold' : 'hover:bg-paper/60'}`}
+                aria-label={`${i + 1}. ${t(`modules.${m}.title`)}${done.has(m) ? ` (${t('read')})` : ''}`}
+                title={t(`modules.${m}.title`)}
+                className="block w-full py-2 disabled:cursor-default"
               >
-                <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${done.has(m) ? 'bg-lagoon' : 'bg-line'}`} />
-                {t(`modules.${m}.title`)}
-                {done.has(m) && <span className="sr-only"> ({t('read')})</span>}
+                <span
+                  className={`block h-1.5 rounded-full transition-colors ${
+                    current === i ? 'bg-lagoon-strong' : done.has(m) ? 'bg-lagoon' : 'bg-line'
+                  }`}
+                />
               </button>
             </li>
           ))}
-          <li>
+          <li className="flex-1">
             <button
               type="button"
               disabled={!allRead}
               onClick={() => setStep('quiz')}
               aria-current={current === 'quiz' ? 'step' : undefined}
-              className={`flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left disabled:opacity-50 ${current === 'quiz' ? 'bg-paper font-semibold' : 'hover:bg-paper/60'}`}
+              aria-label={t('quizTitle')}
+              title={t('quizTitle')}
+              className="block w-full py-2 disabled:cursor-default"
             >
-              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[#D4A24C]" />
-              {t('quizTitle')}
+              <span className={`block h-1.5 rounded-full transition-colors ${current === 'quiz' ? 'bg-[#D4A24C]' : 'bg-[#D4A24C]/30'}`} />
             </button>
           </li>
         </ol>
       </nav>
 
-      <div className="min-w-0">
-        {current === 'quiz' ? (
-          <Quiz meta={meta} app={app!} onResult={(a) => setApp(a)} goToModule={(m) => setStep(modules.indexOf(m))} />
-        ) : (
-          <article>
-            <p className="text-sm text-slate">{t('pageOf', { page: current + 1, total: modules.length })}</p>
-            <h2 className="mt-1 text-3xl font-semibold tracking-tight">{t(`modules.${modules[current]}.title`)}</h2>
-            <div className="prose-calm mt-4 text-[1.06rem]">
-              {(t.raw(`modules.${modules[current]}.paragraphs`) as string[]).map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-            {error && (
-              <p role="alert" className="notice notice-urgent mt-6">
-                {error}
-              </p>
+      {current === 'quiz' ? (
+        <Quiz meta={meta} app={app!} onResult={(a) => setApp(a)} goToModule={(m) => setStep(modules.indexOf(m))} />
+      ) : (
+        <article className="mt-10">
+          <p className="text-center text-sm font-medium text-slate">{t('pageOf', { page: current + 1, total: modules.length })}</p>
+          <h1 className="mt-2 text-center text-3xl font-semibold tracking-tight text-balance sm:text-4xl">{t(`modules.${modules[current]}.title`)}</h1>
+          <div className="prose-calm mx-auto mt-8 max-w-[62ch] text-[1.08rem] [&_p]:mt-5 [&_p]:leading-[1.75]">
+            {(t.raw(`modules.${modules[current]}.paragraphs`) as string[]).map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+          {error && (
+            <p role="alert" className="notice notice-urgent mt-6">
+              {error}
+            </p>
+          )}
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-3">
+            {current > 0 && (
+              <button type="button" className="btn btn-quiet h-12 px-6" onClick={() => setStep(current - 1)}>
+                {t('back')}
+              </button>
             )}
-            <button type="button" className="btn btn-primary mt-10" onClick={() => completeModule(current)}>
+            <button type="button" className="btn btn-primary h-12 px-7" onClick={() => completeModule(current)}>
               {current + 1 < modules.length ? t('nextPage') : t('toQuiz')}
             </button>
-          </article>
-        )}
-      </div>
+          </div>
+        </article>
+      )}
     </div>
   );
 }
 
+/** The course's simple screens: one centred column. */
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto max-w-2xl px-4 py-12">{children}</div>;
+  return <div className="mx-auto max-w-2xl px-4 py-12 text-center sm:py-16">{children}</div>;
 }
 
 function Quiz({
@@ -231,6 +316,7 @@ function Quiz({
   const questions = meta.training.quiz;
   const [answers, setAnswers] = useState<Array<number | null>>(() => questions.map(() => null));
   const [result, setResult] = useState<QuizResult | null>(null);
+  const [index, setIndex] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -253,83 +339,113 @@ function Quiz({
     }
   };
 
+  /* Passed: a calm close with the next step. */
   if (result?.passed) {
     return (
-      <div>
-        <h2 className="text-3xl font-semibold tracking-tight">{t('passedTitle')}</h2>
-        <p className="notice notice-calm mt-6">{t('passed', { score: result.score, code: result.application.reference })}</p>
+      <div role="status" className="mt-14 text-center">
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-lagoon text-on-lagoon">
+          <Icon name="check" size={30} />
+        </span>
+        <h1 className="page-title mt-6">{t('passedTitle')}</h1>
+        <p className="mx-auto mt-4 max-w-[48ch] text-[1.05rem] leading-relaxed text-slate">
+          {t('passed', { score: result.score, code: result.application.reference })}
+        </p>
       </div>
     );
   }
 
-  const wrongModules = result ? [...new Set(questions.filter((q) => result.wrong.includes(q.id)).map((q) => q.module))] : [];
+  /* Not passed: the score and the pages worth reading again. */
+  if (result) {
+    const wrongModules = [...new Set(questions.filter((q) => result.wrong.includes(q.id)).map((q) => q.module))];
+    const retry = result.application.retryAvailableAt ? new Date(result.application.retryAvailableAt) : null;
+    return (
+      <div role="alert" className="mt-14 text-center">
+        <p className="text-5xl font-semibold tracking-tight tabular-nums">{result.score}%</p>
+        <p className="mx-auto mt-4 max-w-[44ch] text-[1.05rem] leading-relaxed text-slate">
+          {t('failed', { score: result.score, percent: result.passPercent })}
+        </p>
+        <p className="mt-8 font-medium">{t('review')}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
+          {wrongModules.map((m) => (
+            <button key={m} type="button" className="chip" onClick={() => goToModule(m)}>
+              {t(`modules.${m}.title`)}
+            </button>
+          ))}
+        </div>
+        {retry && retry.getTime() > Date.now() && (
+          <p className="mt-8 text-sm text-slate">{t('cooldown', { time: format.dateTime(retry, { timeStyle: 'short' }) })}</p>
+        )}
+      </div>
+    );
+  }
+
+  /* One question at a time. */
+  const q = questions[index];
+  const isLast = index === questions.length - 1;
+  const chosen = answers[index];
 
   return (
-    <div>
-      <h2 className="text-3xl font-semibold tracking-tight">{t('quizTitle')}</h2>
-      <p className="mt-2 text-slate">{t('quizIntro', { percent: meta.volunteers.quizPassPercent })}</p>
+    <div className="mt-10">
+      <h1 className="sr-only">{t('quizTitle')}</h1>
+      <div className="text-center">
+        <p className="text-sm font-medium text-slate">{t('questionOf', { n: index + 1, total: questions.length })}</p>
+        {index === 0 && <p className="mx-auto mt-1 max-w-[44ch] text-sm text-slate">{t('quizIntro', { percent: meta.volunteers.quizPassPercent })}</p>}
+      </div>
 
-      {result && !result.passed && (
-        <div role="alert" className="notice notice-warn mt-6">
-          <p>{t('failed', { score: result.score, percent: result.passPercent })}</p>
-          <p className="mt-2">
-            {t('review')}{' '}
-            {wrongModules.map((m, i) => (
-              <span key={m}>
-                {i > 0 && ', '}
-                <button type="button" className="underline underline-offset-2" onClick={() => goToModule(m)}>
-                  {t(`modules.${m}.title`)}
-                </button>
+      {coolingDown && (
+        <p className="notice notice-warn mx-auto mt-6 max-w-md text-center">{t('cooldown', { time: format.dateTime(retryAt!, { timeStyle: 'short' }) })}</p>
+      )}
+
+      <fieldset key={q.id} className="mt-6">
+        <legend className="mx-auto max-w-[36ch] text-center text-2xl font-semibold leading-snug tracking-tight text-balance">
+          {tq(`${q.id}.question`)}
+        </legend>
+        <div className="mt-8 space-y-3">
+          {(tq.raw(`${q.id}.options`) as string[]).slice(0, q.options).map((option, oi) => (
+            <label key={option} className="choice items-center gap-4 px-5 py-4">
+              <input
+                type="radio"
+                name={q.id}
+                className="sr-only"
+                checked={chosen === oi}
+                onChange={() => setAnswers((prev) => prev.map((a, i) => (i === index ? oi : a)))}
+              />
+              <span
+                aria-hidden="true"
+                className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 transition-colors ${
+                  chosen === oi ? 'border-lagoon bg-lagoon text-on-lagoon' : 'border-line'
+                }`}
+              >
+                {chosen === oi && <Icon name="check" size={14} />}
               </span>
-            ))}
-          </p>
+              <span className="leading-snug">{option}</span>
+            </label>
+          ))}
         </div>
-      )}
-      {coolingDown && !result && (
-        <p className="notice notice-warn mt-6">{t('cooldown', { time: format.dateTime(retryAt!, { timeStyle: 'short' }) })}</p>
-      )}
+      </fieldset>
 
-      <ol className="mt-8 space-y-8">
-        {questions.map((q, qi) => (
-          <li key={q.id}>
-            <fieldset>
-              <legend className="font-semibold leading-snug">
-                {qi + 1}. {tq(`${q.id}.question`)}
-              </legend>
-              <div className="mt-3 space-y-2">
-                {(tq.raw(`${q.id}.options`) as string[]).slice(0, q.options).map((option, oi) => (
-                  <label
-                    key={option}
-                    className={`flex cursor-pointer gap-3 rounded-xl bg-paper px-4 py-3 ring-[1.5px] ${answers[qi] === oi ? 'ring-lagoon' : 'ring-line'}`}
-                  >
-                    <input
-                      type="radio"
-                      name={q.id}
-                      className="mt-1 h-4 w-4 shrink-0 accent-[var(--lagoon)]"
-                      checked={answers[qi] === oi}
-                      onChange={() => setAnswers((prev) => prev.map((a, i) => (i === qi ? oi : a)))}
-                    />
-                    <span className="leading-snug">{option}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          </li>
-        ))}
-      </ol>
       {error && (
         <p role="alert" className="notice notice-urgent mt-6">
           {error}
         </p>
       )}
-      <button
-        type="button"
-        className="btn btn-primary mt-10"
-        disabled={busy || coolingDown || answers.some((a) => a === null) || (result !== null && !result.passed)}
-        onClick={submit}
-      >
-        {t('submitQuiz')}
-      </button>
+
+      <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+        {index > 0 && (
+          <button type="button" className="btn btn-quiet h-12 px-6" onClick={() => setIndex(index - 1)}>
+            {t('back')}
+          </button>
+        )}
+        {isLast ? (
+          <button type="button" className="btn btn-primary h-12 px-7" disabled={busy || coolingDown || answers.some((a) => a === null)} onClick={submit}>
+            {t('submitQuiz')}
+          </button>
+        ) : (
+          <button type="button" className="btn btn-primary h-12 px-7" disabled={chosen === null} onClick={() => setIndex(index + 1)}>
+            {t('next')}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

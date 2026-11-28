@@ -8,7 +8,7 @@
  *   five demo identities with FIXED access keys (four people with different
  *   topics, one approved Trained Volunteer). Paste a key at /restore to become one.
  *
- * `npm run seed -- --code` prints the admin's current 2FA code instead.
+ * `npm run seed -w @safespace/server -- --code` prints the admin's current 2FA code instead.
  */
 import QRCode from 'qrcode';
 import { generateAvatar, generateHandle, type SupportStyle } from '@safespace/shared';
@@ -54,7 +54,7 @@ const DEMOS: Demo[] = [
 async function seedAdmin() {
   const existing = await one(`SELECT 1 FROM admins WHERE username = 'admin'`);
   if (existing) {
-    console.log('• admin already exists (use `npm run seed -- --code` for a 2FA code)');
+    console.log('• admin already exists (use `npm run seed -w @safespace/server -- --code` for a 2FA code)');
     return;
   }
   const created = await createAdmin('admin', 'admin', ADMIN_PASSWORD);

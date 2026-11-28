@@ -29,6 +29,7 @@ export default async function LandingPage() {
   const isNotList = t.raw('isNot.items') as string[];
   const safety = t.raw('safety.items') as Array<{ title: string; text: string }>;
   const partner = t('demo.handleRight');
+  const volunteerSteps = t.raw('volunteer.steps') as string[];
 
   return (
     <>
@@ -40,8 +41,13 @@ export default async function LandingPage() {
               {t('title')}
             </h1>
             <p className="mt-6 max-w-[33rem] text-lg leading-relaxed text-slate">{t('lead')}</p>
-            <div className="mt-8">
+            {/* The site's two paths: talk now, or train to listen. */}
+            <div className="mt-8 flex flex-wrap items-center gap-3">
               <StartButton />
+              <Link href="/volunteer" className="btn btn-quiet h-12 px-6 text-[1.05rem]">
+                <Icon name="heart" size={19} />
+                {t('becomeVolunteer')}
+              </Link>
             </div>
             <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[0.95rem]">
               {trust.map((item, i) => (
@@ -104,6 +110,33 @@ export default async function LandingPage() {
         <p className="mt-3 max-w-prose leading-relaxed text-slate">{t('modes.text')}</p>
         <div className="mt-8">
           <ModeCards linkPrefix="/talk?mode=" />
+        </div>
+      </section>
+
+      {/* Volunteers: the course and quiz, as the second main path through the site. */}
+      <section aria-labelledby="volunteer" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="rounded-[2rem] bg-lagoon-soft/70 px-6 py-12 text-center sm:px-10 md:py-16">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lagoon text-on-lagoon">
+            <Icon name="heart" size={26} />
+          </span>
+          <h2 id="volunteer" className="mx-auto mt-5 max-w-2xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+            {t('volunteer.title')}
+          </h2>
+          <p className="mx-auto mt-4 max-w-[56ch] text-[1.05rem] leading-relaxed text-slate">{t('volunteer.text')}</p>
+          <ol className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-x-4 gap-y-7 md:grid-cols-4">
+            {volunteerSteps.map((step, i) => (
+              <li key={step} className="flex flex-col items-center gap-3">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-paper font-semibold text-lagoon-strong tabular-nums ring-1 ring-line-soft">
+                  {i + 1}
+                </span>
+                <span className="max-w-[16ch] font-medium leading-snug">{step}</span>
+              </li>
+            ))}
+          </ol>
+          <Link href="/volunteer" className="btn btn-primary mt-10 h-12 px-7 text-[1.05rem]">
+            {t('volunteer.cta')}
+            <Icon name="arrowRight" size={19} />
+          </Link>
         </div>
       </section>
 
@@ -183,20 +216,6 @@ export default async function LandingPage() {
         </p>
         <div className="mt-7 flex justify-center">
           <StartButton />
-        </div>
-      </section>
-
-      {/* Volunteers: a quiet invitation for the secondary audience, after the close. */}
-      <section className="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
-        <div className="flex flex-col gap-5 border-t border-line pt-10 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight">{t('volunteer.title')}</h2>
-            <p className="mt-2 max-w-[60ch] leading-relaxed text-slate">{t('volunteer.text')}</p>
-          </div>
-          <Link href="/volunteer" className="btn btn-quiet shrink-0">
-            <Icon name="heart" size={18} />
-            {t('volunteer.cta')}
-          </Link>
         </div>
       </section>
 

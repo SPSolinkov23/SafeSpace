@@ -35,7 +35,8 @@
     "note": "A non-profit peer-support project. This is not an emergency service: in danger, call\u00a0112.",
     "help": "Helplines",
     "terms": "Terms of use",
-    "privacy": "Privacy policy"
+    "privacy": "Privacy policy",
+    "volunteer": "Volunteering"
   },
   "landing": {
     "title": "Talk it through with someone. No names, no faces.",
@@ -93,9 +94,11 @@
     "volunteer": {
       "title": "Want to help others?",
       "text": "Adults can complete a short course and become Trained Volunteers. A volunteer isn’t a psychologist or therapist: just a trained, kind listener.",
-      "cta": "About volunteering"
+      "cta": "Start the course",
+      "steps": ["5 short lessons", "A short quiz", "A moderator check", "The Trained Volunteer badge"]
     },
     "haveKey": "Returning with an access key?",
+    "becomeVolunteer": "Become a trained volunteer",
     "trust": [
       "No sign-up, no names",
       "Deleted after 5 hours of silence",
@@ -493,6 +496,9 @@
     "review": "Read these pages again:",
     "cooldown": "You can try again after {time}.",
     "submitQuiz": "Check my answers",
+    "questionOf": "Question {n} of {total}",
+    "next": "Next",
+    "back": "Back",
     "modules": {
       "listening": {
         "title": "Active listening",
@@ -634,6 +640,8 @@
         ]
       }
     },
+    "adultsOnly": "The course is for adults (18+).",
+    "startCourse": "Start the course",
     "keyTitle": "First: create an access key",
     "keyText": "Your badge is tied to your identity, and it must survive a cleared browser. Keep the key safe; you’ll use it to get back in."
   },
