@@ -1,12 +1,19 @@
 # Starts the whole app in Docker for a demo.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\demo.ps1            other laptops on the same Wi-Fi
-#   powershell -ExecutionPolicy Bypass -File scripts\demo.ps1 -Public    anyone, via a public https link
+#   powershell -ExecutionPolicy Bypass -File scripts\demo.ps1 -Public    anyone, via a random https link
+#   powershell -ExecutionPolicy Bypass -File scripts\demo.ps1 -Domain safespaced.site
+#                                                                       anyone, on your own domain
 #   powershell -ExecutionPolicy Bypass -File scripts\demo.ps1 -Stop      stop everything
 #
-# Add -Build after changing the code. -Public needs cloudflared:
+# Add -Build after changing the code. -Public and -Domain need cloudflared:
 #   winget install --id Cloudflare.cloudflared
-param([switch]$Build, [switch]$Public, [switch]$Stop)
+# -Domain also needs a one-time setup of a named tunnel (default name "safespace"):
+#   cloudflared tunnel login
+#   cloudflared tunnel create safespace
+#   cloudflared tunnel route dns safespace <your domain>
+param([switch]$Build, [switch]$Public, [string]$Domain, [string]$Tunnel = 'safespace', [switch]$Stop)
+if ($Domain) { $Public = $true }
 
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
@@ -65,15 +72,21 @@ if ($Public) {
     Remove-Item $tunnelLog -ErrorAction SilentlyContinue
     # cloudflared writes its own log file: redirecting its output instead would
     # hand it this terminal's handles and keep the script from returning.
-    $proc = Start-Process $cloudflared -PassThru -WindowStyle Hidden `
-        -ArgumentList 'tunnel', '--no-autoupdate', '--logfile', "`"$tunnelLog`"", '--url', 'http://localhost:8080'
+    $tunnelArgs = @('tunnel', '--no-autoupdate', '--logfile', "`"$tunnelLog`"")
+    if ($Domain) { $tunnelArgs += @('run', '--url', 'http://localhost:8080', $Tunnel) }
+    else { $tunnelArgs += @('--url', 'http://localhost:8080') }
+    $proc = Start-Process $cloudflared -PassThru -WindowStyle Hidden -ArgumentList $tunnelArgs
     $proc.Id | Set-Content $tunnelPid
 
     for ($i = 0; $i -lt 60 -and -not $publicUrl; $i++) {
         Start-Sleep -Seconds 1
         if (Test-Path $tunnelLog) {
-            $m = Select-String -Path $tunnelLog -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' | Select-Object -First 1
-            if ($m) { $publicUrl = $m.Matches[0].Value }
+            if ($Domain) {
+                if (Select-String -Path $tunnelLog -Pattern 'Registered tunnel connection' -Quiet) { $publicUrl = "https://$Domain" }
+            } else {
+                $m = Select-String -Path $tunnelLog -Pattern 'https://[a-z0-9-]+\.trycloudflare\.com' | Select-Object -First 1
+                if ($m) { $publicUrl = $m.Matches[0].Value }
+            }
         }
         if ($proc.HasExited) { break }
     }
@@ -102,7 +115,7 @@ Write-Host '  On this laptop:          http://localhost:8080'
 foreach ($ip in $ips) { Write-Host "  Same Wi-Fi:              http://${ip}:8080" }
 if ($publicUrl) {
     Write-Host "  Anyone, any internet:    $publicUrl" -ForegroundColor Cyan
-    Write-Host '  (the link changes every time you run -Public; it can take ~30 s to start working)'
+    if (-not $Domain) { Write-Host '  (the link changes every time you run -Public; it can take ~30 s to start working)' }
 }
 Write-Host ''
 Write-Host 'Stop everything with:  powershell -ExecutionPolicy Bypass -File scripts\demo.ps1 -Stop'
