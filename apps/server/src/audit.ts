@@ -6,6 +6,8 @@ export type AuditAction =
   | 'admin.login'
   | 'admin.login_failed'
   | 'admin.logout'
+  | 'chats.view_open'
+  | 'chats.read'
   | 'case.view'
   | 'case.open_chat'
   | 'case.close'

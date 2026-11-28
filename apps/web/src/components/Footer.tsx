@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { HideForVolunteers } from './HideForVolunteers';
 
 export async function Footer() {
   const t = await getTranslations('footer');
@@ -11,9 +12,11 @@ export async function Footer() {
           <Link href="/help" className="hover:text-ink">
             {t('help')}
           </Link>
-          <Link href="/volunteer" className="hover:text-ink">
-            {t('volunteer')}
-          </Link>
+          <HideForVolunteers>
+            <Link href="/volunteer" className="hover:text-ink">
+              {t('volunteer')}
+            </Link>
+          </HideForVolunteers>
           <Link href="/terms" className="hover:text-ink">
             {t('terms')}
           </Link>

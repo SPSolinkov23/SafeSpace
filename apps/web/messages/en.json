@@ -87,7 +87,7 @@
         },
         {
           "title": "People can step in",
-          "text": "You can report or block anyone at any moment, and moderators review reported chats."
+          "text": "You can report or block anyone at any moment. Moderators can read conversations to keep people safe."
         }
       ]
     },
@@ -314,7 +314,7 @@
       "privacy": "Never share your name, location, school, workplace, or contact details.",
       "disclaimer": "This is peer support, not therapy or professional help.",
       "screenshots": "The chat is deleted {hours} hours after the last message, but the other person could still copy or screenshot what you write.",
-      "review": "Chats with Trained Volunteers may be reviewed by moderators for safety and quality."
+      "review": "Moderators can read conversations to keep people safe. Every time they do, it is recorded."
     },
     "you": "You",
     "empty": "Say hello. There’s no rush.",
@@ -699,7 +699,7 @@
           "title": "5. Moderation and how decisions are made",
           "paragraphs": [
             "Messages are checked automatically before delivery for personal details, attempts to move off the platform, grooming patterns, sexual content and signs of crisis. Some messages are blocked; some chats are flagged for review.",
-            "When a chat is reported or flagged, a copy is kept for moderators, who may read it. Moderators can warn, suspend or ban accounts and remove the Trained Volunteer badge. When we restrict your account, we tell you on the site. You can ask us to review the decision by writing to [contact e-mail]. [Internal complaint handling and statements of reasons under the EU Digital Services Act to be confirmed by a lawyer.]",
+            "Moderators can read ongoing chats to keep users safe; every read is recorded in an audit log. When a chat is reported or flagged, a copy is kept for moderators, who may read it. Moderators can warn, suspend or ban accounts and remove the Trained Volunteer badge. When we restrict your account, we tell you on the site. You can ask us to review the decision by writing to [contact e-mail]. [Internal complaint handling and statements of reasons under the EU Digital Services Act to be confirmed by a lawyer.]",
             "Anyone can report content they believe is illegal to [contact e-mail]. If we learn of a threat to someone’s life or safety, we may inform the competent authorities as required by law."
           ]
         },
@@ -788,7 +788,7 @@
           "title": "7. Who can see your data",
           "items": [
             "The person you’re chatting with sees your messages and your public profile.",
-            "Moderators can see reported or flagged chats. Every time a moderator opens a conversation, it is recorded in an audit log.",
+            "Moderators can read ongoing chats as well as reported or flagged ones. Every time a moderator opens a conversation, it is recorded in an audit log.",
             "Service providers who process data for us: hosting [provider, country] and, if enabled, Cloudflare Turnstile for the bot check at sign-up [to be confirmed]."
           ]
         },
@@ -820,8 +820,48 @@
       "label": "Moderation",
       "queue": "Queue",
       "applications": "Volunteer applications",
+      "chats": "Open chats",
       "audit": "Audit log",
       "logout": "Sign out"
+    },
+    "chats": {
+      "title": "Open chats",
+      "intro": "Conversations happening right now. Open one to read its messages: every read is recorded in the audit log.",
+      "empty": "There are no open chats right now.",
+      "loading": "Loading…",
+      "updated": "Refreshes automatically every 30 seconds.",
+      "cols": {
+        "people": "People",
+        "kind": "Type",
+        "started": "Started",
+        "activity": "Last activity",
+        "messages": "Messages",
+        "flags": "Flags"
+      },
+      "kinds": {
+        "support": "Support",
+        "mutual": "Free conversation"
+      },
+      "roles": {
+        "talker": "sharing",
+        "listener": "listening",
+        "mutual": "free conversation"
+      },
+      "flags": {
+        "crisis": "Crisis",
+        "reported": "Reported",
+        "volunteer": "With volunteer",
+        "probation": "Probation",
+        "left": "left"
+      },
+      "openCase": "Open case",
+      "read": "Read",
+      "readNote": "Every time this chat is opened, it is recorded in the audit log. Users are told that moderators can read conversations.",
+      "refresh": "Refresh",
+      "back": "All open chats",
+      "noMessages": "No messages yet.",
+      "gone": "This chat has already ended or been deleted.",
+      "deleted": "deleted account"
     },
     "roles": {
       "moderator": "moderator",
@@ -836,7 +876,7 @@
       "codeHint": "From your authenticator app. Each code works once.",
       "submit": "Sign in",
       "panelTitle": "This is where conversations are kept safe.",
-      "panelText": "Moderators review reported chats and volunteer applications.",
+      "panelText": "Moderators look after conversations and review reports and volunteer applications.",
       "factCode": "Sign-in with a password and an app code",
       "factAudit": "Every action is recorded in the audit log",
       "showPassword": "Show password",
@@ -1059,6 +1099,10 @@
           "login": "Signed in",
           "login_failed": "Failed sign-in",
           "logout": "Signed out"
+        },
+        "chats": {
+          "view_open": "Viewed open chats",
+          "read": "Read a chat"
         },
         "case": {
           "view": "Viewed case",

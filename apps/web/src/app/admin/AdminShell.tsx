@@ -17,8 +17,9 @@ export interface AdminMe {
 const AdminContext = createContext<AdminMe | null>(null);
 export const useAdmin = () => useContext(AdminContext);
 
-const NAV: ReadonlyArray<{ href: string; key: 'queue' | 'applications' | 'audit'; icon: IconName }> = [
+const NAV: ReadonlyArray<{ href: string; key: 'queue' | 'chats' | 'applications' | 'audit'; icon: IconName }> = [
   { href: '/admin', key: 'queue', icon: 'flag' },
+  { href: '/admin/chats', key: 'chats', icon: 'chat' },
   { href: '/admin/applications', key: 'applications', icon: 'heart' },
   { href: '/admin/audit', key: 'audit', icon: 'lock' },
 ];

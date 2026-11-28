@@ -160,7 +160,8 @@ export async function getChatState(chatId: string, userId: string): Promise<Chat
     crisisRole: chat.crisis_by ? (chat.crisis_by === userId ? 'self' : 'partner') : null,
     iAmVolunteer: chat.volunteer_id === userId,
     partnerIsVolunteer: Boolean(partner && chat.volunteer_id === partner.user_id),
-    mayBeReviewed: chat.volunteer_id !== null,
+    // Moderators can read any open chat (audited), so every chat shows the rule.
+    mayBeReviewed: true,
     canRate: chat.status === 'ended' && !me.rated_at && partner !== null && messages.length > 0,
     alreadyReported: me.reported_at !== null,
   };

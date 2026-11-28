@@ -6,6 +6,7 @@ import { StartButton } from '@/components/StartButton';
 import { ModeCards } from '@/components/ModeCards';
 import { Icon, type IconName } from '@/components/Icon';
 import { OTHER_AVATAR, YOU_AVATAR } from '@/lib/demo-avatars';
+import { HideForVolunteers } from '@/components/HideForVolunteers';
 
 const TRUST_ICONS: IconName[] = ['eyeOff', 'clock', 'users'];
 const SAFETY_ICONS: IconName[] = ['clock', 'lock', 'flag'];
@@ -44,10 +45,12 @@ export default async function LandingPage() {
             {/* The site's two paths: talk now, or train to listen. */}
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <StartButton />
-              <Link href="/volunteer" className="btn btn-quiet h-12 px-6 text-[1.05rem]">
-                <Icon name="heart" size={19} />
-                {t('becomeVolunteer')}
-              </Link>
+              <HideForVolunteers>
+                <Link href="/volunteer" className="btn btn-quiet h-12 px-6 text-[1.05rem]">
+                  <Icon name="heart" size={19} />
+                  {t('becomeVolunteer')}
+                </Link>
+              </HideForVolunteers>
             </div>
             <ul className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-[0.95rem]">
               {trust.map((item, i) => (
@@ -113,7 +116,8 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* Volunteers: the course and quiz, as the second main path through the site. */}
+      {/* Volunteers: the course and quiz, as the second main path through the site (not shown to volunteers). */}
+      <HideForVolunteers>
       <section aria-labelledby="volunteer" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="rounded-[2rem] bg-lagoon-soft/70 px-6 py-12 text-center sm:px-10 md:py-16">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-lagoon text-on-lagoon">
@@ -139,6 +143,7 @@ export default async function LandingPage() {
           </Link>
         </div>
       </section>
+      </HideForVolunteers>
 
       {/* Safety, shown rather than told: a phone number stopped before it is sent. */}
       <section aria-labelledby="safety" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">

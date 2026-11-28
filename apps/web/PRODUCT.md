@@ -51,6 +51,9 @@ Success is a person feeling heard, safely, without ever revealing who they are.
 - Reminder at the start of every chat never to share name, location, school, workplace or contacts, plus the
   disclaimer that this is peer support, not therapy.
 - Age groups were removed on request: all chats use the strict, child-safe filter rules.
+- Moderators can see an overview of all open chats and read any open chat's messages (decided 2026-11-28).
+  Every read is written to the audit log, and users are told in the chat rules, the home page, the terms
+  and the privacy policy that moderators can read conversations. Never remove that disclosure.
 - Open decisions (do not invent answers): the final site name ("SafeSpace" is a working name), helpline
   numbers other than 112, legal texts (drafts with placeholders), training course content.
 

@@ -15,6 +15,7 @@ import { ADMIN_COOKIE, clearCookie, setAdminCookie } from '../lib/cookies';
 import { requireAdmin } from '../auth/middleware';
 import { createAdminSession, destroyAdminSession } from '../auth/sessions';
 import { audit } from '../audit';
+import { redis } from '../redis';
 import { closeCase, getCase, listCases, openCaseContent } from '../moderation/service';
 import {
   banUser,
@@ -86,6 +87,109 @@ adminRouter.get('/summary', requireAdmin(), async (_req, res) => {
   );
   res.json(row);
 });
+
+/**
+ * Open chats, as an overview only: who is in them (anonymous handles and
+ * roles), when they started, activity, message count and safety flags.
+ * Message text is never read here; reported or flagged chats are read
+ * through their case. Viewing the list reveals who talks to whom, so it is
+ * written to the audit log.
+ */
+adminRouter.get('/chats', requireAdmin(), async (req, res) => {
+  const { rows } = await query<{
+    id: string;
+    kind: 'support' | 'mutual';
+    created_at: Date;
+    last_activity_at: Date;
+    expires_at: Date;
+    crisis: boolean;
+    review_required: boolean;
+    with_volunteer: boolean;
+    reported: boolean;
+    message_count: number;
+    case_id: string | null;
+    people: Array<{ userId: string; handle: string | null; color: string | null; shape: string | null; role: 'talker' | 'listener' | 'mutual'; left: boolean }>;
+  }>(
+    `SELECT c.id, c.kind, c.created_at, c.last_activity_at, c.expires_at,
+            c.crisis_by IS NOT NULL AS crisis,
+            c.review_required,
+            c.volunteer_id IS NOT NULL AS with_volunteer,
+            bool_or(cp.reported_at IS NOT NULL) AS reported,
+            (SELECT count(*)::int FROM messages m WHERE m.chat_id = c.id) AS message_count,
+            (SELECT mc.id FROM moderation_cases mc WHERE mc.chat_id = c.id AND mc.status = 'open' LIMIT 1) AS case_id,
+            json_agg(json_build_object(
+              'userId', cp.user_id, 'handle', p.handle, 'color', p.avatar_color, 'shape', p.avatar_shape,
+              'role', cp.role, 'left', cp.left_at IS NOT NULL
+            ) ORDER BY cp.role) AS people
+       FROM chats c
+       JOIN chat_participants cp ON cp.chat_id = c.id
+       LEFT JOIN profiles p ON p.user_id = cp.user_id
+      WHERE c.status = 'active' AND c.expires_at > now()
+      GROUP BY c.id
+      ORDER BY c.last_activity_at DESC
+      LIMIT 200`,
+  );
+  // The page refreshes itself, so record the view at most once per admin every 10 minutes.
+  const first = await redis.set(`audit-once:chats.view_open:${req.admin!.id}`, '1', 'EX', 600, 'NX');
+  if (first) await audit(req.admin!, 'chats.view_open', {}, { count: rows.length });
+  res.json({
+    chats: rows.map((r) => ({
+      id: r.id,
+      kind: r.kind,
+      createdAt: r.created_at,
+      lastActivityAt: r.last_activity_at,
+      expiresAt: r.expires_at,
+      crisis: r.crisis,
+      probation: r.review_required,
+      withVolunteer: r.with_volunteer,
+      reported: r.reported,
+      messageCount: r.message_count,
+      caseId: r.case_id,
+      people: r.people,
+    })),
+  });
+});
+
+/**
+ * Read the messages of an open chat. POST because it has a side effect: EVERY
+ * read is written to the audit log (no de-duplication). Users are told in the
+ * chat rules, terms and privacy policy that moderators can read conversations.
+ */
+adminRouter.post('/chats/:id/messages', requireAdmin(), async (req, res) => {
+  const id = parse(uuidParam, req.params.id);
+  const chat = await one<{ id: string; kind: 'support' | 'mutual'; created_at: Date }>(
+    `SELECT id, kind, created_at FROM chats WHERE id = $1 AND status = 'active' AND expires_at > now()`,
+    [id],
+  );
+  if (!chat) throw new HttpError(404, 'not_found');
+  const { rows: people } = await query<{ user_id: string; handle: string | null; color: string | null; shape: string | null; role: 'talker' | 'listener' | 'mutual' }>(
+    `SELECT cp.user_id, p.handle, p.avatar_color AS color, p.avatar_shape AS shape, cp.role
+       FROM chat_participants cp LEFT JOIN profiles p ON p.user_id = cp.user_id
+      WHERE cp.chat_id = $1 ORDER BY cp.role`,
+    [id],
+  );
+  const { rows: messages } = await query<{ id: string; sender_id: string | null; body_enc: string; created_at: Date }>(
+    `SELECT id, sender_id, body_enc, created_at FROM messages WHERE chat_id = $1 ORDER BY id`,
+    [id],
+  );
+  await audit(req.admin!, 'chats.read', { type: 'chat', id }, { messages: messages.length });
+  res.json({
+    id: chat.id,
+    kind: chat.kind,
+    createdAt: chat.created_at,
+    people: people.map((p) => ({ userId: p.user_id, handle: p.handle, color: p.color, shape: p.shape, role: p.role })),
+    messages: messages.map((m) => ({ id: String(m.id), senderId: m.sender_id, text: readable(m.body_enc), at: m.created_at })),
+  });
+});
+
+/** Message text, or empty if a record cannot be decrypted (same as the chat itself). */
+function readable(value: string): string {
+  try {
+    return decrypt(value);
+  } catch {
+    return '';
+  }
+}
 
 adminRouter.get('/cases', requireAdmin(), async (req, res) => {
   const status = req.query.status === 'closed' ? 'closed' : 'open';
