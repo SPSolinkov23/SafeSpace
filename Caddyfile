@@ -4,6 +4,14 @@
 #
 # There is deliberately NO `log` directive: Caddy then writes no access log,
 # so visitor IP addresses are never written to disk here either.
+{
+	servers {
+		# Nothing is trusted by default. `scripts/demo.ps1 -Public` sets this to
+		# private_ranges so the visitor address from the Cloudflare tunnel is kept.
+		trusted_proxies static {$CADDY_TRUSTED_PROXIES:127.0.0.1/32}
+	}
+}
+
 {$SITE_ADDRESS::80} {
 	encode zstd gzip
 

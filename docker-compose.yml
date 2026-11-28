@@ -44,6 +44,8 @@ services:
       # Comma-separated. scripts/demo.ps1 adds this laptop's network address so
       # other laptops on the same Wi-Fi can use the site.
       WEB_ORIGIN: ${FULL_WEB_ORIGIN:-http://localhost:8080}
+      # 2 behind the Cloudflare tunnel (tunnel + Caddy), 1 with Caddy alone.
+      TRUST_PROXY_HOPS: ${FULL_TRUST_PROXY_HOPS:-1}
     depends_on:
       postgres:
         condition: service_healthy
@@ -72,6 +74,7 @@ services:
     environment:
       # Set to your domain (e.g. example.org) in production for automatic HTTPS.
       SITE_ADDRESS: ":80"
+      CADDY_TRUSTED_PROXIES: ${CADDY_TRUSTED_PROXIES:-127.0.0.1/32}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
