@@ -135,21 +135,26 @@ function Talk() {
   /* ── Waiting for the other person ─────────────────────────────────────── */
   if (status) {
     return (
-      <div aria-live="polite" className="mx-auto max-w-2xl px-4 py-12 text-center">
-        <div className="relative mx-auto grid h-56 w-56 place-items-center" aria-hidden="true">
+      <div className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-xl flex-col items-center justify-center px-4 py-12 text-center">
+        {/* The centrepiece: a slow breathing guide (4 s in, 4 s out) to follow while waiting. */}
+        <div className="relative grid h-64 w-64 place-items-center sm:h-72 sm:w-72" aria-hidden="true">
           <span className="breathe absolute inset-0 rounded-full bg-lagoon-soft" />
-          <span className="breathe absolute inset-8 rounded-full bg-lagoon/20" style={{ animationDelay: '-0.4s' }} />
-          <span className="relative grid place-items-center text-sm font-medium text-lagoon-strong">
+          <span className="breathe absolute inset-10 rounded-full bg-lagoon/20" style={{ animationDelay: '-0.4s' }} />
+          <span className="relative grid place-items-center text-lg font-medium text-lagoon-strong">
             <span className="breathe-in col-start-1 row-start-1">{t('breatheIn')}</span>
             <span className="breathe-out col-start-1 row-start-1">{t('breatheOut')}</span>
           </span>
         </div>
-        <h1 className="page-title mt-6">{t(`waiting.${status.mode}`)}</h1>
-        <p className="mt-2 text-slate">{t(`modes.${status.mode}.title`)}</p>
+
+        <h1 className="page-title mt-10 text-balance">{t(`waiting.${status.mode}`)}</h1>
         <p className="mt-3 text-lg tabular-nums text-slate">{t('elapsed', { time: formatDuration(elapsed) })}</p>
-        <p className="mt-1 text-slate">{t(`partnersWaiting.${status.mode}`, { count: status.partnersWaiting })}</p>
+        {/* Announced when it changes; the ticking timer is deliberately not a live region. */}
+        <p aria-live="polite" className="mt-1 max-w-[42ch] leading-relaxed text-slate">
+          {t(`partnersWaiting.${status.mode}`, { count: status.partnersWaiting })}
+        </p>
+
         {status.mode === 'talk' && elapsed > 90 && (
-          <p className="notice notice-calm mx-auto mt-6 max-w-md text-left">
+          <p className="notice notice-calm mt-6 max-w-md">
             {t.rich('longWait', {
               link: (chunks) => (
                 <Link href="/help" className="link">
@@ -159,11 +164,11 @@ function Talk() {
             })}
           </p>
         )}
-        <button type="button" onClick={stop} className="btn btn-quiet mt-8">
-          <Icon name="block" size={18} />
+
+        <button type="button" onClick={stop} className="btn btn-quiet mt-10">
           {t('stop')}
         </button>
-        <p className="mx-auto mt-6 max-w-sm text-sm leading-relaxed text-slate">{t('waitTip')}</p>
+        <p className="mt-5 max-w-[40ch] text-sm leading-relaxed text-slate">{t('waitTip')}</p>
       </div>
     );
   }

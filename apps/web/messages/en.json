@@ -412,6 +412,7 @@
     "rateTitle": "How was it?",
     "stars": "Rate the conversation",
     "starLabel": "{count, plural, one {# star} other {# stars}}",
+    "starWords": ["Bad", "Not great", "Okay", "Good", "Great"],
     "helped": "Did this chat help you?",
     "yes": "Yes",
     "no": "Not really",
