@@ -139,9 +139,9 @@ body:has([data-world='paper']) {
   --color-theirs: var(--theirs, var(--paper));
   --color-theirs-line: var(--theirs-line, var(--line-soft));
   --color-ochre: var(--ochre, #b97a22);
-  --font-sans: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-logo: 'Nunito Variable', 'Onest Variable', ui-sans-serif, sans-serif;
-  --font-display: 'Nunito Variable', 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-logo: 'Sofia Sans Variable', ui-sans-serif, sans-serif;
+  --font-display: 'Sofia Sans Variable', ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -169,8 +169,10 @@ html {
 
 body {
   background: var(--fog);
-  font-family: 'Onest Variable', ui-sans-serif, system-ui, sans-serif;
-  font-feature-settings: "ss01", "cv11";
+  font-family: var(--font-sans);
+  /* Sofia Sans has small lowercase letters; this scales running text to the x-height the
+     layout was sized for (Onest's), so reading size and line lengths stay as they were. */
+  font-size-adjust: ex-height 0.527;
   min-height: 100dvh;
 }
 
@@ -514,15 +516,17 @@ body {
 
 /* ── Paper world: type, actions and choices ──────────────────────────── */
 
-/* Headlines in Nunito, the logo's rounded face, at 700; everything read stays in Onest.
-   The serif that was here read as sharp, and a book weight read as faint: keep headings
-   rounded and bold. This rule is unlayered, so it beats the weight utilities on the headings. */
+/* Headlines in Sofia Sans at 800, the same family as the wordmark and the text. A serif read as
+   sharp and a book weight as faint, so headings stay solid. Headlines keep the font's own size
+   (no x-height scaling), so the type scale is unchanged. This rule is unlayered, so it beats the
+   weight utilities on the headings. */
 [data-world='paper'] h1,
 [data-world='paper'] h2,
 [data-world='paper'] .page-title,
 [data-world='paper'] .numeral {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 800;
+  font-size-adjust: none;
   letter-spacing: -0.012em;
 }
 [data-world='paper'] h1 {

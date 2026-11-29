@@ -28,11 +28,11 @@ export function LogoMark({ size = 28, onDark = false }: { size?: number; onDark?
   );
 }
 
-/** The wordmark: the name's second word ("Space") in terracotta, set in Nunito like the logo. */
+/** The wordmark: the name's second word ("Space") in terracotta, set in Sofia Sans like the site. */
 export function LogoWordmark({ name, className = '', onDark = false }: { name: string; className?: string; onDark?: boolean }) {
   const parts = name.match(/^(\S+?)(\p{Lu}\S*)$/u);
   return (
-    <span className={`font-logo font-[800] tracking-[-0.01em] ${className}`}>
+    <span className={`font-logo font-[800] tracking-[-0.01em] [font-size-adjust:none] ${className}`}>
       {parts ? (
         <>
           {parts[1]}

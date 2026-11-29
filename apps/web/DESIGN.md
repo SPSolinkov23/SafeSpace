@@ -24,57 +24,56 @@ colors:
   band-terracotta: "#e58a5c"
 typography:
   display:
-    fontFamily: "Nunito Variable, Onest Variable, sans-serif"
+    fontFamily: "Sofia Sans Variable, sans-serif"
     fontSize: "clamp(2.6rem, 1.2rem + 5vw, 5.1rem)"
     fontWeight: 700
     lineHeight: 1.04
     letterSpacing: "-0.026em"
   headline:
-    fontFamily: "Nunito Variable, Onest Variable, sans-serif"
+    fontFamily: "Sofia Sans Variable, sans-serif"
     fontSize: "2.75rem"
     fontWeight: 700
     lineHeight: 1.1
     letterSpacing: "-0.018em"
   page-title:
-    fontFamily: "Nunito Variable, Onest Variable, sans-serif"
+    fontFamily: "Sofia Sans Variable, sans-serif"
     fontSize: "clamp(1.75rem, 1.2rem + 2vw, 2.4rem)"
     fontWeight: 700
     lineHeight: 1.1
     letterSpacing: "-0.018em"
   numeral:
-    fontFamily: "Nunito Variable, Onest Variable, sans-serif"
+    fontFamily: "Sofia Sans Variable, sans-serif"
     fontSize: "2rem"
     fontWeight: 700
     lineHeight: 1
     fontFeature: "\"tnum\""
   title:
-    fontFamily: "Onest Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Sofia Sans Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 600
     lineHeight: 1.375
   lead:
-    fontFamily: "Onest Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Sofia Sans Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 400
     lineHeight: 1.625
   body:
-    fontFamily: "Onest Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Sofia Sans Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 400
     lineHeight: 1.625
-    fontFeature: "\"ss01\", \"cv11\""
   bubble:
-    fontFamily: "Onest Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Sofia Sans Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1.0625rem"
     fontWeight: 400
     lineHeight: 1.375
   label:
-    fontFamily: "Onest Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Sofia Sans Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
     fontWeight: 560
     lineHeight: 1.1
   caption:
-    fontFamily: "Onest Variable, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Sofia Sans Variable, ui-sans-serif, system-ui, sans-serif"
     fontSize: "0.875rem"
     fontWeight: 400
     lineHeight: 1.45
@@ -196,15 +195,15 @@ components:
 
 The public site is warm paper: a flat plaster ground (`plaster`) with brown-black ink, like a printed letter rather than a dark tech app. There is no sky gradient, pattern, backdrop or glow. The only imagery is the conversation itself: chat bubbles at near-real size, the bubble-shaped avatars and the logo's two overlapping bubbles. Terracotta marks what is live or yours (the start button, your own messages, your selected choice, focus); the other person's bubbles are warm sand (`#f0e4d7`, hairline `#e2d1c0`), never green. There is no green anywhere in the world: avatars are warm earth tones and the logo's back bubble is a soft ochre-tan. One dark brown band (`.band-ink`) closes long pages: the home page's closing call and the footer.
 
-Structure comes from type scale, alignment and hairlines, not frames. Headlines are Nunito, the logo's rounded face, at 700 (it carries Bulgarian Cyrillic); Onest carries every running word. The page feels alive through small, honest motion: the hero conversation plays out once on load, the safety demo types and stops a phone number when it scrolls into view, and every link and button answers the pointer.
+Structure comes from type scale, alignment and hairlines, not frames. One family, Sofia Sans by the Bulgarian studio Lettersoup, sets the wordmark, headlines (800) and every running word; its default Cyrillic has Bulgarian letter shapes. The page feels alive through small, honest motion: the hero conversation plays out once on load, the safety demo types and stops a phone number when it scrolls into view, and every link and button answers the pointer.
 
-History: the user rejected a lit-windows facade world (too AI), then a dusk-indigo ground, then near-black, then the dark brown ground with amber and rose (2026-11-29, "warm non-AI colours"); they chose this warm paper direction and a serif headline face, then (2026-11-29) found the serif too sharp for a warm app and chose rounded Nunito 700 for headlines, and asked that chat bubbles never be green. The world is set by `data-world="paper"` on the public-site layout; the admin area (`src/app/admin`) has no world attribute and keeps the base Fog, Paper and Lagoon theme.
+History: the user rejected a lit-windows facade world (too AI), then a dusk-indigo ground, then near-black, then the dark brown ground with amber and rose (2026-11-29, "warm non-AI colours"); they chose this warm paper direction and a serif headline face, then (2026-11-29) found the serif too sharp for a warm app and chose rounded Nunito 700 for headlines, and asked that chat bubbles never be green. Later the same day they found Nunito and Onest "a bit AI-looking" and chose Sofia Sans for everything (it draws Bulgarian, not Russian, Cyrillic forms). The world is set by `data-world="paper"` on the public-site layout; the admin area (`src/app/admin`) has no world attribute and keeps the base Fog, Paper and Lagoon theme.
 
 **Key Characteristics:**
 - One flat plaster ground, white-ish paper for things you type into or choose, one dark brown band at the end.
 - Two voices: terracotta for you and what is live, warm sand for the other person's bubbles (never green).
 - Speech-bubble geometry everywhere: bubbles with one tight tail corner, bubble avatars, the bubble logo.
-- Nunito 700 for headlines (the hero's second sentence in italic, muted): rounded, never a sharp serif, never a light weight. Onest for everything read.
+- Sofia Sans throughout: 800 for headlines (the hero's second sentence in italic, muted), never a sharp serif, never a light weight; 400 to 600 for everything read.
 - Motion that shows the product: a conversation that plays out, a filter that stops a number, an identity you can reroll.
 
 ## Colors
@@ -240,20 +239,20 @@ Warm plaster and brown ink, lit by terracotta, with warm sand for the other pers
 
 ## Typography
 
-**Display Font:** Nunito Variable (self-hosted from `@fontsource-variable/nunito`, upright and italic, Cyrillic included), the same family as the wordmark
-**Body Font:** Onest Variable
-**Wordmark:** Nunito Variable 800, the logo wordmark only.
+**Font:** Sofia Sans Variable (self-hosted from `@fontsource-variable/sofia-sans`, upright and italic), by Lettersoup in Sofia. Its default Cyrillic uses Bulgarian letter shapes (д, л, ж, к, в…), so Bulgarian reads native; English pages get the same shapes.
+**Wordmark:** Sofia Sans 800.
+**Sizing:** running text uses `font-size-adjust: ex-height 0.527` on `body`, scaling Sofia Sans's small x-height up to the size the layout was drawn for. Headlines and the wordmark turn it off (`none`) and keep the type scale below.
 
 ### Hierarchy
-- **Display** (700, clamp 2.6rem to 5.1rem, 1.04, -0.026em): the home hero headline only, one block per sentence; the second sentence is italic in Muted Earth.
-- **Headline** (700, 2rem to 2.75rem, 1.1): section headings. All `h1`, `h2`, `.page-title` and `.numeral` in the paper world are Nunito at 700, whatever weight utility they carry.
-- **Page Title** (700, clamp 1.75rem to 2.4rem): app screens (talk, waiting, settings, course).
-- **Numeral** (Nunito 700, 2rem, terracotta): step numbers.
-- **Title** (Onest 600, 1.125rem): option names, safety point titles, `h3`.
-- **Lead**, **Body**, **Bubble**, **Label**, **Caption**: unchanged Onest roles (1.125rem lead, 1rem body with `ss01`/`cv11`, 1.0625rem bubbles in the hero, 560 labels, 0.875rem captions).
+- **Display** (800, clamp 2.6rem to 5.1rem, 1.04, -0.026em): the home hero headline only, one block per sentence; the second sentence is italic in Muted Earth.
+- **Headline** (800, 2rem to 2.75rem, 1.1): section headings. All `h1`, `h2`, `.page-title` and `.numeral` in the paper world are Sofia Sans at 800, whatever weight utility they carry.
+- **Page Title** (800, clamp 1.75rem to 2.4rem): app screens (talk, waiting, settings, course).
+- **Numeral** (800, 2rem, terracotta): step numbers.
+- **Title** (600, 1.125rem): option names, safety point titles, `h3`.
+- **Lead**, **Body**, **Bubble**, **Label**, **Caption**: text roles (1.125rem lead, 1rem body, 1.0625rem bubbles in the hero, 560 labels, 0.875rem captions).
 
 ### Named Rules
-**The Display Voice Rule.** Nunito is for the wordmark, headlines and numerals only; never a paragraph, button or form text.
+**The Display Voice Rule.** Weight 800 is for the wordmark, headlines and numerals only; never a paragraph, button or form text.
 
 **The No Kicker Rule.** Headings stand alone. No uppercase eyebrows or tracked labels above them.
 
@@ -317,7 +316,7 @@ Cards exist only where a choice is made (the radio cards for how to talk, quiz a
 - **Disabled:** 50% opacity, not-allowed cursor.
 
 ### Navigation
-A sticky 56px header on translucent plaster with a soft hairline below: the logo mark (30px) and wordmark (Nunito 800, "Space" in terracotta) on the left; the language switch, a small quiet button back to the chat, and the avatar plus handle linking to settings on the right. Signed-out visitors get a small terracotta start button from 640px; on phones the page's own start button carries that job.
+A sticky 56px header on translucent plaster with a soft hairline below: the logo mark (30px) and wordmark (Sofia Sans 800, "Space" in terracotta) on the left; the language switch, a small quiet button back to the chat, and the avatar plus handle linking to settings on the right. Signed-out visitors get a small terracotta start button from 640px; on phones the page's own start button carries that job.
 
 ### Chat Bubbles (signature)
 Your messages are Terracotta with On-Terracotta text on the right; the other person's are Sand Bubble with a 1px Sand Line border on the left. Max width 82% on phones, 72% from 640px, the lesser of 62% and 40rem from 1024px. Timestamps sit inside the last bubble of a run at 0.7rem. The typing indicator is a sand bubble holding three 6px muted dots that pulse in sequence. A role line ("you are talking to ...") sits centred above the conversation as a small Clay pill with a chat icon.
@@ -345,7 +344,7 @@ The site should feel alive without decoration: everything that moves shows the p
 - **Do** reserve terracotta for your messages, the primary action, selection and focus; use warm sand for the other person. No green anywhere.
 - **Do** let the conversation be the illustration: real bubbles, bubble avatars and the logo, at near-real size and unframed.
 - **Do** make motion show the product (a conversation, a stopped number, a new identity) and play it once.
-- **Do** set every `h1` and `h2` in Nunito at 700 and everything read in Onest.
+- **Do** set every `h1` and `h2` in Sofia Sans at 800 and everything read in Sofia Sans at 400 to 600.
 - **Do** give every action a pill shape and at least a 44px hit area.
 - **Do** collapse motion to its final state under reduced motion.
 

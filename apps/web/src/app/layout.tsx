@@ -2,13 +2,12 @@ import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
-// Onest (drawn Cyrillic-first, so Bulgarian looks native), self-hosted from npm:
-// no request to Google from the build or from visitors' browsers.
-import '@fontsource-variable/onest';
-// Nunito (rounded, with Cyrillic) sets the logo wordmark (docs/brand/logo-sheet.png) and the
-// public site's headlines, so they match; the italic is for the hero's second sentence. Self-hosted.
-import '@fontsource-variable/nunito/wght.css';
-import '@fontsource-variable/nunito/wght-italic.css';
+// Sofia Sans, by the Bulgarian studio Lettersoup, sets everything: wordmark, headlines and text.
+// Its default Cyrillic uses Bulgarian letter shapes (д, л, ж, к…), so Bulgarian looks native.
+// The italic is for the hero's second sentence. Self-hosted from npm: no request to Google from
+// the build or from visitors' browsers.
+import '@fontsource-variable/sofia-sans/wght.css';
+import '@fontsource-variable/sofia-sans/wght-italic.css';
 import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
