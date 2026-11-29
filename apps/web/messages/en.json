@@ -33,7 +33,6 @@
   "footer": {
     "label": "Information",
     "note": "A non-profit peer-support project. This is not an emergency service: in danger, call 112.",
-    "help": "Helplines",
     "terms": "Terms of use",
     "privacy": "Privacy policy",
     "volunteer": "Volunteering"
@@ -114,7 +113,7 @@
     ],
     "closing": {
       "title": "Whatever is weighing on you, there’s someone to share it with.",
-      "text": "If you’re in danger right now, call 112 or <link>see the helplines</link>."
+      "text": "If you’re in danger right now, call 112."
     },
     "modes": {
       "title": "How would you like to talk?",
@@ -140,11 +139,13 @@
     "training_incomplete": "Read every course page first.",
     "quiz_cooldown": "You can take the quiz again a bit later.",
     "not_volunteer": "This is only for Trained Volunteers.",
-    "volunteer_cap_reached": "You’ve reached today’s limit. Thank you, now take a rest.",
     "totp_required": "Enter the code from your authenticator app.",
     "server_error": "Something went wrong on our side. Try again.",
     "invalid_access_key": "That access key doesn’t match any identity. Check it and try again.",
-    "access_key_required": "Create an access key first."
+    "access_key_required": "Create an access key first.",
+    "volunteer_banned": "You can no longer become a Trained Volunteer.",
+    "volunteer_strike_wait": "You can’t take the quiz again yet.",
+    "ip_banned": "SafeSpace can’t be used from this internet connection, because an account on it broke the rules seriously or repeatedly."
   },
   "profile": {
     "titleNew": "Set up your anonymous profile",
@@ -227,7 +228,7 @@
       "listen": "{count, plural, =0 {Nobody is waiting to be heard right now. We’ll connect you as soon as someone arrives.} one {# person is waiting to be heard.} other {# people are waiting to be heard.}}",
       "mutual": "{count, plural, =0 {Nobody else is waiting for a free conversation right now.} one {# more person is waiting for a free conversation.} other {# more people are waiting for a free conversation.}}"
     },
-    "longWait": "If things feel very heavy right now, you don’t have to wait: <link>see the helplines</link> or call 112.",
+    "longWait": "If things feel very heavy right now, you don’t have to wait: call 112.",
     "elapsed": "Waiting {time}",
     "stop": "Cancel search",
     "waitTip": "Keep this page open. You’ll be taken to the chat as soon as someone is found.",
@@ -243,7 +244,6 @@
       "already_in_chat": "You’re already in a chat.",
       "suspended": "You’re suspended, so you can’t start a chat right now.",
       "unauthorized": "Your session expired. Reload the page.",
-      "volunteer_cap_reached": "You’ve reached today’s volunteer limit. You can listen again tomorrow.",
       "invalid_mode": "Choose one of the three ways of talking."
     }
   },
@@ -261,8 +261,7 @@
         "Share the numbers below and suggest they call today."
       ]
     },
-    "hide": "Hide",
-    "allLines": "All helplines"
+    "hide": "Hide"
   },
   "helplines": {
     "placeholder": "Number not added yet",
@@ -299,7 +298,10 @@
     "volunteer_revoked_rating": "Your Trained Volunteer badge has been removed because the average rating from your volunteer chats fell below the minimum. You can keep using SafeSpace as a regular user.",
     "volunteer_approved": "You’re now a Trained Volunteer. Thank you for helping!",
     "volunteer_rejected": "Your volunteer application wasn’t approved this time.",
-    "dismiss": "Got it"
+    "dismiss": "Got it",
+    "volunteer_strike": "This counts as a strike. You can win your badge back by passing a quiz from {until}.",
+    "volunteer_banned": "This was your last strike, so you can no longer be a Trained Volunteer. You can keep using SafeSpace as a regular user.",
+    "volunteer_reinstated": "Your Trained Volunteer badge is back. Thank you for trying again!"
   },
   "chat": {
     "loading": "Opening the chat…",
@@ -308,7 +310,8 @@
     "talkAgain": "Talk to someone",
     "deletedAccount": "Deleted account",
     "helped": "helped {count, plural, one {# person} other {# people}}",
-    "rating": "rated {rating} of 5",
+    "rating": "Rated {rating} out of 5 from {count, plural, one {# rating} other {# ratings}}",
+    "ratingCount": "{count, plural, one {# rating} other {# ratings}}",
     "prefers": {
       "listen": "prefers to be listened to",
       "advice": "likes advice"
@@ -378,7 +381,9 @@
       "photo_blocked": "Photos and cameras aren’t part of this chat, so we didn’t send it.",
       "secrecy_blocked": "Asking someone to keep secrets from people who look after them isn’t okay here, so we didn’t send it.",
       "sexual_blocked": "Sexual content isn’t allowed, so we didn’t send it.",
-      "safety_blocked": "This breaks our safety rules, so we didn’t send it."
+      "safety_blocked": "This breaks our safety rules, so we didn’t send it.",
+      "abuse_blocked": "Slurs, insults and telling someone to hurt themselves aren’t allowed here, so we didn’t send it.",
+      "profanity_blocked": "Swearing isn’t allowed here, so we didn’t send it. You can say the same thing without it."
     },
     "strike": {
       "strong": "You’ve tried to share personal or contact details several times. If this continues, a moderator will review your account.",
@@ -396,6 +401,10 @@
       "share_school": "It looks like you’re sharing your school.",
       "share_work": "It looks like you’re sharing where you work.",
       "contact_request": "It looks like you’re asking to talk somewhere else."
+    },
+    "abuse": {
+      "strong": "You’ve sent several messages with banned words. If this continues, your account will be banned, together with your internet connection.",
+      "flagged": "Because of repeated banned words, your account has been banned."
     }
   },
   "report": {
@@ -442,8 +451,7 @@
     "reported": "Thanks for reporting. A moderator will look at it.",
     "blockButton": "Block this person",
     "blocked": "Blocked. You won’t be matched with this person again.",
-    "again": "Talk to someone else",
-    "help": "Helplines"
+    "again": "Talk to someone else"
   },
   "settings": {
     "title": "Settings",
@@ -469,15 +477,15 @@
       "ratingHidden": "Your volunteer rating becomes visible after {left, plural, one {# more rating} other {# more ratings}}.",
       "ratingProgress": "{count} of {min} ratings",
       "ratingRule": "Your rating becomes visible to you and the people you talk with after {min} ratings. From then on, an average below {avg} stars removes the badge automatically.",
-      "cap": "Daily limit (minutes)",
-      "capHint": "Between 15 and {max} minutes. When you reach it, you’re automatically set to unavailable.",
-      "save": "Save",
-      "saved": "Saved",
       "status": {
         "awaiting_review": "You passed the quiz. The last step is a short identity check outside this chat: open the course page to see how to arrange it.",
         "rejected": "Your last application wasn’t approved. You can start again.",
         "suspended": "Your badge is suspended for now.",
-        "revoked": "Your badge has been removed."
+        "revoked": "Your badge has been removed.",
+        "banned": "Your badge has been removed for good, so you can no longer volunteer.",
+        "strikeWait": "Strike {count} of {max}. You can win your badge back with a quiz from {date}.",
+        "strikeReady": "Strike {count} of {max}. You can win your badge back with a quiz now.",
+        "strikeLink": "Go to the quiz"
       }
     },
     "accessKey": "Access key",
@@ -508,7 +516,7 @@
     "nextPage": "I’ve read this, next page",
     "toQuiz": "I’ve read this, go to the quiz",
     "quizTitle": "Quiz",
-    "quizIntro": "Ten questions. You need {percent}% to pass.",
+    "quizIntro": "{count} questions. You need {percent}% to pass.",
     "passedTitle": "You passed",
     "passed": "You scored {score}%. Last step: e-mail [volunteer contact e-mail] with your application code {code} to arrange a short identity check outside this chat.",
     "failed": "You scored {score}%; you need {percent}%.",
@@ -653,9 +661,207 @@
         "question": "A chat leaves you feeling overwhelmed. What’s okay?",
         "options": [
           "Keep going no matter what.",
-          "End the chat kindly, take a break and use your daily limit.",
+          "End the chat kindly and take a break before the next one.",
           "Show the conversation to friends to get advice.",
           "Take a screenshot to think about it later."
+        ]
+      },
+      "r1": {
+        "question": "Someone writes: “I don’t even know why I’m here.” What’s a good reply?",
+        "options": [
+          "Then maybe come back when you know.",
+          "That’s okay, we can just talk. What’s been on your mind lately?",
+          "Everyone knows why they’re here.",
+          "Let me tell you why I’m here."
+        ]
+      },
+      "r2": {
+        "question": "Which of these is an open question?",
+        "options": [
+          "Are you sad?",
+          "Did that happen yesterday?",
+          "What was that like for you?",
+          "Is it your parents?"
+        ]
+      },
+      "r3": {
+        "question": "Someone asks you to promise you’ll always be there for them. You…",
+        "options": [
+          "promise, so they feel safe",
+          "explain kindly that you can’t promise that, and talk about who else they can lean on",
+          "give them your phone number just in case",
+          "end the chat"
+        ]
+      },
+      "r4": {
+        "question": "Someone asks whether they have depression. You…",
+        "options": [
+          "say yes, based on what they’ve told you",
+          "say no, they seem fine",
+          "list the symptoms so they can check themselves",
+          "say you can’t diagnose anything and encourage them to talk to a doctor or psychologist"
+        ]
+      },
+      "r5": {
+        "question": "Someone says they swallowed a lot of pills a few minutes ago. What comes first?",
+        "options": [
+          "Ask them why they did it.",
+          "Wait to see how they feel in an hour.",
+          "Report the chat and leave.",
+          "Urge them to call 112 right now, or to get someone nearby to call."
+        ]
+      },
+      "r6": {
+        "question": "Someone says they sometimes think about hurting themselves, but they’re safe right now. You…",
+        "options": [
+          "take it seriously, listen, and share the helplines in case it gets worse",
+          "tell them everyone feels like that sometimes",
+          "end the chat because it’s too serious",
+          "promise to keep it a secret"
+        ]
+      },
+      "r7": {
+        "question": "Someone mentions the name of their street and their class at school. What do you do?",
+        "options": [
+          "Gently suggest they leave out details like that, for their own safety.",
+          "Remember it in case they need help later.",
+          "Ask for their house number too.",
+          "Say nothing about it."
+        ]
+      },
+      "r8": {
+        "question": "Why do you never ask for someone’s real name?",
+        "options": [
+          "Because names don’t matter to you.",
+          "Because the filter would end the chat.",
+          "Because anonymity keeps you both safe and lets people speak freely.",
+          "You can ask once you trust each other."
+        ]
+      },
+      "r9": {
+        "question": "The other person keeps insulting you. What can you do?",
+        "options": [
+          "Insult them back.",
+          "Keep going, it’s part of the role.",
+          "End the chat, and report or block them if needed.",
+          "Share their messages on social media."
+        ]
+      },
+      "r10": {
+        "question": "After a hard chat you want to talk it through with someone. What’s okay?",
+        "options": [
+          "Post a screenshot in a group chat.",
+          "Forward the conversation to a friend.",
+          "Keep it to yourself forever, no matter what.",
+          "Talk about how you feel, without sharing anything that could identify the person."
+        ]
+      },
+      "h1": {
+        "question": "Someone writes: “My mum yelled at me again and I just locked myself in my room.” Which reply reflects their feelings best, without assuming?",
+        "options": [
+          "Your mum sounds awful.",
+          "It sounds like it all got too much and you needed some space. How are you feeling now?",
+          "Have you tried talking to her calmly?",
+          "At least you have your own room."
+        ]
+      },
+      "h2": {
+        "question": "The other person goes quiet for a few minutes after sharing something painful. You…",
+        "options": [
+          "fill the silence with advice",
+          "end the chat because they’ve left",
+          "give them time, then check in gently: “I’m still here, take your time.”",
+          "change the subject so it feels lighter"
+        ]
+      },
+      "h3": {
+        "question": "Which reply is most likely to make someone feel judged?",
+        "options": [
+          "“That must have been hard.”",
+          "“Why would you even do that?”",
+          "“What happened next?”",
+          "“It makes sense that you’d feel that way.”"
+        ]
+      },
+      "h4": {
+        "question": "During a long chat, someone says you’re the only person who understands them. What’s the healthiest response?",
+        "options": [
+          "Say you’re glad to be here for them, and gently encourage them to lean on people and services in their life too.",
+          "Agree, and say they can always count on you.",
+          "Stop replying so they don’t get attached.",
+          "Tell them they’re being dramatic."
+        ]
+      },
+      "h5": {
+        "question": "Someone asks what you would do in their place: move out of home or stay. You…",
+        "options": [
+          "tell them to move out, it sounds bad",
+          "tell them to stay, family comes first",
+          "help them think through their options and what matters to them, without deciding for them",
+          "refuse to talk about it"
+        ]
+      },
+      "h6": {
+        "question": "You notice a chat is bringing up painful memories of your own. What’s best?",
+        "options": [
+          "Push through, the other person matters more.",
+          "Tell them your own story in detail.",
+          "Tell them kindly that you need to end the chat, and take care of yourself.",
+          "Stop replying without saying anything."
+        ]
+      },
+      "h7": {
+        "question": "Someone says they have a plan to end their life tonight. Which response is right?",
+        "options": [
+          "Suggest they sleep on it and talk again tomorrow.",
+          "Promise not to tell anyone if they promise not to do it.",
+          "Wait for a moderator to decide before you reply.",
+          "Stay calm, tell them clearly to call 112 now or to tell someone nearby, and share the helplines."
+        ]
+      },
+      "h8": {
+        "question": "The other person says a friend of theirs is being hurt at home. You…",
+        "options": [
+          "encourage them to tell a trusted adult and, if anyone is in immediate danger, to call 112",
+          "promise to keep it secret",
+          "ask for the friend’s address",
+          "tell them it’s none of their business"
+        ]
+      },
+      "h9": {
+        "question": "Someone tells you something worrying, then asks you to promise never to tell anyone. You…",
+        "options": [
+          "say you can’t promise to keep everything secret, because safety comes first, and keep listening",
+          "promise, so they keep talking",
+          "end the chat straight away",
+          "report them without saying anything"
+        ]
+      },
+      "h10": {
+        "question": "Which detail is fine to share about yourself, if it helps the conversation?",
+        "options": [
+          "Your school or workplace",
+          "Your Instagram handle",
+          "The neighbourhood you live in",
+          "A general feeling, like “I’ve felt lonely at times too.”"
+        ]
+      },
+      "h11": {
+        "question": "The other person says they think they know you in real life and guesses your name. You…",
+        "options": [
+          "confirm it, there’s no point hiding",
+          "neither confirm nor deny, and gently bring the chat back to how they’re doing",
+          "ask how they know you",
+          "tell them their name too, to be fair"
+        ]
+      },
+      "h12": {
+        "question": "The filter stops a message because it contains someone else’s phone number. What should you do next?",
+        "options": [
+          "Ask them to send it again in a different way.",
+          "Leave the chat at once.",
+          "Explain kindly why it was stopped and carry on; report it if it keeps happening.",
+          "Send the number yourself, just this once."
         ]
       }
     },
@@ -663,19 +869,18 @@
     "startCourse": "Start the course",
     "ratingRule": "As a volunteer you are rated after each chat. Your rating becomes visible after {min} ratings; from then on, an average below {avg} stars removes the badge automatically.",
     "keyTitle": "First: create an access key",
-    "keyText": "Your badge is tied to your identity, and it must survive a cleared browser. Keep the key safe; you’ll use it to get back in."
-  },
-  "help": {
-    "title": "Need urgent help?",
-    "emergency": "If you or someone else is in immediate danger, call now. It’s free from any phone.",
-    "linesTitle": "Support lines",
-    "placeholderNote": "We only list numbers that have been verified. Until a number is added, call 112 in an emergency.",
-    "otherTitle": "Other ways to get support",
-    "other": [
-      "Talking to someone you trust can help: a parent or carer, a teacher or school counsellor, a doctor or a friend.",
-      "If you’re worried about someone else, stay with them if you can and call 112 if they’re in danger.",
-      "This site is peer support. It’s not a replacement for professional help or emergency services."
-    ]
+    "keyText": "Your badge is tied to your identity, and it must survive a cleared browser. Keep the key safe; you’ll use it to get back in.",
+    "strikeRule": "Each time a badge is removed counts as a strike. After the first, you can win it back with a new quiz after {first} days; after the second, with a harder quiz after {second} days. At {max} strikes, volunteering ends for good.",
+    "strikeTitle": "Your badge was removed",
+    "strikeCount": "Strike {count} of {max}",
+    "strikeWait": "You can win it back with {quiz, select, retake {a new quiz} other {a harder quiz}} from {date}.",
+    "strikeReady": "You can win it back now by passing {quiz, select, retake {a new quiz} other {a harder quiz}}: {count} questions, {percent}% to pass. You’ll start on probation again, with a fresh volunteer rating.",
+    "strikeReread": "The course pages stay open if you’d like to read them again first.",
+    "strikeStart": "Take the quiz",
+    "bannedTitle": "You can’t volunteer any more",
+    "banned": "Your badge has been removed {max} times, so you can no longer be a Trained Volunteer. You can still use SafeSpace to talk and listen as a regular user.",
+    "reinstatedTitle": "Your badge is back",
+    "reinstated": "You scored {score}%. You’re a Trained Volunteer again. {chats, plural, one {Your next chat will} other {Your next # chats will}} be reviewed by a moderator."
   },
   "legal": {
     "draftTitle": "Draft.",
@@ -759,7 +964,7 @@
             "There are no accounts: we never ask for a name, e-mail, phone number, password or date of birth.",
             "Chats are permanently deleted 5 hours after the last message.",
             "If a chat is reported or flagged, a copy is kept for moderators until the review is finished, and never longer than [30] days.",
-            "We don’t store IP addresses with your account or your chats, and we use no ads or trackers."
+            "We don’t store IP addresses with your chats, and we use no ads or trackers. An account banned for serious abuse is also banned by a scrambled form of its IP address (see section 4)."
           ]
         },
         {
@@ -788,7 +993,7 @@
         {
           "title": "4. IP addresses",
           "paragraphs": [
-            "Your IP address is needed to deliver the website to you. To slow down spam and abuse we use a scrambled (hashed) version of it as a short-lived counter in memory, which expires automatically within an hour. IP addresses are never written to our database and never linked to your chats."
+            "Your IP address is needed to deliver the website to you. To slow down spam and abuse we use a scrambled (hashed) version of it as a short-lived counter in memory, which expires automatically within an hour. While you use SafeSpace, a scrambled form of the IP addresses your identity used is also kept in memory for up to 7 days, and then deleted. It is only used if your identity is banned for serious or repeated abuse (many reports from different people, or many messages with slurs or threats): then those scrambled addresses are stored as banned until a moderator lifts the ban, so the same person can’t simply start a new identity. Your IP address itself is never stored, and it is never linked to your chats."
           ]
         },
         {
@@ -919,7 +1124,10 @@
         "sexualSuggestive": "Sexual or romantic remarks",
         "personalQuestions": "Repeated personal questions",
         "piiRepeated": "Repeatedly tried to share contact details",
-        "reportThreshold": "Reported by several people (auto-suspended)"
+        "reportThreshold": "Reported by several people (auto-suspended)",
+        "abuseRepeated": "Repeatedly used banned words",
+        "abuseBan": "Banned with IP: many banned words",
+        "reportBan": "Banned with IP: reported by many people"
       },
       "report": {
         "harassment": "Report: harassment",
@@ -1039,13 +1247,15 @@
         "volunteerSuspend": "Suspend badge",
         "volunteerRevoke": "Revoke badge",
         "volunteerReinstate": "Reinstate badge",
-        "identity": "Show verified identity"
+        "identity": "Show verified identity",
+        "banIp": "Ban with IP"
       },
       "confirm": {
         "suspend": "Suspend {handle}? Any chat they’re in ends now.",
         "ban": "Ban {handle}? They are signed out everywhere and any chat ends now.",
         "volunteerSuspend": "Suspend {handle}’s volunteer badge?",
-        "volunteerRevoke": "Revoke {handle}’s volunteer badge?"
+        "volunteerRevoke": "Revoke {handle}’s volunteer badge?",
+        "banIp": "Ban {handle} and the internet connections they used recently? Nobody on those connections can use SafeSpace until you lift the ban."
       },
       "done": {
         "warn": "Warning sent.",
@@ -1055,7 +1265,8 @@
         "unban": "Ban lifted.",
         "volunteer_suspend": "Badge suspended.",
         "volunteer_revoke": "Badge revoked.",
-        "volunteer_reinstate": "Badge reinstated."
+        "volunteer_reinstate": "Badge reinstated.",
+        "ban_ip": "Account and IP banned."
       },
       "identityNote": "Verified identity (viewing this was recorded in the audit log)",
       "identityFields": {
@@ -1063,7 +1274,11 @@
         "verificationMethod": "Verification method",
         "reference": "Note",
         "verifiedAt": "Verified on"
-      }
+      },
+      "volunteerStrikes": "Volunteer strikes",
+      "strikesOf": "{count} of {max}",
+      "ipBans": "Banned IPs",
+      "ipBansNone": "none"
     },
     "userPage": {
       "back": "Back to the queue",
@@ -1137,7 +1352,8 @@
           "suspend": "Suspended",
           "unsuspend": "Lifted suspension",
           "ban": "Banned",
-          "unban": "Lifted ban"
+          "unban": "Lifted ban",
+          "ban_ip": "Banned with IP"
         },
         "volunteer": {
           "suspend": "Suspended badge",

@@ -11,6 +11,10 @@ const REASON_WEIGHT: Record<string, number> = {
   'auto.photoRequest': 90,
   'auto.checkAlone': 85,
   'auto.reportThreshold': 80,
+  // Already banned with the IP: a record to check, not an emergency.
+  'auto.reportBan': 75,
+  'auto.abuseBan': 75,
+  'auto.abuseRepeated': 70,
   'auto.offPlatform': 70,
   'auto.gifts': 70,
   'auto.personalQuestions': 65,

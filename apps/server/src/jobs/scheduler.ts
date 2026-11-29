@@ -49,7 +49,6 @@ export async function sweep(): Promise<{ warned: number; deleted: number; purged
   await query(`DELETE FROM sessions WHERE expires_at <= now()`);
   await query(`DELETE FROM admin_sessions WHERE expires_at <= now()`);
   await query(`UPDATE users SET status = 'active', suspended_until = NULL WHERE status = 'suspended' AND suspended_until <= now()`);
-  await query(`DELETE FROM volunteer_usage WHERE day < current_date - 30`);
 
   return { warned: warned.rowCount ?? 0, deleted: expired.rowCount ?? 0, purged };
 }

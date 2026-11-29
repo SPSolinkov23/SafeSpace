@@ -21,16 +21,20 @@ const LANGS: LanguageId[] = ['bg', 'bgLatn', 'en'];
 
 /** Strongest reason first: this is the one the sender is told about. */
 const BLOCK_PRECEDENCE: BlockCode[] = [
+  'abuse_blocked',
   'sexual_blocked',
   'off_platform_blocked',
   'meeting_blocked',
   'photo_blocked',
   'pii_blocked',
   'secrecy_blocked',
+  'profanity_blocked',
   'safety_blocked',
 ];
 
 const CATEGORY_BLOCK_CODE: Partial<Record<RiskCategory, BlockCode>> = {
+  abuse: 'abuse_blocked',
+  profanity: 'profanity_blocked',
   sexualExplicit: 'sexual_blocked',
   sexualSuggestive: 'sexual_blocked',
   offPlatform: 'off_platform_blocked',
@@ -41,6 +45,26 @@ const CATEGORY_BLOCK_CODE: Partial<Record<RiskCategory, BlockCode>> = {
 
 /** Blocking these counts as trying to get around the privacy filter. */
 const STRIKE_CATEGORIES = new Set<RiskCategory>(['offPlatform', 'meetInPerson', 'photoRequest']);
+
+const numberPatterns = new WeakMap<FilterRules, RegExp | null>();
+
+/** Banned numbers as whole numbers, with optional separators between the digits: 1488, 14 88, 14/88, 1.4.8.8. */
+function bannedNumberPattern(rules: FilterRules): RegExp | null {
+  if (!numberPatterns.has(rules)) {
+    const alternatives = rules.shared.bannedNumbers
+      .map((n) => n.replace(/\D/g, ''))
+      .filter(Boolean)
+      .map((digits) => [...digits].join('[\\s./\\\\_-]?'));
+    numberPatterns.set(rules, alternatives.length ? new RegExp(`(?<!\\d)(?:${alternatives.join('|')})(?!\\d)`, 'u') : null);
+  }
+  return numberPatterns.get(rules)!;
+}
+
+/** Banned numbers or symbols anywhere in the raw text. */
+function hasBannedNumberOrSymbol(raw: string, rules: FilterRules): boolean {
+  if (rules.shared.bannedSymbols.some((s) => s && raw.includes(s))) return true;
+  return bannedNumberPattern(rules)?.test(raw) ?? false;
+}
 
 function anyVariantMatches(re: RegExp | null | undefined, variants: string[]): boolean {
   return Boolean(re && variants.some((v) => re.test(v)));
@@ -95,9 +119,17 @@ export function analyzeMessage(text: string, rules: FilterRules = defaultRules):
       if (!softWarnings.has(code) && anyVariantMatches(re, variants)) softWarnings.add(code);
     }
     if (!crisis && anyVariantMatches(c.crisis, variants)) crisis = true;
+    // Swearing used for emphasis must not hide a crisis: "I want to fucking die" = "I want to die".
+    const swear = c.categories.profanity;
+    if (!crisis && swear) {
+      const everywhere = new RegExp(swear.source, swear.flags.includes('g') ? swear.flags : `${swear.flags}g`);
+      const withoutSwearing = variants.map((v) => v.replace(everywhere, ' ').replace(/\s+/g, ' ').trim());
+      if (anyVariantMatches(c.crisis, withoutSwearing)) crisis = true;
+    }
   }
 
   if (detectOffPlatform(views, compiled, rules.thresholds.contactProximityChars)) categories.add('offPlatform');
+  if (hasBannedNumberOrSymbol(text.normalize('NFKC'), rules)) categories.add('abuse');
 
   return {
     pii,
@@ -114,8 +146,12 @@ export function decide(analysis: Analysis, mode: FilterMode, rules: FilterRules 
   let personalQuestion = false;
   let strike = false;
 
+  let abusive = false;
   for (const cat of analysis.categories) {
+    // Someone writing about self-harm or danger is never held back for swearing.
+    if (cat === 'profanity' && analysis.crisis) continue;
     const action = rules.actions[cat][mode];
+    if ((cat === 'abuse' || cat === 'profanity') && (action === 'block' || action === 'block_flag')) abusive = true;
     const code = CATEGORY_BLOCK_CODE[cat] ?? 'safety_blocked';
     switch (action) {
       case 'notify':
@@ -151,6 +187,7 @@ export function decide(analysis: Analysis, mode: FilterMode, rules: FilterRules 
     blockCode,
     flagReasons,
     strike,
+    abusive,
     personalQuestion,
     softWarnings: analysis.softWarnings,
     crisis: analysis.crisis,

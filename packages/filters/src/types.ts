@@ -24,6 +24,8 @@ export const RISK_CATEGORIES = [
   'gifts',
   'sexualExplicit',
   'sexualSuggestive',
+  'abuse',
+  'profanity',
 ] as const;
 export type RiskCategory = (typeof RISK_CATEGORIES)[number];
 
@@ -33,12 +35,14 @@ export type SoftWarning = (typeof SOFT_WARNINGS)[number];
 export type PiiType = 'phone' | 'email' | 'url' | 'social' | 'address';
 
 export type BlockCode =
+  | 'abuse_blocked'
   | 'sexual_blocked'
   | 'off_platform_blocked'
   | 'meeting_blocked'
   | 'photo_blocked'
   | 'pii_blocked'
   | 'secrecy_blocked'
+  | 'profanity_blocked'
   | 'safety_blocked';
 
 export type LanguageId = 'bg' | 'bgLatn' | 'en';
@@ -99,6 +103,10 @@ export interface FilterRules {
     /** TLDs that are still detected when written with spaces or "dot" ("abc . com"). */
     spacedTlds: string[];
     emailProviders: string[];
+    /** Hate-code numbers ("1488"), matched as whole numbers, also with separators between digits. */
+    bannedNumbers: string[];
+    /** Symbols and emoji that are banned wherever they appear. */
+    bannedSymbols: string[];
   };
   languages: Record<LanguageId, LanguageRules>;
 }
@@ -123,6 +131,8 @@ export interface Decision {
   flagReasons: RiskCategory[];
   /** Counts as an attempt to get around the filters (repeat offenders get flagged). */
   strike: boolean;
+  /** Blocked for banned words, numbers, symbols or swearing (counted separately; many lead to a ban). */
+  abusive: boolean;
   /** The message asks for personal details: remind the recipient, count towards threshold. */
   personalQuestion: boolean;
   softWarnings: SoftWarning[];

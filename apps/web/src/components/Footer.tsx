@@ -18,9 +18,6 @@ export async function Footer({ flush = false }: { flush?: boolean } = {}) {
       >
         <p className="max-w-md">{t('note')}</p>
         <nav aria-label={t('label')} className="flex flex-wrap gap-x-5 gap-y-2">
-          <Link href="/help" className={links}>
-            {t('help')}
-          </Link>
           <HideForVolunteers>
             <Link href="/volunteer" className={links}>
               {t('volunteer')}

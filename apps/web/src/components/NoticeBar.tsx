@@ -23,7 +23,7 @@ export function NoticeBar() {
           key={n.id}
           role="status"
           className={`notice flex flex-wrap items-center justify-between gap-3 ${
-            n.kind === 'volunteer_approved' ? 'notice-calm' : 'notice-warn'
+            n.kind === 'volunteer_approved' || n.kind === 'volunteer_reinstated' ? 'notice-calm' : 'notice-warn'
           }`}
         >
           <p>{t(n.kind, { until: n.until ? format.dateTime(new Date(n.until), { dateStyle: 'medium', timeStyle: 'short' }) : '' })}</p>

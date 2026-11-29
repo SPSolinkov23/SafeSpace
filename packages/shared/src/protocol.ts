@@ -19,6 +19,7 @@ export type ErrorCode =
   | 'invalid_access_key'
   | 'access_key_required'
   | 'account_banned'
+  | 'ip_banned'
   | 'account_suspended'
   | 'not_found'
   | 'chat_expired'
@@ -29,7 +30,8 @@ export type ErrorCode =
   | 'training_incomplete'
   | 'quiz_cooldown'
   | 'not_volunteer'
-  | 'volunteer_cap_reached'
+  | 'volunteer_banned'
+  | 'volunteer_strike_wait'
   | 'totp_required'
   | 'server_error';
 
@@ -56,16 +58,25 @@ export type VolunteerStatus = 'probation' | 'active' | 'suspended' | 'revoked';
 export interface VolunteerState {
   status: VolunteerStatus;
   probationRemaining: number;
-  dailyCapMinutes: number;
-  maxDailyCapMinutes: number;
-  usedMinutesToday: number;
   /** Average of the ratings received as the volunteer (1–5); null until there are minRatings of them. */
   ratingAverage: number | null;
   ratingCount: number;
   /** The automatic-downgrade rule: after minRatings ratings, an average below minAverageRating removes the badge. */
   minRatings: number;
   minAverageRating: number;
+  /** Times the badge has been removed. At maxStrikes, volunteering ends for good. */
+  strikes: number;
+  maxStrikes: number;
+  /** Out of the volunteer programme for good (maxStrikes reached). */
+  banned: boolean;
+  /** While the badge is removed: when the retake quiz opens (null = open now, or nothing to retake). */
+  reapplyAt: string | null;
+  /** While the badge is removed: the quiz that gets it back. */
+  retakeQuiz: Exclude<QuizSet, 'standard'> | null;
 }
+
+/** The course quiz for new applicants, a different one after a first strike, a harder one after a second. */
+export type QuizSet = 'standard' | 'retake' | 'hard';
 
 export type ApplicationStatus = 'training' | 'awaiting_review' | 'approved' | 'rejected';
 
@@ -78,9 +89,11 @@ export interface ApplicationState {
   quizBestScore: number | null;
   quizPassed: boolean;
   retryAvailableAt: string | null;
+  /** Which quiz this application takes. */
+  quiz: QuizSet;
 }
 
-export type NoticeKind = 'warning' | 'suspension' | 'ban' | 'volunteer_suspended' | 'volunteer_revoked' | 'volunteer_revoked_rating' | 'volunteer_approved' | 'volunteer_rejected';
+export type NoticeKind = 'warning' | 'suspension' | 'ban' | 'volunteer_suspended' | 'volunteer_revoked' | 'volunteer_revoked_rating' | 'volunteer_approved' | 'volunteer_rejected' | 'volunteer_strike' | 'volunteer_banned' | 'volunteer_reinstated';
 
 export interface Notice {
   id: string;
@@ -142,11 +155,13 @@ export interface ChatState {
 /* ------------------------------------------------------------------ socket */
 
 export type SafetyBlockCode =
+  | 'abuse_blocked'
   | 'pii_blocked'
   | 'off_platform_blocked'
   | 'meeting_blocked'
   | 'photo_blocked'
   | 'secrecy_blocked'
+  | 'profanity_blocked'
   | 'sexual_blocked'
   | 'safety_blocked';
 
@@ -172,7 +187,7 @@ export interface QueueStatus {
 
 export type QueueJoinResult =
   | { ok: true; status: QueueStatus }
-  | { ok: false; error: 'already_in_chat' | 'suspended' | 'unauthorized' | 'volunteer_cap_reached' | 'invalid_mode'; chatId?: string };
+  | { ok: false; error: 'already_in_chat' | 'suspended' | 'unauthorized' | 'invalid_mode'; chatId?: string };
 
 export interface SafetyEvent {
   chatId: string;

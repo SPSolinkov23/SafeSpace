@@ -103,18 +103,34 @@ export const config = {
     reportSuspendThreshold: int('REPORT_SUSPEND_THRESHOLD', 3),
     reportWindowDays: int('REPORT_WINDOW_DAYS', 7),
     autoSuspendHours: int('AUTO_SUSPEND_HOURS', 24),
+    /** Distinct reporters within IP_BAN_REPORT_WINDOW_DAYS that get the account banned together with its IP. */
+    ipBanReporters: int('IP_BAN_REPORTERS', 5),
+    ipBanReportWindowDays: int('IP_BAN_REPORT_WINDOW_DAYS', 30),
+    /** Messages blocked for banned words (within ABUSE_WINDOW_DAYS): sent for review at the first number, banned with the IP at the second. */
+    abuseReviewAt: int('ABUSE_REVIEW_AT', 3),
+    abuseBanAt: int('ABUSE_BAN_AT', 10),
+    abuseWindowDays: int('ABUSE_WINDOW_DAYS', 7),
+    /** How long an account's recent IPs (as keyed hashes, in Redis only) are kept, to know which to ban. */
+    ipTrackDays: int('IP_TRACK_DAYS', 7),
   },
 
   volunteers: {
     probationChats: int('VOLUNTEER_PROBATION_CHATS', 10),
-    defaultDailyCapMinutes: int('VOLUNTEER_DEFAULT_DAILY_CAP_MINUTES', 120),
-    maxDailyCapMinutes: int('VOLUNTEER_MAX_DAILY_CAP_MINUTES', 240),
     quizPassPercent: int('QUIZ_PASS_PERCENT', 80),
     quizRetryCooldownMinutes: int('QUIZ_RETRY_COOLDOWN_MINUTES', 60),
     /** Volunteer ratings needed before a low average can remove the badge. */
     minRatings: int('VOLUNTEER_MIN_RATINGS', 5),
     /** An average below this (out of 5 stars) removes the badge, once minRatings is reached. */
     minAverageRating: int('VOLUNTEER_MIN_AVERAGE_RATING', 3),
+    /** Pass mark for the harder quiz taken after a second strike. */
+    hardQuizPassPercent: int('QUIZ_HARD_PASS_PERCENT', 90),
+    /**
+     * Strikes (each time the badge is removed): after the first, a new quiz after
+     * VOLUNTEER_STRIKE1_WAIT_DAYS; after the second, a harder one after
+     * VOLUNTEER_STRIKE2_WAIT_DAYS; at VOLUNTEER_MAX_STRIKES, out for good.
+     */
+    maxStrikes: int('VOLUNTEER_MAX_STRIKES', 3),
+    strikeWaitDays: [int('VOLUNTEER_STRIKE1_WAIT_DAYS', 7), int('VOLUNTEER_STRIKE2_WAIT_DAYS', 30)],
   },
 };
 

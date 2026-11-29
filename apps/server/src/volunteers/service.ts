@@ -1,7 +1,7 @@
-import type { ApplicationState, NoticeKind, VolunteerState } from '@safespace/shared';
+import type { ApplicationState, NoticeKind, QuizSet, VolunteerState } from '@safespace/shared';
 import type { AuthAdmin, AuthUser } from '../auth/sessions';
 import { config } from '../config';
-import { one, query, tx } from '../db';
+import { one, query, tx, type Db } from '../db';
 import { decryptJson, encryptJson, hmac } from '../lib/crypto';
 import { HttpError } from '../lib/http';
 import { emitToUser } from '../realtime/emit';
@@ -9,43 +9,51 @@ import { addNotice } from '../users/notices';
 import { audit } from '../audit';
 import { flagChat } from '../moderation/service';
 import { endChat, type ChatRow } from '../chat/service';
-import { QUIZ, TRAINING_MODULES, gradeQuiz, isTrainingModule } from './training';
+import { QUIZZES, TRAINING_MODULES, gradeQuiz, isTrainingModule } from './training';
 import { failsRatingRule } from './rating-rule';
+import { strikeStanding, type StrikeStanding } from './strikes';
 
 interface VolunteerRow {
   status: VolunteerState['status'];
   probation_remaining: number;
-  daily_cap_minutes: number;
   rating_sum: number;
   rating_count: number;
+  strikes: number;
+  last_strike_at: Date | null;
 }
 
-export async function usedSecondsToday(userId: string): Promise<number> {
-  const row = await one<{ seconds: number }>(
-    `SELECT seconds FROM volunteer_usage WHERE user_id = $1 AND day = current_date`,
-    [userId],
-  );
-  return row?.seconds ?? 0;
+const STRIKE_RULES = { maxStrikes: config.volunteers.maxStrikes, waitDays: config.volunteers.strikeWaitDays };
+
+/** Where someone stands with their strikes right now. */
+function standingOf(row: Pick<VolunteerRow, 'strikes' | 'last_strike_at'>): StrikeStanding {
+  return strikeStanding(row.strikes, row.last_strike_at, new Date(), STRIKE_RULES);
+}
+
+/** The pass mark for a quiz set: the harder quiz has its own, higher one. */
+export function passPercentFor(set: QuizSet): number {
+  return set === 'hard' ? config.volunteers.hardQuizPassPercent : config.volunteers.quizPassPercent;
 }
 
 export async function getVolunteerState(userId: string): Promise<VolunteerState | null> {
   const row = await one<VolunteerRow>(
-    `SELECT status, probation_remaining, daily_cap_minutes, rating_sum, rating_count FROM volunteers WHERE user_id = $1`,
+    `SELECT status, probation_remaining, rating_sum, rating_count, strikes, last_strike_at FROM volunteers WHERE user_id = $1`,
     [userId],
   );
   if (!row) return null;
-  const used = await usedSecondsToday(userId);
+  const standing = row.status === 'revoked' ? standingOf(row) : null;
   return {
     status: row.status,
     probationRemaining: row.probation_remaining,
-    dailyCapMinutes: row.daily_cap_minutes,
-    maxDailyCapMinutes: config.volunteers.maxDailyCapMinutes,
-    usedMinutesToday: Math.floor(used / 60),
     // Hidden until there are enough ratings (the same threshold the downgrade rule uses).
     ratingAverage: row.rating_count >= config.volunteers.minRatings ? Math.round((row.rating_sum / row.rating_count) * 10) / 10 : null,
     ratingCount: row.rating_count,
     minRatings: config.volunteers.minRatings,
     minAverageRating: config.volunteers.minAverageRating,
+    strikes: row.strikes,
+    maxStrikes: config.volunteers.maxStrikes,
+    banned: row.strikes >= config.volunteers.maxStrikes,
+    reapplyAt: standing?.reapplyAt?.toISOString() ?? null,
+    retakeQuiz: standing?.quiz ?? null,
   };
 }
 
@@ -60,6 +68,7 @@ interface ApplicationRow {
   quiz_best_score: number | null;
   quiz_passed_at: Date | null;
   last_attempt_at: Date | null;
+  quiz: QuizSet;
 }
 
 async function latestApplication(userId: string): Promise<ApplicationRow | null> {
@@ -91,13 +100,28 @@ export async function getApplicationState(userId: string): Promise<ApplicationSt
     quizBestScore: app.quiz_best_score,
     quizPassed: app.quiz_passed_at !== null,
     retryAvailableAt: retryAt(app)?.toISOString() ?? null,
+    quiz: app.quiz,
   };
 }
 
+/**
+ * Start the course, or, for someone whose badge was removed, the retake quiz
+ * their strikes call for (the course pages count as read, to revisit freely).
+ */
 export async function startApplication(user: AuthUser): Promise<void> {
-  const vol = await one<{ status: string }>(`SELECT status FROM volunteers WHERE user_id = $1`, [user.id]);
-  if (vol?.status === 'revoked') throw new HttpError(403, 'forbidden');
-  if (vol) throw new HttpError(409, 'already_volunteer');
+  const vol = await one<Pick<VolunteerRow, 'status' | 'strikes' | 'last_strike_at'>>(
+    `SELECT status, strikes, last_strike_at FROM volunteers WHERE user_id = $1`,
+    [user.id],
+  );
+  if (vol && vol.status !== 'revoked') throw new HttpError(409, 'already_volunteer');
+  let quiz: QuizSet = 'standard';
+  if (vol) {
+    // A removed badge always counts as at least one strike.
+    const standing = standingOf({ strikes: Math.max(1, vol.strikes), last_strike_at: vol.last_strike_at });
+    if (standing.banned) throw new HttpError(403, 'volunteer_banned');
+    if (standing.reapplyAt) throw new HttpError(429, 'volunteer_strike_wait', { retryAt: standing.reapplyAt.toISOString() });
+    quiz = standing.quiz ?? 'retake';
+  }
   const open = await one(
     `SELECT 1 FROM volunteer_applications WHERE user_id = $1 AND status IN ('training', 'awaiting_review')`,
     [user.id],
@@ -106,7 +130,11 @@ export async function startApplication(user: AuthUser): Promise<void> {
   // A verified badge must survive a cleared browser, so volunteers need an access key.
   const key = await one<{ has_key: boolean }>(`SELECT access_key_hash IS NOT NULL AS has_key FROM users WHERE id = $1`, [user.id]);
   if (!key?.has_key) throw new HttpError(409, 'access_key_required');
-  await query(`INSERT INTO volunteer_applications (user_id) VALUES ($1)`, [user.id]);
+  await query(`INSERT INTO volunteer_applications (user_id, quiz, modules_completed) VALUES ($1, $2, $3)`, [
+    user.id,
+    quiz,
+    quiz === 'standard' ? [] : [...TRAINING_MODULES],
+  ]);
 }
 
 async function openTrainingApplication(userId: string): Promise<ApplicationRow> {
@@ -131,48 +159,73 @@ export async function submitQuiz(userId: string, answers: number[]) {
   if (!TRAINING_MODULES.every((m) => app.modules_completed.includes(m))) throw new HttpError(409, 'training_incomplete');
   const wait = retryAt(app);
   if (wait) throw new HttpError(429, 'quiz_cooldown', { retryAt: wait.toISOString() });
-  if (answers.length !== QUIZ.length) throw new HttpError(400, 'validation');
+  if (answers.length !== QUIZZES[app.quiz].length) throw new HttpError(400, 'validation');
 
-  const { score, wrong } = gradeQuiz(answers);
-  const passed = score >= config.volunteers.quizPassPercent;
-  await query(
-    `UPDATE volunteer_applications
-        SET quiz_attempts = quiz_attempts + 1,
-            quiz_best_score = greatest(coalesce(quiz_best_score, 0), $2),
-            last_attempt_at = now(),
-            quiz_passed_at = CASE WHEN $3 THEN now() ELSE quiz_passed_at END,
-            status = CASE WHEN $3 THEN 'awaiting_review'::application_status ELSE status END
-      WHERE id = $1`,
-    [app.id, score, passed],
-  );
-  return { score, passed, wrong, passPercent: config.volunteers.quizPassPercent };
-}
-
-/* ─────────────────────────────────────────────────── availability & caps ── */
-
-export async function setDailyCap(userId: string, minutes: number): Promise<VolunteerState> {
-  const capped = Math.min(Math.max(15, Math.round(minutes)), config.volunteers.maxDailyCapMinutes);
-  const res = await query(`UPDATE volunteers SET daily_cap_minutes = $2, updated_at = now() WHERE user_id = $1`, [userId, capped]);
-  if (!res.rowCount) throw new HttpError(403, 'not_volunteer');
-  const state = (await getVolunteerState(userId))!;
-  emitToUser(userId, 'volunteer:state', state);
-  return state;
+  const { score, wrong } = gradeQuiz(answers, app.quiz);
+  const passPercent = passPercentFor(app.quiz);
+  const passed = score >= passPercent;
+  // A new applicant goes on to the identity check; a returning volunteer (identity
+  // already verified) gets the badge back at once.
+  const returning = app.quiz !== 'standard';
+  const reinstated = await tx(async (client) => {
+    await query(
+      `UPDATE volunteer_applications
+          SET quiz_attempts = quiz_attempts + 1,
+              quiz_best_score = greatest(coalesce(quiz_best_score, 0), $2),
+              last_attempt_at = now(),
+              quiz_passed_at = CASE WHEN $3 THEN now() ELSE quiz_passed_at END,
+              status = CASE WHEN $3 THEN $4::application_status ELSE status END,
+              decided_at = CASE WHEN $3 AND $4 = 'approved' THEN now() ELSE decided_at END
+        WHERE id = $1`,
+      [app.id, score, passed, returning ? 'approved' : 'awaiting_review'],
+      client,
+    );
+    if (!passed || !returning) return false;
+    return reinstateAfterRetake(userId, client);
+  });
+  if (reinstated) {
+    await addNotice(userId, 'volunteer_reinstated');
+    await audit({ id: null, username: 'system' }, 'volunteer.reinstate', { type: 'user', id: userId }, { reason: 'retake_quiz', quiz: app.quiz, score });
+    const state = await getVolunteerState(userId);
+    if (state) emitToUser(userId, 'volunteer:state', state);
+  }
+  return { score, passed, wrong, passPercent, reinstated };
 }
 
 /**
- * Bookkeeping when a volunteer chat ends: daily usage, probation count, and a
- * review copy of the chat while the volunteer is on probation.
+ * Give the badge back after a passed retake quiz: on probation again, with a
+ * fresh volunteer rating (the old ratings would otherwise remove it again at once).
+ * Strikes stay. Returns false if the badge isn't removed (nothing to give back).
+ */
+async function reinstateAfterRetake(userId: string, client: Db): Promise<boolean> {
+  const vol = await one<{ strikes: number }>(
+    `SELECT strikes FROM volunteers WHERE user_id = $1 AND status = 'revoked' FOR UPDATE`,
+    [userId],
+    client,
+  );
+  if (!vol || vol.strikes >= config.volunteers.maxStrikes) return false;
+  const probation = config.volunteers.probationChats;
+  await query(
+    `UPDATE volunteers
+        SET status = $2, probation_remaining = $3, rating_sum = 0, rating_count = 0,
+            approved_at = now(), updated_at = now()
+      WHERE user_id = $1`,
+    [userId, probation > 0 ? 'probation' : 'active', probation],
+    client,
+  );
+  await query(`DELETE FROM volunteer_rating_votes WHERE volunteer_id = $1`, [userId], client);
+  return true;
+}
+
+/* ─────────────────────────────────────────────────── after a chat ──────── */
+
+/**
+ * Bookkeeping when a volunteer chat ends: probation count, and a review copy
+ * of the chat while the volunteer is on probation.
  */
 export async function finalizeVolunteerChat(chat: ChatRow): Promise<void> {
   const volunteerId = chat.volunteer_id;
   if (!volunteerId) return;
-  const end = chat.ended_at ?? new Date();
-  const seconds = Math.max(0, Math.round((end.getTime() - chat.created_at.getTime()) / 1000));
-  await query(
-    `INSERT INTO volunteer_usage (user_id, day, seconds) VALUES ($1, current_date, $2)
-     ON CONFLICT (user_id, day) DO UPDATE SET seconds = volunteer_usage.seconds + EXCLUDED.seconds`,
-    [volunteerId, seconds],
-  );
 
   const msgs = await one<{ n: number }>(`SELECT count(*)::int AS n FROM messages WHERE chat_id = $1`, [chat.id]);
   if (chat.review_required && (msgs?.n ?? 0) > 0) {
@@ -223,11 +276,11 @@ export async function approveApplication(admin: AuthAdmin, applicationId: string
     );
     const probation = config.volunteers.probationChats;
     await query(
-      `INSERT INTO volunteers (user_id, status, probation_remaining, daily_cap_minutes, approved_by)
-       VALUES ($1, $2, $3, $4, $5)
+      `INSERT INTO volunteers (user_id, status, probation_remaining, approved_by)
+       VALUES ($1, $2, $3, $4)
        ON CONFLICT (user_id) DO UPDATE SET status = EXCLUDED.status, probation_remaining = EXCLUDED.probation_remaining,
                                            approved_by = EXCLUDED.approved_by, approved_at = now(), updated_at = now()`,
-      [app.user_id, probation > 0 ? 'probation' : 'active', probation, config.volunteers.defaultDailyCapMinutes, admin.id],
+      [app.user_id, probation > 0 ? 'probation' : 'active', probation, admin.id],
       client,
     );
     await query(
@@ -252,19 +305,48 @@ export async function rejectApplication(admin: AuthAdmin, applicationId: string,
   await addNotice(app.user_id, 'volunteer_rejected');
 }
 
-/** Suspend / revoke / reinstate the badge. Takes effect immediately. */
+/**
+ * Suspend / revoke / reinstate the badge. Takes effect immediately. Revoking a
+ * badge that wasn't already revoked adds a strike (see ./strikes.ts); a
+ * moderator's reinstate gives the badge back but leaves the strikes as they are.
+ */
 export async function setBadgeStatus(
   userId: string,
   status: 'suspended' | 'revoked' | 'active',
   notice?: NoticeKind,
 ): Promise<boolean> {
-  const res = await query(`UPDATE volunteers SET status = $2, updated_at = now() WHERE user_id = $1`, [userId, status]);
-  if (!res.rowCount) return false;
+  const row = await tx(async (client) => {
+    const before = await one<{ status: VolunteerState['status'] }>(
+      `SELECT status FROM volunteers WHERE user_id = $1 FOR UPDATE`,
+      [userId],
+      client,
+    );
+    if (!before) return null;
+    const strike = status === 'revoked' && before.status !== 'revoked';
+    const after = await one<Pick<VolunteerRow, 'strikes' | 'last_strike_at'>>(
+      `UPDATE volunteers
+          SET status = $2, updated_at = now(),
+              strikes = CASE WHEN $3 THEN strikes + 1 ELSE strikes END,
+              last_strike_at = CASE WHEN $3 THEN now() ELSE last_strike_at END
+        WHERE user_id = $1
+        RETURNING strikes, last_strike_at`,
+      [userId, status, strike],
+      client,
+    );
+    return after && { ...after, strike };
+  });
+  if (!row) return false;
   if (status !== 'active') {
     // End any chat in which this person is currently acting as the volunteer.
     const chats = await query<{ id: string }>(`SELECT id FROM chats WHERE volunteer_id = $1 AND status = 'active'`, [userId]);
     for (const c of chats.rows) await endChat(c.id, 'moderation', null);
     await addNotice(userId, notice ?? (status === 'revoked' ? 'volunteer_revoked' : 'volunteer_suspended'));
+  }
+  if (row.strike) {
+    // What the strike means for them: when they can try again, or that it was the last one.
+    const standing = standingOf(row);
+    if (standing.banned) await addNotice(userId, 'volunteer_banned');
+    else await addNotice(userId, 'volunteer_strike', standing.reapplyAt);
   }
   const state = await getVolunteerState(userId);
   if (state) emitToUser(userId, 'volunteer:state', state);

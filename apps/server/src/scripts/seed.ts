@@ -83,8 +83,8 @@ async function seedIdentity(demo: Demo) {
         [user!.id],
       );
       await query(
-        `INSERT INTO volunteers (user_id, status, probation_remaining, daily_cap_minutes) VALUES ($1, 'active', 0, $2)`,
-        [user!.id, config.volunteers.defaultDailyCapMinutes],
+        `INSERT INTO volunteers (user_id, status, probation_remaining) VALUES ($1, 'active', 0)`,
+        [user!.id],
       );
     }
   }

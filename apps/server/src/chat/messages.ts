@@ -14,6 +14,7 @@ import { hitLimit } from '../lib/rate-limit';
 import { redis } from '../redis';
 import { emitToUser } from '../realtime/emit';
 import { flagChat } from '../moderation/service';
+import { banUserWithIp } from '../moderation/actions';
 import { loadChatFor, storeMessage } from './service';
 
 const MESSAGE_LIMIT = { count: 15, windowSeconds: 10 };
@@ -40,6 +41,33 @@ async function registerStrike(userId: string, chatId: string, text: string): Pro
     return 'flagged';
   }
   return count >= s.strongWarningAt ? 'strong' : 'normal';
+}
+
+/**
+ * Banned words (slurs, abuse aimed at the other person): every blocked message
+ * counts. At ABUSE_REVIEW_AT the account goes to a moderator; at ABUSE_BAN_AT
+ * (within ABUSE_WINDOW_DAYS) it is banned together with its IP.
+ */
+async function registerAbuse(userId: string, chatId: string, text: string): Promise<'normal' | 'strong' | 'flagged'> {
+  const m = config.moderation;
+  const key = `abuse:${userId}`;
+  const res = await redis.multi().incr(key).expire(key, m.abuseWindowDays * 86_400, 'NX').exec();
+  const count = Number(res?.[0]?.[1] ?? 1);
+  if (count >= m.abuseBanAt) {
+    await redis.del(key);
+    await flagChat({ chatId, source: 'auto', reasons: ['auto.abuseBan'], subjectUserId: userId, evidence: text });
+    // A moment later, so this reply (with its "banned" warning) still reaches the sender before
+    // the ban signs them out and closes their connection.
+    setTimeout(() => {
+      banUserWithIp(userId, 'abuse').catch((err) => console.error('[abuse] ban failed', err));
+    }, 300);
+    return 'flagged';
+  }
+  if (count === m.abuseReviewAt) {
+    await flagChat({ chatId, source: 'auto', reasons: ['auto.abuseRepeated'], subjectUserId: userId, evidence: text });
+  }
+  // The last warnings before the ban.
+  return count >= Math.ceil(m.abuseBanAt / 2) ? 'strong' : 'normal';
 }
 
 function flagReasonCodes(reasons: RiskCategory[]): string[] {
@@ -72,7 +100,11 @@ export async function sendMessage(userId: string, chatId: string, rawText: strin
       // Keep the blocked text as evidence: it never reached the other person.
       await flagChat({ chatId, source: 'auto', reasons: flagReasonCodes(verdict.flagReasons), subjectUserId: userId, evidence: text });
     }
-    const strikeLevel = verdict.strike ? await registerStrike(userId, chatId, text) : 'normal';
+    const strikeLevel = verdict.abusive
+      ? await registerAbuse(userId, chatId, text)
+      : verdict.strike
+        ? await registerStrike(userId, chatId, text)
+        : 'normal';
     return { ok: false, error: verdict.blockCode!, strikeLevel };
   }
 

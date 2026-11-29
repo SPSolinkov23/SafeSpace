@@ -19,10 +19,14 @@ export interface UserSummary {
   probationRemaining: number | null;
   volunteerRatingAverage: number | null;
   volunteerRatingCount: number;
+  volunteerStrikes: number;
+  volunteerMaxStrikes: number;
   helpedCount: number;
   ratingAverage: number | null;
   reportsTotal: number;
   reportsLast30Days: number;
+  /** IPs banned because of this account. */
+  ipBans: number;
   cases: Array<{ id: string; kind: string; status: string; reasons: string[]; resolution: string | null; created_at: string }>;
 }
 
@@ -31,6 +35,7 @@ type Action =
   | { action: 'suspend'; days: number }
   | { action: 'unsuspend' }
   | { action: 'ban' }
+  | { action: 'ban_ip' }
   | { action: 'unban' }
   | { action: 'volunteer_suspend' }
   | { action: 'volunteer_revoke' }
@@ -56,7 +61,7 @@ export function UserActions({ user, caseId, onChange }: { user: UserSummary; cas
     setError(null);
     setDone(null);
     try {
-      const withCase = caseId && ['warn', 'suspend', 'ban'].includes(body.action) ? { ...body, caseId } : body;
+      const withCase = caseId && ['warn', 'suspend', 'ban', 'ban_ip'].includes(body.action) ? { ...body, caseId } : body;
       onChange(await api<UserSummary>(`/admin/users/${user.id}/actions`, { body: withCase }));
       setDone(t(`done.${body.action}`));
     } catch (err) {
@@ -113,6 +118,20 @@ export function UserActions({ user, caseId, onChange }: { user: UserSummary; cas
             </dd>
           </div>
         )}
+        {user.volunteerStatus && (
+          <div>
+            <dt className="text-slate">{t('volunteerStrikes')}</dt>
+            <dd className={`font-semibold tabular-nums ${user.volunteerStrikes > 0 ? 'text-ember' : ''}`}>
+              {t('strikesOf', { count: user.volunteerStrikes, max: user.volunteerMaxStrikes })}
+            </dd>
+          </div>
+        )}
+        {user.status === 'banned' && (
+          <div>
+            <dt className="text-slate">{t('ipBans')}</dt>
+            <dd className={`font-semibold tabular-nums ${user.ipBans > 0 ? 'text-ember' : ''}`}>{user.ipBans > 0 ? user.ipBans : t('ipBansNone')}</dd>
+          </div>
+        )}
         <div>
           <dt className="text-slate">{t('joined')}</dt>
           <dd className="font-semibold">{format.dateTime(new Date(user.createdAt), { dateStyle: 'medium' })}</dd>
@@ -151,9 +170,14 @@ export function UserActions({ user, caseId, onChange }: { user: UserSummary; cas
               {t('actions.unban')}
             </button>
           ) : (
-            <button type="button" className="btn btn-danger btn-small" disabled={busy} onClick={() => run({ action: 'ban' }, 'confirm.ban')}>
-              {t('actions.ban')}
-            </button>
+            <>
+              <button type="button" className="btn btn-danger btn-small" disabled={busy} onClick={() => run({ action: 'ban' }, 'confirm.ban')}>
+                {t('actions.ban')}
+              </button>
+              <button type="button" className="btn btn-danger btn-small" disabled={busy} onClick={() => run({ action: 'ban_ip' }, 'confirm.banIp')}>
+                {t('actions.banIp')}
+              </button>
+            </>
           ))}
       </div>
 

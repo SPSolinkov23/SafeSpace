@@ -3,7 +3,8 @@
  *
  * IP addresses are never stored as-is: they are hashed with a secret salt that
  * changes every day, and the hash only lives in Redis until the window
- * expires. Nothing about IPs ever reaches PostgreSQL.
+ * expires. (The one exception: an account banned for serious abuse is also banned
+ * by a keyed hash of its IPs, see moderation/ip-bans.ts. No IP itself is ever stored.)
  */
 import type { NextFunction, Request, Response } from 'express';
 import { config } from '../config';

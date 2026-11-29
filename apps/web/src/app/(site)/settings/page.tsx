@@ -1,10 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import type { MeResponse, VolunteerState } from '@safespace/shared';
+import { useFormatter, useTranslations } from 'next-intl';
+import type { MeResponse } from '@safespace/shared';
 import { api } from '@/lib/api';
 import { useRequireUser, useSession } from '@/lib/session';
 import { useErrorText } from '@/lib/use-error';
@@ -37,7 +37,7 @@ export default function SettingsPage() {
   const ts = useTranslations('styles');
   const errorText = useErrorText();
   const { me, ready } = useRequireUser();
-  const { setMe, refresh } = useSession();
+  const { setMe } = useSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -104,7 +104,7 @@ export default function SettingsPage() {
           <LocaleSwitcher className="inline-flex" />
         </Section>
 
-        <VolunteerSection me={me} onChange={refresh} />
+        <VolunteerSection me={me} />
 
         {error && (
           <p role="alert" className="notice notice-urgent">
@@ -118,31 +118,16 @@ export default function SettingsPage() {
   );
 }
 
-function VolunteerSection({ me, onChange }: { me: MeResponse; onChange: () => Promise<unknown> }) {
+function VolunteerSection({ me }: { me: MeResponse }) {
   const t = useTranslations('settings.volunteer');
-  const errorText = useErrorText();
-  const [cap, setCap] = useState(me.volunteer?.dailyCapMinutes ?? 120);
-  const [saved, setSaved] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const format = useFormatter();
   const v = me.volunteer;
   const app = me.application;
-
-  const saveCap = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    try {
-      await api<{ volunteer: VolunteerState }>('/volunteer/settings', { method: 'PUT', body: { dailyCapMinutes: cap } });
-      setSaved(true);
-      await onChange();
-    } catch (err) {
-      setError(errorText(err));
-    }
-  };
 
   return (
     <Section id="volunteer" icon="heart" title={v ? t('titleVolunteer') : t('title')}>
       {v && (v.status === 'active' || v.status === 'probation') && (
-        <form onSubmit={saveCap} className="space-y-3">
+        <div className="space-y-3">
           <p className="text-slate">{v.status === 'probation' ? t('probation', { count: v.probationRemaining }) : t('active')}</p>
           {/* Their volunteer rating, and the rule that can remove the badge. */}
           <div className="rounded-2xl bg-fog px-4 py-3">
@@ -167,33 +152,30 @@ function VolunteerSection({ me, onChange }: { me: MeResponse; onChange: () => Pr
             )}
             <p className="mt-2.5 text-sm leading-relaxed text-slate">{t('ratingRule', { min: v.minRatings, avg: v.minAverageRating })}</p>
           </div>
-          <div>
-            <label htmlFor="cap" className="label">
-              {t('cap')}
-            </label>
-            <div className="flex flex-wrap items-center gap-3">
-              <input
-                id="cap"
-                type="number"
-                min={15}
-                max={v.maxDailyCapMinutes}
-                step={15}
-                className="input w-32"
-                value={cap}
-                onChange={(e) => {
-                  setCap(Number(e.target.value));
-                  setSaved(false);
-                }}
-              />
-              <button type="submit" className="btn btn-quiet">
-                {saved ? t('saved') : t('save')}
-              </button>
-            </div>
-            <span className="hint">{t('capHint', { max: v.maxDailyCapMinutes })}</span>
-          </div>
-        </form>
+        </div>
       )}
-      {v && (v.status === 'suspended' || v.status === 'revoked') && <p className="notice notice-warn">{t(`status.${v.status}`)}</p>}
+      {v && v.status === 'suspended' && <p className="notice notice-warn">{t('status.suspended')}</p>}
+      {/* Removed: a strike. Out for good after the last one, otherwise a retake quiz after a wait. */}
+      {v && v.status === 'revoked' && (
+        <div className="notice notice-warn">
+          <p>
+            {v.banned
+              ? t('status.banned')
+              : v.reapplyAt
+                ? t('status.strikeWait', {
+                    count: v.strikes,
+                    max: v.maxStrikes,
+                    date: format.dateTime(new Date(v.reapplyAt), { dateStyle: 'long', timeStyle: 'short' }),
+                  })
+                : t('status.strikeReady', { count: v.strikes, max: v.maxStrikes })}
+          </p>
+          {!v.banned && !v.reapplyAt && (
+            <Link href="/volunteer" className="link mt-2 inline-block font-medium">
+              {t('status.strikeLink')}
+            </Link>
+          )}
+        </div>
+      )}
 
       {!v && (
         <div>
@@ -204,11 +186,6 @@ function VolunteerSection({ me, onChange }: { me: MeResponse; onChange: () => Pr
             {app?.status === 'training' || app?.status === 'awaiting_review' ? t('continue') : t('start')}
           </Link>
         </div>
-      )}
-      {error && (
-        <p role="alert" className="notice notice-urgent mt-3">
-          {error}
-        </p>
       )}
     </Section>
   );

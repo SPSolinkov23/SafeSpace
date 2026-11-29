@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import type { ApplicationState } from '@safespace/shared';
+import type { ApplicationState, QuizSet } from '@safespace/shared';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import { useErrorText } from '@/lib/use-error';
@@ -13,8 +13,20 @@ import { Turnstile, captchaEnabled } from '@/components/Turnstile';
 import { Icon } from '@/components/Icon';
 
 interface Meta {
-  volunteers: { quizPassPercent: number; probationChats: number; minRatings: number; minAverageRating: number };
-  training: { modules: string[]; quiz: Array<{ id: string; module: string; options: number }> };
+  volunteers: {
+    quizPassPercent: number;
+    probationChats: number;
+    minRatings: number;
+    minAverageRating: number;
+    maxStrikes: number;
+    /** Days to wait after the first and the second strike. */
+    strikeWaitDays: number[];
+  };
+  training: {
+    modules: string[];
+    /** The course quiz, the retake after a first strike, and the harder one after a second. */
+    quizzes: Record<QuizSet, { passPercent: number; questions: Array<{ id: string; module: string; options: number }> }>;
+  };
 }
 
 interface QuizResult {
@@ -22,6 +34,8 @@ interface QuizResult {
   passed: boolean;
   wrong: string[];
   passPercent: number;
+  /** A returning volunteer passed their retake quiz and has the badge back. */
+  reinstated: boolean;
   application: ApplicationState;
 }
 
@@ -39,6 +53,9 @@ export default function VolunteerPage() {
   const [app, setApp] = useState<ApplicationState | null>(null);
   const [step, setStep] = useState<number | 'quiz' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The score of a just-passed retake quiz, so the "badge is back" screen can show it.
+  const [reinstatedScore, setReinstatedScore] = useState<number | null>(null);
+  const format = useFormatter();
 
   useEffect(() => {
     api<Meta>('/meta').then(setMeta).catch(() => {});
@@ -55,6 +72,11 @@ export default function VolunteerPage() {
   if (loading || !meta) return null;
 
   const modules = meta.training.modules;
+  const strikeRule = t('strikeRule', {
+    first: meta.volunteers.strikeWaitDays[0],
+    second: meta.volunteers.strikeWaitDays[1],
+    max: meta.volunteers.maxStrikes,
+  });
 
   const header = (
     <>
@@ -63,7 +85,7 @@ export default function VolunteerPage() {
         {t('intro', { percent: meta.volunteers.quizPassPercent, chats: meta.volunteers.probationChats })}
       </p>
       <p className="mx-auto mt-2 max-w-[54ch] text-sm leading-relaxed text-slate">
-        {t('ratingRule', { min: meta.volunteers.minRatings, avg: meta.volunteers.minAverageRating })}
+        {t('ratingRule', { min: meta.volunteers.minRatings, avg: meta.volunteers.minAverageRating })} {strikeRule}
       </p>
       <p className="mt-4 flex flex-wrap items-center justify-center gap-2 text-sm text-slate">
         {t('badgeIntro')} <VolunteerBadge />
@@ -137,6 +159,8 @@ export default function VolunteerPage() {
     );
   }
   const isVolunteer = me.volunteer && me.volunteer.status !== 'revoked';
+  // The badge was removed: a strike (see the strike rule).
+  const demoted = me.volunteer?.status === 'revoked' ? me.volunteer : null;
   const inTraining = app?.status === 'training';
 
   const apply = async () => {
@@ -144,7 +168,8 @@ export default function VolunteerPage() {
     try {
       const res = await api<{ application: ApplicationState }>('/volunteer/apply', { method: 'POST' });
       setApp(res.application);
-      setStep(0);
+      // A retake goes straight to its quiz; the course pages stay open to revisit.
+      setStep(res.application.quiz === 'standard' ? 0 : 'quiz');
       await refresh();
     } catch (err) {
       setError(errorText(err));
@@ -164,19 +189,59 @@ export default function VolunteerPage() {
   };
 
   if (isVolunteer) {
+    const back = reinstatedScore !== null;
     return (
       <Shell>
         <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-lagoon text-on-lagoon">
-          <Icon name="heart" size={28} />
+          <Icon name={back ? 'check' : 'heart'} size={28} />
         </span>
-        <h1 className="page-title mt-6">{t('title')}</h1>
+        <h1 className="page-title mt-6">{back ? t('reinstatedTitle') : t('title')}</h1>
         <div className="mt-4 flex justify-center">
           <VolunteerBadge />
         </div>
-        <p className="mx-auto mt-5 max-w-[46ch] text-[1.05rem] leading-relaxed text-slate">{t('alreadyVolunteer')}</p>
+        <p role={back ? 'status' : undefined} className="mx-auto mt-5 max-w-[46ch] text-[1.05rem] leading-relaxed text-slate">
+          {back ? t('reinstated', { score: reinstatedScore, chats: meta.volunteers.probationChats }) : t('alreadyVolunteer')}
+        </p>
         <Link href="/talk" className="btn btn-primary mt-8 h-12 px-7">
           {t('goHelp')}
         </Link>
+      </Shell>
+    );
+  }
+
+  /* The badge was removed: out for good after the last strike, otherwise a wait and then a retake quiz. */
+  if (demoted && !inTraining) {
+    const quiz = demoted.retakeQuiz;
+    const set = quiz ? meta.training.quizzes[quiz] : null;
+    return (
+      <Shell>
+        <h1 className="page-title">{demoted.banned ? t('bannedTitle') : t('strikeTitle')}</h1>
+        <StrikeMeter count={demoted.strikes} max={demoted.maxStrikes} />
+        {demoted.banned || !quiz || !set ? (
+          <p className="mx-auto mt-6 max-w-[48ch] text-[1.05rem] leading-relaxed text-slate">{t('banned', { max: demoted.maxStrikes })}</p>
+        ) : (
+          <>
+            <p className="mx-auto mt-6 max-w-[48ch] text-[1.05rem] leading-relaxed text-slate">
+              {demoted.reapplyAt
+                ? t('strikeWait', { quiz, date: format.dateTime(new Date(demoted.reapplyAt), { dateStyle: 'long', timeStyle: 'short' }) })
+                : t('strikeReady', { quiz, count: set.questions.length, percent: set.passPercent })}
+            </p>
+            <p className="mx-auto mt-3 max-w-[54ch] text-sm leading-relaxed text-slate">{strikeRule}</p>
+            {!demoted.reapplyAt && (
+              <>
+                {error && (
+                  <p role="alert" className="notice notice-urgent mt-6">
+                    {error}
+                  </p>
+                )}
+                <button type="button" className="btn btn-primary mt-8 h-12 px-7" onClick={apply}>
+                  {t('strikeStart')}
+                </button>
+                <p className="mt-4 text-sm text-slate">{t('strikeReread')}</p>
+              </>
+            )}
+          </>
+        )}
       </Shell>
     );
   }
@@ -264,7 +329,13 @@ export default function VolunteerPage() {
       </nav>
 
       {current === 'quiz' ? (
-        <Quiz meta={meta} app={app!} onResult={(a) => setApp(a)} goToModule={(m) => setStep(modules.indexOf(m))} />
+        <Quiz
+          meta={meta}
+          app={app!}
+          onResult={(a) => setApp(a)}
+          onReinstated={setReinstatedScore}
+          goToModule={(m) => setStep(modules.indexOf(m))}
+        />
       ) : (
         <article className="mt-10">
           <p className="text-center text-sm font-medium text-slate">{t('pageOf', { page: current + 1, total: modules.length })}</p>
@@ -300,15 +371,35 @@ function Shell({ children }: { children: React.ReactNode }) {
   return <div className="mx-auto max-w-2xl px-4 py-12 text-center sm:py-16">{children}</div>;
 }
 
+/** Strikes so far, out of the number that ends volunteering: one segment each. */
+function StrikeMeter({ count, max }: { count: number; max: number }) {
+  const t = useTranslations('volunteer');
+  const label = t('strikeCount', { count: Math.min(count, max), max });
+  return (
+    <div className="mx-auto mt-5 w-fit">
+      <div role="img" aria-label={label} className="flex w-44 gap-1.5">
+        {Array.from({ length: max }, (_, i) => (
+          <span key={i} className={`h-2 flex-1 rounded-full ${i < count ? 'bg-ember' : 'bg-line'}`} />
+        ))}
+      </div>
+      <p aria-hidden="true" className="mt-2 text-sm font-medium text-slate">
+        {label}
+      </p>
+    </div>
+  );
+}
+
 function Quiz({
   meta,
   app,
   onResult,
+  onReinstated,
   goToModule,
 }: {
   meta: Meta;
   app: ApplicationState;
   onResult: (a: ApplicationState) => void;
+  onReinstated: (score: number) => void;
   goToModule: (module: string) => void;
 }) {
   const t = useTranslations('volunteer');
@@ -316,7 +407,8 @@ function Quiz({
   const format = useFormatter();
   const errorText = useErrorText();
   const { refresh } = useSession();
-  const questions = meta.training.quiz;
+  const quizSet = meta.training.quizzes[app.quiz] ?? meta.training.quizzes.standard;
+  const questions = quizSet.questions;
   const [answers, setAnswers] = useState<Array<number | null>>(() => questions.map(() => null));
   const [result, setResult] = useState<QuizResult | null>(null);
   const [index, setIndex] = useState(0);
@@ -333,6 +425,7 @@ function Quiz({
       const res = await api<QuizResult>('/volunteer/quiz', { body: { answers } });
       setResult(res);
       onResult(res.application);
+      if (res.reinstated) onReinstated(res.score);
       if (res.passed) await refresh();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
@@ -349,9 +442,11 @@ function Quiz({
         <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-lagoon text-on-lagoon">
           <Icon name="check" size={30} />
         </span>
-        <h1 className="page-title mt-6">{t('passedTitle')}</h1>
+        <h1 className="page-title mt-6">{result.reinstated ? t('reinstatedTitle') : t('passedTitle')}</h1>
         <p className="mx-auto mt-4 max-w-[48ch] text-[1.05rem] leading-relaxed text-slate">
-          {t('passed', { score: result.score, code: result.application.reference })}
+          {result.reinstated
+            ? t('reinstated', { score: result.score, chats: meta.volunteers.probationChats })
+            : t('passed', { score: result.score, code: result.application.reference })}
         </p>
       </div>
     );
@@ -392,7 +487,9 @@ function Quiz({
       <h1 className="sr-only">{t('quizTitle')}</h1>
       <div className="text-center">
         <p className="text-sm font-medium text-slate">{t('questionOf', { n: index + 1, total: questions.length })}</p>
-        {index === 0 && <p className="mx-auto mt-1 max-w-[44ch] text-sm text-slate">{t('quizIntro', { percent: meta.volunteers.quizPassPercent })}</p>}
+        {index === 0 && (
+          <p className="mx-auto mt-1 max-w-[44ch] text-sm text-slate">{t('quizIntro', { count: questions.length, percent: quizSet.passPercent })}</p>
+        )}
       </div>
 
       {coolingDown && (

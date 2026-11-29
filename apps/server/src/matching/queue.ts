@@ -7,8 +7,7 @@
  *   mutual ↔ mutual      (both share and listen)
  *
  * Every match is exactly two people. A certified Trained Volunteer who joins
- * as a listener is recorded as the chat's volunteer (badge, probation review,
- * daily cap).
+ * as a listener is recorded as the chat's volunteer (badge, probation review).
  */
 import {
   MATCH_MODES,
@@ -25,7 +24,6 @@ import { randomToken } from '../lib/crypto';
 import { redis } from '../redis';
 import { emitToUser, isUserOnline } from '../realtime/emit';
 import { createChat, getActiveChatId } from '../chat/service';
-import { getVolunteerState } from '../volunteers/service';
 import { ENTRY_TTL_SECONDS, keys } from './keys';
 import { pairWaiting, volunteerPairAllowed, type PairingContext, type Waiting } from './pairing';
 
@@ -33,14 +31,6 @@ export async function joinQueue(user: AuthUser, mode: MatchMode): Promise<QueueJ
   if (user.status !== 'active') return { ok: false, error: 'suspended' };
   const activeChat = await getActiveChatId(user.id);
   if (activeChat) return { ok: false, error: 'already_in_chat', chatId: activeChat };
-
-  // A volunteer who has used up today's limit can still talk, but not listen.
-  if (mode === 'listen') {
-    const volunteer = await getVolunteerState(user.id);
-    if (volunteer && (volunteer.status === 'active' || volunteer.status === 'probation') && volunteer.usedMinutesToday >= volunteer.dailyCapMinutes) {
-      return { ok: false, error: 'volunteer_cap_reached' };
-    }
-  }
 
   const profile = await one<{ can_help: string[]; needs_help: string[]; style: Waiting['style'] }>(
     `SELECT can_help, needs_help, style FROM profiles WHERE user_id = $1`,

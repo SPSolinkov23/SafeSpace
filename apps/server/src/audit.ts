@@ -17,6 +17,7 @@ export type AuditAction =
   | 'user.unsuspend'
   | 'user.ban'
   | 'user.unban'
+  | 'user.ban_ip'
   | 'volunteer.suspend'
   | 'volunteer.revoke'
   | 'volunteer.reinstate'

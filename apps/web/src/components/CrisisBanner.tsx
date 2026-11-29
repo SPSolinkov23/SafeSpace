@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { HelplineList, emergencyNumber } from './Helplines';
 
@@ -32,9 +31,6 @@ export function CrisisBanner({ audience, onHide }: { audience: 'self' | 'partner
       <div className="mt-3 rounded-xl bg-paper/70 p-3">
         <HelplineList compact />
       </div>
-      <Link href="/help" target="_blank" className="link mt-2 inline-block text-sm">
-        {t('allLines')}
-      </Link>
     </section>
   );
 }

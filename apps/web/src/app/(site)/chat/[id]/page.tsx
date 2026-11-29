@@ -10,6 +10,7 @@ import { useRequireUser, useSession } from '@/lib/session';
 import { getSocket } from '@/lib/socket';
 import { Avatar } from '@/components/Avatar';
 import { VolunteerBadge } from '@/components/VolunteerBadge';
+import { RatingBadge } from '@/components/RatingBadge';
 import { CrisisBanner } from '@/components/CrisisBanner';
 import { Dialog } from '@/components/Dialog';
 import { ReportForm } from '@/components/ReportForm';
@@ -25,7 +26,6 @@ export default function ChatPage() {
   const { id: chatId } = useParams<{ id: string }>();
   const t = useTranslations('chat');
   const ts = useTranslations('safety');
-  const tFooter = useTranslations('footer');
   const format = useFormatter();
   const router = useRouter();
   const { me, ready } = useRequireUser();
@@ -240,7 +240,6 @@ export default function ChatPage() {
   const meta = partner
     ? [
         partner.helpedCount > 0 ? t('helped', { count: partner.helpedCount }) : null,
-        partner.ratingAverage !== null ? t('rating', { rating: partner.ratingAverage }) : null,
         t(`prefers.${partner.style}`),
       ].filter(Boolean)
     : [];
@@ -289,6 +288,7 @@ export default function ChatPage() {
           <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1">
             <h1 className="break-all text-xl font-semibold leading-tight">{partnerName}</h1>
             {partner?.isTrainedVolunteer && <VolunteerBadge />}
+            {partner && partner.ratingAverage !== null && <RatingBadge rating={partner.ratingAverage} count={partner.ratingCount} showCount />}
           </div>
           {meta.length > 0 && <p className="mt-1 text-sm leading-relaxed text-slate">{meta.join(', ')}</p>}
           <div className="mt-5 flex flex-col gap-2">
@@ -311,12 +311,6 @@ export default function ChatPage() {
           </div>
         </div>
         <div className="flex-1 p-6">{rules('rules-side', false)}</div>
-        <div className="border-t border-line-soft px-6 py-4 text-sm">
-          <Link href="/help" className="link inline-flex items-center gap-2">
-            <Icon name="phone" size={16} />
-            {tFooter('help')}
-          </Link>
-        </div>
       </aside>
 
       <div className="flex min-h-0 flex-1 flex-col">
@@ -327,6 +321,7 @@ export default function ChatPage() {
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h1 className="truncate text-lg font-semibold leading-tight">{partnerName}</h1>
             {partner?.isTrainedVolunteer && <VolunteerBadge />}
+            {partner && partner.ratingAverage !== null && <RatingBadge rating={partner.ratingAverage} count={partner.ratingCount} />}
           </div>
           {meta.length > 0 && <p className="mt-0.5 truncate text-sm text-slate">{meta.join(', ')}</p>}
         </div>
@@ -484,7 +479,9 @@ export default function ChatPage() {
               <Icon name="shield" size={20} className="mt-0.5 text-ember" />
               <div>
                 <p className="font-semibold">{ts(`blocked.${blocked.code}`)}</p>
-                {blocked.strikeLevel !== 'normal' && <p className="mt-1">{ts(`strike.${blocked.strikeLevel}`)}</p>}
+                {blocked.strikeLevel !== 'normal' && (
+                  <p className="mt-1">{ts(`${blocked.code === 'abuse_blocked' || blocked.code === 'profanity_blocked' ? 'abuse' : 'strike'}.${blocked.strikeLevel}`)}</p>
+                )}
               </div>
             </div>
           )}

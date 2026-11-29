@@ -251,13 +251,7 @@ export default async function LandingPage() {
       <section className="band-ink mt-16 px-4 py-20 text-center sm:px-6 md:py-28">
         <h2 className="relative mx-auto max-w-3xl text-[2rem] leading-[1.1] text-balance sm:text-[3rem]">{t('closing.title')}</h2>
         <p className="relative mx-auto mt-3 max-w-xl text-slate">
-          {t.rich('closing.text', {
-            link: (chunks) => (
-              <Link href="/help" className="text-ink underline decoration-[1.5px] underline-offset-[3px] hover:decoration-slate sm:whitespace-nowrap">
-                {chunks}
-              </Link>
-            ),
-          })}
+          {t('closing.text')}
         </p>
         <div className="relative mt-7 flex justify-center">
           <StartButton />

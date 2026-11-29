@@ -13,6 +13,7 @@ import { USER_COOKIE, parseCookies } from '../lib/cookies';
 import { HttpError } from '../lib/http';
 import { isAllowedOrigin } from '../auth/middleware';
 import { userFromSession } from '../auth/sessions';
+import { clientIp, isIpBanned, rememberIp } from '../moderation/ip-bans';
 import { joinQueue, leaveQueue } from '../matching/queue';
 import { sendMessage } from '../chat/messages';
 import { loadChatFor } from '../chat/service';
@@ -57,8 +58,11 @@ export function createIo(server: http.Server) {
   io.use(async (socket, next) => {
     try {
       const token = parseCookies(socket.handshake.headers.cookie)[USER_COOKIE];
+      const ip = clientIp(socket.handshake.address, socket.handshake.headers['x-forwarded-for']);
+      if (await isIpBanned(ip)) return next(new Error('ip_banned'));
       const user = await userFromSession(token);
       if (!user || user.status === 'banned') return next(new Error('unauthorized'));
+      await rememberIp(user.id, ip);
       socket.data.userId = user.id;
       next();
     } catch (err) {

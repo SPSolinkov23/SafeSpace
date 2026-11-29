@@ -36,9 +36,9 @@ Success is a person feeling heard, safely, without ever revealing who they are.
   (/chat/[id]/done) with rating and report.
 - An optional access key moves an anonymous identity to another device (required for Trained Volunteers);
   entered at /restore.
-- /help lists the helplines. It is linked from the home page's closing section, the footer, the waiting
-  screen (after a long wait) and the crisis banner in chats. The header has no help link (removed on request,
-  2026-11-28).
+- There is no helplines page (/help removed on request, 2026-11-29). The home page's closing section, the
+  footer and the waiting screen (after a long wait) point to 112 instead. The crisis banner in chats still
+  lists the numbers from packages/shared/src/helplines.ts inline.
 - Separate admin area (/admin) with 2FA: moderation queue, cases, volunteer applications, audit log.
 - Bulgarian is the default interface language; English is included. All copy lives in `messages/bg.json` and
   `messages/en.json`.

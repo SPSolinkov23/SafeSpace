@@ -82,9 +82,28 @@ export function compilePhrase(phrase: string, lang: LanguageId): string {
   return `${BEFORE}(?:${body})${AFTER}`;
 }
 
+function permutations<T>(items: T[]): T[][] {
+  if (items.length <= 1) return [items];
+  return items.flatMap((item, i) => permutations([...items.slice(0, i), ...items.slice(i + 1)]).map((rest) => [item, ...rest]));
+}
+
+/**
+ * "~ a b c" = the words a, b and c in ANY order, with up to three other words
+ * between them: "~ еба ти майката" also matches "майката ти еба" and
+ * "ти еба шибаната майката". Up to 4 words (24 orders).
+ */
+export function expandPhrase(phrase: string): string[] {
+  const trimmed = phrase.trim();
+  if (!trimmed.startsWith('~')) return [trimmed];
+  const words = trimmed.slice(1).trim().split(/\s+/).filter(Boolean);
+  if (words.length < 2 || words.length > 4) return [words.join(' ')];
+  return permutations(words).map((order) => order.join(' ... '));
+}
+
 export function compileList(phrases: string[], lang: LanguageId, flags = 'u'): RegExp | null {
   if (phrases.length === 0) return null;
-  return new RegExp(phrases.map((p) => compilePhrase(p, lang)).join('|'), flags);
+  const expanded = [...new Set(phrases.flatMap(expandPhrase))];
+  return new RegExp(expanded.map((p) => compilePhrase(p, lang)).join('|'), flags);
 }
 
 export interface CompiledLanguage {

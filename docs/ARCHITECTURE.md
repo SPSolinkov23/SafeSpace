@@ -10,7 +10,7 @@ the "propose the schema and folder structure first" step from [`PROMPT.md`](PROM
 | Web | Next.js 16 (App Router), React 19, Tailwind 4, next-intl 4 | Calm, mobile-first UI; all text in `apps/web/messages/*.json` (Bulgarian default, English) |
 | API | Node.js + Express 5 + Socket.IO 4 (TypeScript, run with `tsx`) | REST for pages, WebSockets for chat, matching and volunteer availability |
 | Database | PostgreSQL 17 | Accounts, chats, messages, moderation |
-| Ephemeral state | Redis 7 (no persistence) | Matching queues (one per mode: talk / listen / mutual), rate limits with hashed IPs, strike counters, Socket.IO adapter |
+| Ephemeral state | Redis 7 (no persistence) | Matching queues (one per mode: talk / listen / mutual), rate limits with hashed IPs, each account's recent IP hashes (`IP_TRACK_DAYS`), strike and banned-word counters, Socket.IO adapter |
 | Jobs | BullMQ | One repeatable "sweep" job: expiry warnings, deletion, retention purge |
 | Dev / deploy | Docker Compose (+ Caddy for HTTPS) | `docker compose up -d postgres redis` for development |
 
@@ -44,7 +44,7 @@ SafeSpace/
 │  │  │  ├─ matching/      pairing.ts (pure age-pool rules) · queue.ts (Redis queues + matcher)
 │  │  │  ├─ chat/          service.ts (create/read/end/delete) · messages.ts (filter pipeline)
 │  │  │  ├─ moderation/    cases + snapshots, reports, admin actions, priority
-│  │  │  ├─ volunteers/    course structure + answer key, approval, probation, caps
+│  │  │  ├─ volunteers/    course structure + answer keys (3 quiz sets), approval, probation, ratings, strikes
 │  │  │  ├─ realtime/      Socket.IO server
 │  │  │  ├─ jobs/          BullMQ sweep
 │  │  │  ├─ routes/        auth, me, chats, volunteer, meta, admin
@@ -78,8 +78,8 @@ SafeSpace/
 | `admins` | username, password hash, encrypted TOTP secret, last used TOTP step, role | Created by CLI only |
 | `admin_audit_log` | every admin action and every time chat content is opened | Append-only (trigger rejects UPDATE/DELETE) |
 | `volunteer_applications` | course progress, quiz attempts / best score, decision | |
-| `volunteers` | status (probation / active / suspended / revoked), probation_remaining, daily cap | |
-| `volunteer_usage` | seconds volunteered per day | Daily cap |
+| `ip_bans` | `HMAC(key, IP)` (IPv6: the /64) and `HMAC(key, account id)` of accounts banned for many reports (`IP_BAN_REPORTERS`) or many banned words (`ABUSE_BAN_AT`) | No IP and no account id stored. Lasts until a moderator lifts the account's ban, which deletes the rows. Refused: `/api/auth`, `/me`, `/chats`, `/volunteer` and sockets; the admin area stays reachable |
+| `volunteers` | status (probation / active / suspended / revoked), probation_remaining, ratings, strikes | Each removal of the badge is a strike: a wait and a new quiz, a longer wait and a harder quiz, then out for good |
 | `restricted.volunteer_identities` | **separate schema**, identity encrypted with its own key, linked by `HMAC(key, user_id)` | Without the HMAC key nobody can tell which account an identity belongs to |
 
 ### How the three modes and one-on-one chats are modelled
@@ -96,8 +96,9 @@ flags) and introduced:
 `matching/pairing.ts` (pure, unit-tested) pairs `talk` with `listen` and `mutual` with `mutual`,
 oldest-first, preferring the best topic fit (the talker's needs against the listener's strengths).
 Blocked pairs and the last partner are skipped, and only people with an open connection are matched.
-A listener with a valid Trained Volunteer badge becomes the chat's volunteer (badge, probation review,
-daily cap). Because ages are unknown, every chat uses the stricter filter rules (`FILTER_MODE=strict`).
+Volunteers are matched with other people first; two volunteers are paired with each other only after
+`VOLUNTEER_PAIR_AFTER_SECONDS` of waiting. A listener with a valid Trained Volunteer badge becomes the
+chat's volunteer (badge, probation review). Because ages are unknown, every chat uses the stricter filter rules (`FILTER_MODE=strict`).
 
 ### How volunteer status is modelled
 

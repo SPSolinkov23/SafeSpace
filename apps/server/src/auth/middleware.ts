@@ -3,6 +3,7 @@ import { config } from '../config';
 import { HttpError } from '../lib/http';
 import { ADMIN_COOKIE, USER_COOKIE, clearCookie, parseCookies } from '../lib/cookies';
 import { adminFromSession, userFromSession, type AuthAdmin, type AuthUser } from './sessions';
+import { rememberIp } from '../moderation/ip-bans';
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
@@ -44,6 +45,8 @@ export async function requireUser(req: Request, res: Response, next: NextFunctio
     clearCookie(res, USER_COOKIE);
     return next(new HttpError(403, 'account_banned'));
   }
+  // Kept briefly (a keyed hash, in Redis), so a ban can include the IP. See moderation/ip-bans.ts.
+  await rememberIp(user.id, req.ip);
   req.user = user;
   next();
 }

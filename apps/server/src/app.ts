@@ -9,6 +9,7 @@ import { chatsRouter } from './routes/chats';
 import { volunteerRouter } from './routes/volunteer';
 import { metaRouter } from './routes/meta';
 import { adminRouter } from './routes/admin';
+import { refuseBannedIp } from './moderation/ip-bans';
 
 export function createApp() {
   const app = express();
@@ -24,6 +25,8 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
   });
+  // A banned IP can't start, restore or use an identity (the admin area stays reachable).
+  app.use(['/api/auth', '/api/me', '/api/chats', '/api/volunteer'], refuseBannedIp);
   app.use('/api/meta', metaRouter);
   app.use('/api/auth', authRouter);
   app.use('/api/me', meRouter);

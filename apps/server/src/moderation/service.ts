@@ -14,6 +14,7 @@ import { blockPartner, endAllChatsFor, getChat, loadChatFor, loadMessages } from
 import { addNotice } from '../users/notices';
 import { leaveQueue } from '../matching/queue';
 import { computePriority, type CaseKind } from './priority';
+import { banUserWithIp } from './actions';
 
 export type CaseSource = 'report' | 'auto' | 'probation' | 'system';
 export type { CaseKind } from './priority';
@@ -161,9 +162,26 @@ export async function reportChat(
   if (input.block) await blockPartner(chatId, reporterId);
 }
 
-/** Several different people reporting the same account → automatic temporary suspension. */
+/**
+ * Several different people reporting the same account → automatic temporary
+ * suspension; many of them (IP_BAN_REPORTERS within IP_BAN_REPORT_WINDOW_DAYS)
+ * → banned together with its IP.
+ */
 async function checkReportThreshold(userId: string, chatId: string): Promise<void> {
   const m = config.moderation;
+  const many = await one<{ n: number }>(
+    `SELECT count(DISTINCT reporter_id)::int AS n FROM case_events
+      WHERE source = 'report' AND reported_id = $1 AND created_at > now() - make_interval(days => $2)`,
+    [userId, m.ipBanReportWindowDays],
+  );
+  if ((many?.n ?? 0) >= m.ipBanReporters) {
+    const user = await one<{ status: string }>(`SELECT status FROM users WHERE id = $1`, [userId]);
+    if (user && user.status !== 'banned') {
+      await flagChat({ chatId, source: 'system', reasons: ['auto.reportBan'], subjectUserId: userId });
+      await banUserWithIp(userId, 'reports');
+    }
+    return;
+  }
   const row = await one<{ n: number }>(
     `SELECT count(DISTINCT reporter_id)::int AS n FROM case_events
       WHERE source = 'report' AND reported_id = $1 AND created_at > now() - make_interval(days => $2)`,

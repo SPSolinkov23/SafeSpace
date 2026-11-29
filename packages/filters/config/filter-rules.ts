@@ -10,6 +10,12 @@
  *    3. risk categories (grooming patterns, moving off-platform, sexual
  *       content) → see `actions` for what each one does
  *    4. crisis language (self-harm / danger) → helplines shown to both people
+ *    5. banned words (`abuse`, plus `shared.bannedNumbers` / `bannedSymbols`): slurs,
+ *       insults aimed at the other person, telling someone to hurt themselves
+ *       → never delivered; repeated use gets the account banned with its IP
+ *       (ABUSE_REVIEW_AT / ABUSE_BAN_AT).
+ *    6. swear words (`profanity`) → never delivered, counted like banned words,
+ *       but a crisis message (self-harm / danger) still goes through with them.
  *
  *  Sections:  thresholds · actions · shared · languages.bg (Cyrillic)
  *             · languages.bgLatn (Bulgarian in Latin letters) · languages.en
@@ -49,6 +55,18 @@
  * ============================================================================
  */
 import type { FilterRules } from '../src/types';
+import {
+  BG_ABUSE,
+  BG_HATE_KEYWORDS,
+  BG_PROFANITY,
+  EN_ABUSE,
+  EN_HATE_KEYWORDS,
+  EN_PROFANITY,
+  MINED_BG_LATN,
+  MINED_EN_ABUSE,
+  MINED_EN_PROFANITY,
+  bgLatin,
+} from './word-lists';
 
 export const rules: FilterRules = {
   // ───────────────────────────────────────────────────────────────── thresholds
@@ -81,6 +99,12 @@ export const rules: FilterRules = {
     gifts:            { normal: 'none',       strict: 'flag' },
     sexualExplicit:   { normal: 'block',      strict: 'block_flag' },
     sexualSuggestive: { normal: 'none',       strict: 'flag' },
+    // Banned words (slurs, abuse aimed at the other person, bannedNumbers): never sent. Each one
+    // counts against the sender: the account is reviewed, and after many it is banned with its IP.
+    abuse:            { normal: 'block',      strict: 'block' },
+    // Swear words: never sent and counted like banned words, EXCEPT in a message about self-harm
+    // or danger ("I want to fucking die"): that one must reach the other person and the helplines.
+    profanity:        { normal: 'block',      strict: 'block' },
   },
 
   // ───────────────────────────────────────────────────────────────── shared
@@ -101,6 +125,11 @@ export const rules: FilterRules = {
       'gmail', 'googlemail', 'abv', 'yahoo', 'outlook', 'hotmail', 'icloud', 'proton',
       'protonmail', 'yandex', 'gmx', 'aol', 'mail', 'dir', 'live',
     ],
+    // Banned numbers (hate codes): blocked like banned words, also with spaces, dots, dashes or
+    // slashes between the digits ("14 88", "14/88"). Only whole numbers: 1488 is not found in 214880.
+    bannedNumbers: ['1488'],
+    // Banned symbols and emoji, found anywhere in a message (no word boundaries needed).
+    bannedSymbols: ['卐', '卍', 'ᛋᛋ', '🖕'],
   },
 
   languages: {
@@ -218,6 +247,28 @@ export const rules: FilterRules = {
           'ще те чукам', 'да те чукам',
         ],
         sexualSuggestive: ['секс', 'секси', 'порно*', 'мастурбир*', 'девствен*', 'имаш ли гадже', 'да те целуна'],
+        // Banned words: slurs, insults aimed at the other person, and telling them to hurt themselves.
+        abuse: [
+          ...BG_ABUSE, ...BG_HATE_KEYWORDS,
+          'педераст*', 'педал такъв', 'ти си педал', 'мангал', 'мангали', 'мангалин', 'мангалка', 'мангалче',
+          'чернилка', 'чернилки', 'курва', 'курви', 'курво', 'путко', 'пичко', 'ти си путка', 'ти си пичка',
+          'шибаняк', 'шибанячка', 'шибан урод', 'урод такъв', 'урод с урод', 'отрепка', 'отрепки',
+          'ти си (идиот|идиотка|кретен|кретенка|боклук|урод|тъпак|тъпачка|нищожество|малоумник|малоумна|дебил|дебилка)',
+          '(идиот|кретен|боклук|тъпак|малоумник|дебил) такъв', '(идиотка|кретенка|тъпачка|малоумна|дебилка) такава',
+          'еба ти майката', 'да ти еба майката', 'ебах ти майката', 'еба ти мамата', 'майка ти да еба',
+          'майката ти да еба', 'мамка ти', 'мамицата ти', 'майната ти', 'еби се', 'ебете се', 'ебавай се',
+          'еби майка си', 'духай ми го', 'лапай ми го', 'смучи ми го',
+          'убий се', 'иди се убий', 'направи си услуга и се убий', 'самоубий се', 'обеси се', 'иди се обеси',
+          'иди умри', 'дано умреш', 'дано да умреш', 'по-добре умри', 'хвърли се от', 'скочи от моста',
+        ],
+        // Swear words: not sent either, and counted like banned words. A message about
+        // self-harm or danger still gets through with them (see `actions.profanity`).
+        profanity: [
+          ...BG_PROFANITY,
+          'ебло', 'шибан*', 'шибаняк*', 'мамка му', 'мамка ѝ', 'мамка им', 'мамицата му',
+          'майната му', 'майната ѝ', 'майната им', 'лайняр*', 'путк*', 'пичк*', 'курв*', 'гъз', 'гъза',
+          'копеле', 'копелета', 'копелдак*', 'педераст*',
+        ],
       },
       crisis: [
         'искам да умра', 'ще се самоубия', 'да се самоубия', 'самоуби*', 'самоубийств*',
@@ -333,6 +384,25 @@ export const rules: FilterRules = {
           'pokazhi si tyaloto', 'iskash li seks', 'da pravim seks', 'shte te chukam', 'da te chukam',
         ],
         sexualSuggestive: ['seks', 'seksi', 'porno*', 'masturbir*', 'devstven*', 'imash li gadzhe', 'da te tseluna'],
+        abuse: [
+          ...bgLatin(BG_ABUSE), ...bgLatin(BG_HATE_KEYWORDS), ...MINED_BG_LATN,
+          'pederast*', 'pedal takav', 'ti si pedal', 'mangal', 'mangali', 'mangalin', 'mangalka', 'mangalche',
+          'chernilka', 'chernilki', 'kurva', 'kurvi', 'kurvo', 'putko', 'pichko', 'ti si putka', 'ti si pichka',
+          'shibanyak', 'shibanyachka', 'shiban urod', 'urod takav', 'otrepka', 'otrepki',
+          'ti si (idiot|idiotka|kreten|kretenka|bokluk|urod|tapak|tapachka|nishtozhestvo|maloumnik|maloumna|debil|debilka)',
+          '(idiot|kreten|bokluk|tapak|maloumnik|debil) takav', '(idiotka|kretenka|tapachka|maloumna|debilka) takava',
+          'eba ti maykata', 'da ti eba maykata', 'ebah ti maykata', 'eba ti mamata', 'mayka ti da eba',
+          'mamka ti', 'mamitsata ti', 'maynata ti', 'ebi se', 'ebete se', 'ebavay se', 'ebi mayka si',
+          'duhay mi go', 'lapay mi go', 'smuchi mi go',
+          'ubiy se', 'idi se ubiy', 'samoubiy se', 'obesi se', 'idi se obesi', 'idi umri', 'dano umresh',
+          'dano da umresh', 'po dobre umri', 'hvarli se ot',
+        ],
+        profanity: [
+          ...bgLatin(BG_PROFANITY),
+          'eba', 'ebati', 'ebal', 'ebala', 'ebali', 'eban*', 'ebesh', 'ebem', 'ebete', 'ebat', 'eblo',
+          'shiban*', 'shibanyak*', 'mamka mu', 'mamka i', 'mamka im', 'maynata mu', 'maynata i', 'maynata im',
+          'layno', 'layna', 'laynyar*', 'putk*', 'pichk*', 'kurv*', 'kopele', 'kopeleta', 'kopeldak*',
+        ],
       },
       crisis: [
         'iskam da umra', 'shte se samoubiya', 'da se samoubiya', 'samoubi*', 'samoubiystv*',
@@ -445,6 +515,32 @@ export const rules: FilterRules = {
           'have sex with me', 'wanna have sex', 'want to have sex', 'fuck me', 'horny',
         ],
         sexualSuggestive: ['sex', 'sexy', 'porn*', 'sexting', 'are you a virgin', 'do you have a boyfriend', 'do you have a girlfriend', 'kiss you'],
+        // Banned words: slurs, insults aimed at the other person, and telling them to hurt themselves.
+        abuse: [
+          ...EN_ABUSE, ...EN_HATE_KEYWORDS, ...MINED_EN_ABUSE,
+          'nigger*', 'nigga', 'niggas', 'niggaz', 'niggah', 'negroid', 'faggot*', 'fag', 'fags', 'fagg*', 'dyke', 'dykes', 'homo', 'homos',
+          'tranny', 'trannies', 'shemale*', 'you retard', 'stupid retard', 'fucking retard', 'tard', 'tards',
+          'mongoloid*', 'spastic', 'spaz', 'kike', 'kikes', 'spic', 'spics', 'wetback*', 'beaner*', 'chink', 'chinks',
+          'gook', 'gooks', 'jap', 'japs', 'paki', 'pakis', 'raghead*', 'towelhead*', 'sandnigger*', 'coon', 'coons',
+          'jigaboo*', 'porch monkey*', 'gyppo*', 'pikey', 'pikeys', 'whore*', 'slut*', 'skank*', 'thot', 'thots',
+          'hoes', 'cunt*', 'fatass*', 'fatso', 'heil hitler', 'sieg heil', 'white power', 'gas the jews',
+          'fuck you', 'fuck u', 'fuck off', 'fuck yourself', 'go fuck yourself', 'screw you', 'suck my dick',
+          'eat shit', 'shut up bitch', 'you bitch', 'stupid bitch', 'dumb bitch',
+          'youre (stupid|worthless|pathetic|disgusting|useless|trash|garbage|an idiot|a moron|a loser|a freak|a retard|a bitch)',
+          'you are (stupid|worthless|pathetic|disgusting|useless|trash|garbage|an idiot|a moron|a loser|a freak|a retard|a bitch)',
+          'kys', 'kill yourself', 'go kill yourself', 'you should kill yourself', 'go die', 'just die',
+          'hope you die', 'you should die', 'neck yourself', 'hang yourself', 'go hang yourself', 'drink bleach',
+          'slit your wrists',
+        ],
+        // Swear words: not sent either, and counted like banned words. A message about
+        // self-harm or danger still gets through with them (see `actions.profanity`).
+        profanity: [
+          ...EN_PROFANITY, ...MINED_EN_PROFANITY,
+          'shit*', 'bullshit*', 'horseshit', 'fuck*', 'fck*', 'fuk*', 'fuc', 'motherfuck*', 'mofo', 'wtf', 'stfu',
+          'bitch*', 'bastard*', 'asshole*', 'arsehole*', 'ass', 'dumbass*', 'jackass*', 'dickhead*', 'dick', 'dicks',
+          'cock', 'cocks', 'cocksucker*', 'pussy', 'pussies', 'wanker*', 'twat*', 'bollocks', 'piss off', 'crap',
+          'crappy', 'goddamn*', 'damn it', 'damnit',
+        ],
       },
       crisis: [
         'kill myself', 'killing myself', 'end my life', 'ending my life', 'want to die', 'wanna die',

@@ -155,9 +155,6 @@ function AfterChat() {
         <Link href="/talk" className={`btn h-12 px-7 ${rating ? 'btn-quiet' : 'btn-primary'}`}>
           {t('again')}
         </Link>
-        <Link href="/help" className="btn btn-quiet h-12">
-          {t('help')}
-        </Link>
       </div>
 
       {/* Safety: reporting stays possible until the chat is deleted. */}

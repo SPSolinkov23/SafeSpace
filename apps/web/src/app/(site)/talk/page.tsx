@@ -155,13 +155,7 @@ function Talk() {
 
         {status.mode === 'talk' && elapsed > 90 && (
           <p className="notice notice-calm mt-6 max-w-md">
-            {t.rich('longWait', {
-              link: (chunks) => (
-                <Link href="/help" className="link">
-                  {chunks}
-                </Link>
-              ),
-            })}
+            {t('longWait')}
           </p>
         )}
 

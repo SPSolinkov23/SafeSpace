@@ -19,6 +19,7 @@ import { redis } from '../redis';
 import { closeCase, getCase, listCases, openCaseContent } from '../moderation/service';
 import {
   banUser,
+  banUserWithIp,
   suspendUser,
   unbanUser,
   unsuspendUser,
@@ -236,13 +237,14 @@ const actionSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('suspend'), days: z.number().int().min(1).max(365), caseId: z.string().uuid().optional() }),
   z.object({ action: z.literal('unsuspend') }),
   z.object({ action: z.literal('ban'), caseId: z.string().uuid().optional() }),
+  z.object({ action: z.literal('ban_ip'), caseId: z.string().uuid().optional() }),
   z.object({ action: z.literal('unban') }),
   z.object({ action: z.literal('volunteer_suspend') }),
   z.object({ action: z.literal('volunteer_revoke') }),
   z.object({ action: z.literal('volunteer_reinstate') }),
 ]);
 
-const ADMIN_ONLY = new Set(['ban', 'unban', 'volunteer_revoke', 'volunteer_reinstate']);
+const ADMIN_ONLY = new Set(['ban', 'ban_ip', 'unban', 'volunteer_revoke', 'volunteer_reinstate']);
 
 adminRouter.post('/users/:id/actions', requireAdmin(), async (req, res) => {
   const id = parse(uuidParam, req.params.id);
@@ -269,6 +271,11 @@ adminRouter.post('/users/:id/actions', requireAdmin(), async (req, res) => {
       await banUser(id);
       await audit(req.admin!, 'user.ban', target, { caseId });
       break;
+    case 'ban_ip': {
+      const ips = await banUserWithIp(id, 'moderator');
+      await audit(req.admin!, 'user.ban_ip', target, { caseId, ips });
+      break;
+    }
     case 'unban':
       await unbanUser(id);
       await audit(req.admin!, 'user.unban', target);

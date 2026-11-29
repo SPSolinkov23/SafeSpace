@@ -8,7 +8,7 @@
  */
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { io as connect, type Socket } from 'socket.io-client';
 import type { ClientToServerEvents, MatchMode, SendResult, ServerToClientEvents } from '@safespace/shared';
 import { createApp } from '../../src/app';
@@ -301,7 +301,7 @@ describe('Trained Volunteers listen', () => {
       `INSERT INTO profiles (user_id, handle, avatar_color, avatar_shape, can_help, setup_done) VALUES ($1, $2, '#5B8C85', 'leaf', '{family}', true)`,
       [user!.id, `Vol${run}`.slice(0, 20)],
     );
-    await query(`INSERT INTO volunteers (user_id, status, probation_remaining, daily_cap_minutes) VALUES ($1, 'probation', 2, 60)`, [user!.id]);
+    await query(`INSERT INTO volunteers (user_id, status, probation_remaining) VALUES ($1, 'probation', 2)`, [user!.id]);
     const V = new Browser('volunteer');
     expect((await V.api('POST', '/auth/restore', { accessKey: key.toLowerCase() })).status).toBe(200);
     await V.connect();
@@ -372,6 +372,133 @@ describe('moderation, admin 2FA and the audit log', () => {
     expect(raw!.identity_enc).not.toContain('Test Person');
     expect((await admin.api('GET', `/admin/users/${app.userId}/identity`)).data.legalName).toBe('Test Person');
     expect((await L.api('GET', '/me')).data.profile.isTrainedVolunteer).toBe(true);
+  });
+
+  it('strikes: a wait and a new quiz, then a wait and a harder quiz, then out for good', async () => {
+    const id = await userId(L);
+    const revoke = async () => expect((await admin.api('POST', `/admin/users/${id}/actions`, { action: 'volunteer_revoke' })).status).toBe(200);
+    const volunteer = async () => (await L.api('GET', '/me')).data.volunteer;
+    const backdate = (days: number) => query(`UPDATE volunteers SET last_strike_at = now() - ($2 || ' days')::interval WHERE user_id = $1`, [id, days]);
+    // Some ratings as a volunteer, to check they are cleared on return.
+    await query(`UPDATE volunteers SET rating_sum = 9, rating_count = 5 WHERE user_id = $1`, [id]);
+
+    // Strike 1: a 7-day wait, then a different quiz (the course counts as read) that gives the badge back.
+    await revoke();
+    expect(await volunteer()).toMatchObject({ status: 'revoked', strikes: 1, banned: false, retakeQuiz: 'retake' });
+    expect((await volunteer()).reapplyAt).not.toBeNull();
+    expect((await L.api('POST', '/volunteer/apply')).data.error).toBe('volunteer_strike_wait');
+    await backdate(8);
+    expect((await volunteer()).reapplyAt).toBeNull();
+    const retake = await L.api('POST', '/volunteer/apply');
+    expect(retake.status).toBe(201);
+    expect(retake.data.application).toMatchObject({ quiz: 'retake', status: 'training' });
+    expect(retake.data.application.modulesCompleted).toHaveLength(5);
+    expect((await L.api('POST', '/volunteer/quiz', { answers: Array(12).fill(0) })).data.error).toBe('validation');
+    const passed = await L.api('POST', '/volunteer/quiz', { answers: [1, 2, 1, 3, 3, 0, 0, 2, 2, 3] });
+    expect(passed.data).toMatchObject({ score: 100, passed: true, reinstated: true });
+    expect(await volunteer()).toMatchObject({ status: 'probation', strikes: 1, ratingCount: 0 });
+    expect((await L.api('GET', '/me')).data.profile.isTrainedVolunteer).toBe(true);
+
+    // Strike 2: a 30-day wait, then a harder quiz with a higher pass mark (11 of 12 needed).
+    await revoke();
+    expect(await volunteer()).toMatchObject({ strikes: 2, retakeQuiz: 'hard' });
+    await backdate(29);
+    expect((await L.api('POST', '/volunteer/apply')).data.error).toBe('volunteer_strike_wait');
+    await backdate(31);
+    expect((await L.api('POST', '/volunteer/apply')).data.application.quiz).toBe('hard');
+    const HARD = [1, 2, 1, 0, 2, 2, 3, 0, 0, 3, 1, 2];
+    const twoWrong = [...HARD.slice(0, 10), 0, 0];
+    expect((await L.api('POST', '/volunteer/quiz', { answers: twoWrong })).data).toMatchObject({ score: 83, passed: false, passPercent: 90 });
+    await query(`UPDATE volunteer_applications SET last_attempt_at = now() - interval '2 hours' WHERE user_id = $1 AND status = 'training'`, [id]);
+    expect((await L.api('POST', '/volunteer/quiz', { answers: HARD })).data).toMatchObject({ passed: true, reinstated: true });
+    expect((await volunteer()).status).toBe('probation');
+
+    // Strike 3: out of the volunteer programme for good.
+    await revoke();
+    expect(await volunteer()).toMatchObject({ status: 'revoked', strikes: 3, banned: true, reapplyAt: null, retakeQuiz: null });
+    await backdate(3650);
+    expect((await L.api('POST', '/volunteer/apply')).data.error).toBe('volunteer_banned');
+    const notices = (await L.api('GET', '/me')).data.notices.map((n: any) => n.kind);
+    expect(notices).toEqual(expect.arrayContaining(['volunteer_strike', 'volunteer_reinstated', 'volunteer_banned']));
+  });
+
+  /** Every test identity comes from 127.0.0.1, so each IP-ban test lifts its ban again at the end. */
+  const waitForBan = async (id: string) => {
+    for (let i = 0; i < 40; i++) {
+      if ((await one<{ status: string }>(`SELECT status FROM users WHERE id = $1`, [id]))?.status === 'banned') return;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    throw new Error('not banned');
+  };
+  const expectIpBanned = async (bystander: Browser) => {
+    expect((await new Browser('new identity').api('POST', '/auth/start', { acceptTerms: true })).data.error).toBe('ip_banned');
+    expect((await bystander.api('GET', '/me')).data.error).toBe('ip_banned');
+    await expect(new Browser('socket').connect()).rejects.toThrow('ip_banned');
+  };
+  // If a test fails half-way, don't leave 127.0.0.1 banned for every test after it.
+  const cleanUpIpBans = async () => {
+    const rows = (await query<{ ip_hash: Buffer }>(`DELETE FROM ip_bans RETURNING ip_hash`)).rows;
+    if (rows.length) await redis.del(...rows.map((r) => `ipban:${r.ip_hash.toString('base64url')}`));
+  };
+  afterEach(cleanUpIpBans);
+  const liftAndCheck = async (id: string) => {
+    expect((await admin.api('POST', `/admin/users/${id}/actions`, { action: 'unban' })).status).toBe(200);
+    expect((await admin.api('GET', `/admin/users/${id}`)).data.ipBans).toBe(0);
+    expect((await new Browser('after lift').api('POST', '/auth/start', { acceptTerms: true })).status).toBe(201);
+  };
+
+  it('banned words: blocked, then reviewed, then the account is banned with its IP until a moderator lifts it', async () => {
+    const abuser = await start('abuser');
+    const bystander = await start('bystander'); // a different identity on the same connection
+    const id = await userId(abuser);
+    const chatId = await expectMatch(abuser, bystander, () => abuser.join('mutual'), () => bystander.join('mutual'));
+
+    expect(await abuser.send(chatId, 'fuck you')).toMatchObject({ ok: false, error: 'abuse_blocked', strikeLevel: 'normal' });
+    // An ordinary message still gets through.
+    expect((await abuser.send(chatId, 'this week was awful')).ok).toBe(true);
+    // Blocked messages 2 to 8; from the 3rd the account is in the moderation queue.
+    for (let i = 2; i <= 8; i++) expect(await abuser.send(chatId, 'kys')).toMatchObject({ ok: false, error: 'abuse_blocked' });
+    const review = await one(`SELECT 1 FROM moderation_cases WHERE subject_user_id = $1 AND 'auto.abuseRepeated' = ANY(reasons)`, [id]);
+    expect(review).not.toBeNull();
+    // The 9th: the last warning.
+    expect(await abuser.send(chatId, 'kys')).toMatchObject({ error: 'abuse_blocked', strikeLevel: 'strong' });
+
+    // The 10th: the sender is told, then banned together with the IP.
+    expect(await abuser.send(chatId, 'еба ти майката')).toMatchObject({ error: 'abuse_blocked', strikeLevel: 'flagged' });
+    await waitForBan(id);
+    await expectIpBanned(bystander);
+
+    // The admin area still works from the same IP; only keyed hashes are stored.
+    const summary = (await admin.api('GET', `/admin/users/${id}`)).data;
+    expect(summary).toMatchObject({ status: 'banned' });
+    expect(summary.ipBans).toBeGreaterThan(0);
+    const rows = (await query<{ ip_hash: Buffer; subject_hmac: Buffer }>(`SELECT ip_hash, subject_hmac FROM ip_bans`)).rows;
+    expect(rows.every((r) => r.ip_hash.length === 32 && r.subject_hmac.length === 32)).toBe(true);
+    expect(JSON.stringify(rows)).not.toContain(id);
+
+    await liftAndCheck(id);
+  });
+
+  it('many reporters: the account is banned with its IP', async () => {
+    const target = await start('reported');
+    const reporter = await start('fifth reporter');
+    const id = await userId(target);
+    const chatId = await expectMatch(target, reporter, () => target.join('mutual'), () => reporter.join('mutual'));
+    // Four earlier reports from four different people…
+    const caseRow = await one<{ id: string }>(`INSERT INTO moderation_cases (chat_id, kind, subject_user_id, retain_until) VALUES ($1, 'chat', $2, now() + interval '30 days') RETURNING id`, [chatId, id]);
+    for (let i = 0; i < 4; i++) {
+      const other = await one<{ id: string }>(`INSERT INTO users DEFAULT VALUES RETURNING id`);
+      await query(`INSERT INTO case_events (case_id, source, reason, reporter_id, reported_id) VALUES ($1, 'report', 'report.harassment', $2, $3)`, [
+        caseRow!.id,
+        other!.id,
+        id,
+      ]);
+    }
+    // …and the fifth.
+    expect((await reporter.api('POST', `/chats/${chatId}/report`, { reason: 'harassment' })).status).toBe(200);
+    expect((await one<{ status: string }>(`SELECT status FROM users WHERE id = $1`, [id]))?.status).toBe('banned');
+    await expectIpBanned(reporter);
+    await liftAndCheck(id);
   });
 });
 

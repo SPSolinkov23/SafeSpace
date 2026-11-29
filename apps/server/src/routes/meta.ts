@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { config } from '../config';
-import { QUIZ, TRAINING_MODULES } from '../volunteers/training';
+import type { QuizSet } from '@safespace/shared';
+import { QUIZZES, TRAINING_MODULES } from '../volunteers/training';
+import { passPercentFor } from '../volunteers/service';
 
 export const metaRouter = Router();
 
@@ -15,13 +17,20 @@ metaRouter.get('/', (_req, res) => {
     volunteers: {
       probationChats: config.volunteers.probationChats,
       quizPassPercent: config.volunteers.quizPassPercent,
-      maxDailyCapMinutes: config.volunteers.maxDailyCapMinutes,
       minRatings: config.volunteers.minRatings,
       minAverageRating: config.volunteers.minAverageRating,
+      maxStrikes: config.volunteers.maxStrikes,
+      strikeWaitDays: config.volunteers.strikeWaitDays,
     },
     training: {
       modules: TRAINING_MODULES,
-      quiz: QUIZ.map((q) => ({ id: q.id, module: q.module, options: q.options })),
+      // Every quiz set, without the answers; an application says which one it takes.
+      quizzes: Object.fromEntries(
+        (Object.keys(QUIZZES) as QuizSet[]).map((set) => [
+          set,
+          { passPercent: passPercentFor(set), questions: QUIZZES[set].map((q) => ({ id: q.id, module: q.module, options: q.options })) },
+        ]),
+      ),
     },
     captchaEnabled: Boolean(config.turnstileSecret),
   });
