@@ -46,35 +46,27 @@ export default function AdminLoginPage() {
   return (
     <div className="grid min-h-dvh bg-fog lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel: always dark, with the logo in its on-dark colours. */}
-      <aside className="relative hidden overflow-hidden bg-[#0f2826] p-12 text-[#e6f1ee] lg:flex lg:flex-col lg:justify-between xl:p-16">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(55% 45% at 20% 15%, rgba(91,189,179,0.22), transparent 70%), radial-gradient(50% 40% at 90% 95%, rgba(212,162,76,0.12), transparent 70%)',
-          }}
-        />
+      <aside className="relative hidden overflow-hidden bg-[#2e221d] p-12 text-[#f4ece2] lg:flex lg:flex-col lg:justify-between xl:p-16">
         <div className="relative flex items-center gap-3 text-2xl">
           <LogoMark size={40} onDark />
           <LogoWordmark name={tBrand('name')} onDark />
-          <span className="ml-1 border-l border-white/15 pl-4 text-base font-medium text-[#e6f1ee]/70">{tAdmin('nav.label')}</span>
+          <span className="ml-1 border-l border-white/15 pl-4 text-base font-medium text-[#f4ece2]/70">{tAdmin('nav.label')}</span>
         </div>
 
         <div className="relative max-w-[30rem]">
           <h2 className="text-[clamp(2rem,1.2rem+2vw,2.9rem)] font-semibold leading-[1.1] tracking-[-0.025em] text-balance">{t('panelTitle')}</h2>
-          <p className="mt-5 text-lg leading-relaxed text-[#e6f1ee]/70">{t('panelText')}</p>
+          <p className="mt-5 text-lg leading-relaxed text-[#f4ece2]/70">{t('panelText')}</p>
         </div>
 
-        <ul className="relative space-y-3 text-[0.95rem] text-[#e6f1ee]/80">
+        <ul className="relative space-y-3 text-[0.95rem] text-[#f4ece2]/80">
           <li className="flex items-center gap-3">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/8 text-[#9fd8cc]">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/8 text-[#e58a5c]">
               <Icon name="shield" size={17} />
             </span>
             {t('factCode')}
           </li>
           <li className="flex items-center gap-3">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/8 text-[#9fd8cc]">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-white/8 text-[#e58a5c]">
               <Icon name="lock" size={17} />
             </span>
             {t('factAudit')}

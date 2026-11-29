@@ -68,10 +68,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
           href={item.href}
           aria-current={active ? 'page' : undefined}
           className={`flex shrink-0 items-center gap-3 rounded-xl text-[0.95rem] transition-colors ${vertical ? 'px-3.5 py-2.5' : 'px-3 py-2'} ${
-            active ? 'bg-white/10 font-semibold text-white' : 'text-[#e6f1ee]/70 hover:bg-white/5 hover:text-white'
+            active ? 'bg-white/10 font-semibold text-[#fff8f1]' : 'text-[#f4ece2]/70 hover:bg-white/5 hover:text-[#fff8f1]'
           }`}
         >
-          <Icon name={item.icon} size={18} className={active ? 'text-[#9fd8cc]' : ''} />
+          <Icon name={item.icon} size={18} className={active ? 'text-[#e58a5c]' : ''} />
           {t(`nav.${item.key}`)}
         </Link>
       );
@@ -81,12 +81,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
     <AdminContext.Provider value={admin}>
       <div className="min-h-dvh bg-fog lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
         {/* Sidebar (large screens) */}
-        <aside className="sticky top-0 hidden h-dvh flex-col bg-[#0f2826] px-4 py-6 text-[#e6f1ee] lg:flex">
+        <aside className="sticky top-0 hidden h-dvh flex-col bg-[#2e221d] px-4 py-6 text-[#f4ece2] lg:flex">
           <div className="flex items-center gap-2.5 px-2 text-xl">
             <LogoMark size={32} onDark />
             <LogoWordmark name={tBrand('name')} onDark />
           </div>
-          <p className="mt-1 px-2 pl-[3.1rem] text-sm text-[#e6f1ee]/55">{t('nav.label')}</p>
+          <p className="mt-1 px-2 pl-[3.1rem] text-sm text-[#f4ece2]/55">{t('nav.label')}</p>
 
           {admin && (
             <nav aria-label={t('nav.label')} className="mt-10 flex flex-col gap-1">
@@ -97,18 +97,18 @@ export function AdminShell({ children }: { children: ReactNode }) {
           {admin && (
             <div className="mt-auto border-t border-white/10 px-2 pt-5">
               <div className="flex items-center gap-3">
-                <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-[#9fd8cc] font-semibold uppercase text-[#0f2826]">
+                <span aria-hidden="true" className="grid h-9 w-9 place-items-center rounded-full bg-[#e58a5c] font-semibold uppercase text-[#2e221d]">
                   {admin.username.slice(0, 1)}
                 </span>
                 <div className="min-w-0">
-                  <p className="truncate font-medium text-white">{admin.username}</p>
-                  <p className="text-sm text-[#e6f1ee]/55">{t(`roles.${admin.role}`)}</p>
+                  <p className="truncate font-medium text-[#fff8f1]">{admin.username}</p>
+                  <p className="text-sm text-[#f4ece2]/55">{t(`roles.${admin.role}`)}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={logout}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-[#e6f1ee]/80 ring-1 ring-white/15 transition-colors hover:bg-white/5 hover:text-white"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium text-[#f4ece2]/80 ring-1 ring-white/15 transition-colors hover:bg-white/5 hover:text-[#fff8f1]"
               >
                 <Icon name="leave" size={16} />
                 {t('nav.logout')}
@@ -119,7 +119,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
         <div className="flex min-w-0 flex-col">
           {/* Top bar (small screens) */}
-          <header className="bg-[#0f2826] px-4 pb-3 pt-4 text-[#e6f1ee] lg:hidden">
+          <header className="bg-[#2e221d] px-4 pb-3 pt-4 text-[#f4ece2] lg:hidden">
             <div className="flex items-center gap-2.5">
               <LogoMark size={28} onDark />
               <LogoWordmark name={tBrand('name')} onDark className="text-lg" />

@@ -91,6 +91,11 @@ export const config = {
      * be matched again straight away. Blocks always apply.
      */
     rematchCooldownSeconds: int('REMATCH_COOLDOWN_SECONDS', 0),
+    /**
+     * Volunteers are matched with other people first. After this many seconds of
+     * waiting, two volunteers may be paired with each other, so nobody waits forever.
+     */
+    volunteerPairAfterSeconds: int('VOLUNTEER_PAIR_AFTER_SECONDS', 60),
   },
 
   moderation: {

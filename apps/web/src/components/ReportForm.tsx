@@ -65,7 +65,7 @@ export function ReportForm({
         <textarea id="report-note" className="input" maxLength={REPORT_NOTE_MAX} value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
       <label className="mt-4 flex items-center gap-3">
-        <input type="checkbox" className="h-5 w-5 accent-[var(--lagoon)]" checked={block} onChange={(e) => setBlock(e.target.checked)} />
+        <input type="checkbox" className="check" checked={block} onChange={(e) => setBlock(e.target.checked)} />
         {t('alsoBlock')}
       </label>
       {error && (

@@ -20,14 +20,14 @@ import {
 } from '@safespace/shared';
 import type { AuthUser } from '../auth/sessions';
 import { config } from '../config';
-import { one, query, tx } from '../db';
+import { one, query, tx, type Db } from '../db';
 import { randomToken } from '../lib/crypto';
 import { redis } from '../redis';
 import { emitToUser, isUserOnline } from '../realtime/emit';
 import { createChat, getActiveChatId } from '../chat/service';
 import { getVolunteerState } from '../volunteers/service';
 import { ENTRY_TTL_SECONDS, keys } from './keys';
-import { pairWaiting, type PairingContext, type Waiting } from './pairing';
+import { pairWaiting, volunteerPairAllowed, type PairingContext, type Waiting } from './pairing';
 
 export async function joinQueue(user: AuthUser, mode: MatchMode): Promise<QueueJoinResult> {
   if (user.status !== 'active') return { ok: false, error: 'suspended' };
@@ -92,7 +92,14 @@ export async function runMatcher(): Promise<void> {
   try {
     const waiting = (await Promise.all(MATCH_MODES.map((m) => loadEntries(m)))).flat();
     if (waiting.length >= 2) {
-      const ctx: PairingContext = { avoid: await avoidPredicate(waiting.map((w) => w.userId)) };
+      const userIds = waiting.map((w) => w.userId);
+      const volunteers = await badgeHolders(userIds);
+      const ctx: PairingContext = {
+        avoid: await avoidPredicate(userIds),
+        isVolunteer: (id) => volunteers.has(id),
+        volunteerPairAfterMs: config.matching.volunteerPairAfterSeconds * 1000,
+        now: Date.now(),
+      };
       for (const [a, b] of pairWaiting(waiting, ctx)) await createMatch(a, b);
     }
     await broadcastStatuses();
@@ -145,6 +152,16 @@ async function avoidPredicate(userIds: string[]): Promise<PairingContext['avoid'
   return (a, b) => isBlocked(a, b) || lastPartner.get(a) === b || lastPartner.get(b) === a;
 }
 
+/** Who among these holds a valid volunteer badge (probation or active). */
+async function badgeHolders(userIds: string[], client?: Db): Promise<Set<string>> {
+  const rows = await query<{ user_id: string }>(
+    `SELECT user_id FROM volunteers WHERE user_id = ANY($1::uuid[]) AND status IN ('probation', 'active')`,
+    [userIds],
+    client,
+  );
+  return new Set(rows.rows.map((r) => r.user_id));
+}
+
 async function createMatch(a: Waiting, b: Waiting): Promise<void> {
   // Last line of defence in code (the database trigger is the one after this).
   if (PARTNER_MODE[a.mode] !== b.mode) throw new Error(`incompatible modes ${a.mode}/${b.mode}`);
@@ -161,6 +178,10 @@ async function createMatch(a: Waiting, b: Waiting): Promise<void> {
         client,
       );
       if (busy) return null;
+      // Two volunteers only once one has waited long enough (also checked before pairing).
+      const badges = await badgeHolders([a.userId, b.userId], client);
+      const afterMs = config.matching.volunteerPairAfterSeconds * 1000;
+      if (!volunteerPairAllowed(a, b, badges.size >= 2, Date.now(), afterMs)) return null;
       // A listener with a valid badge is the chat's Trained Volunteer.
       const volunteer = listener
         ? await one<{ status: 'probation' | 'active' }>(

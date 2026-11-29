@@ -43,7 +43,7 @@ export function LocaleSwitcher({ className = '', compact = false }: { className?
           aria-pressed={code === locale}
           onClick={() => choose(code)}
           className={`min-h-8 rounded-full px-2.5 text-sm font-medium transition-colors ${
-            code === locale ? 'bg-ink text-fog' : 'text-slate hover:text-ink'
+            code === locale ? 'bg-clay text-ink' : 'text-slate hover:text-ink'
           }`}
         >
           {t(`short.${code}`)}

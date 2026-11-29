@@ -32,7 +32,7 @@
   },
   "footer": {
     "label": "Information",
-    "note": "A non-profit peer-support project. This is not an emergency service: in danger, call\u00a0112.",
+    "note": "A non-profit peer-support project. This is not an emergency service: in danger, call 112.",
     "help": "Helplines",
     "terms": "Terms of use",
     "privacy": "Privacy policy",
@@ -40,7 +40,7 @@
   },
   "landing": {
     "title": "Talk it through with someone. No names, no faces.",
-    "lead": "A free, anonymous one-on-one chat. Choose whether you want to be heard, to listen to someone, or simply to talk.",
+    "lead": "A free, anonymous one-on-one chat: be heard, listen to someone, or simply talk.",
     "start": "Start talking",
     "demo": {
       "label": "Example of a conversation",
@@ -67,14 +67,17 @@
     },
     "anon": {
       "title": "You’re a shape and a made-up name",
-      "text": "When you start, you get a name like QuietFox4821 and an avatar made of a colour and a shape. Nobody sees who you are, and you can change your look any time."
+      "text": "When you start, you get a name like QuietFox4821 and an avatar made of a colour and a shape. Nobody sees who you are, and you can change your look any time.",
+      "another": "Show me another",
+      "sample": "For example"
     },
     "safety": {
       "title": "How it stays safe",
       "demo": {
         "label": "Example: a phone number stopped before sending",
         "message": "Here’s my number: 0888 123 456",
-        "caption": "An example. The message never reaches the other person."
+        "caption": "An example. The message never reaches the other person.",
+        "replay": "Play it again"
       },
       "items": [
         {
@@ -95,7 +98,12 @@
       "title": "Want to help others?",
       "text": "Adults can complete a short course and become Trained Volunteers. A volunteer isn’t a psychologist or therapist: just a trained, kind listener.",
       "cta": "Start the course",
-      "steps": ["5 short lessons", "A short quiz", "A moderator check", "The Trained Volunteer badge"]
+      "steps": [
+        "5 short lessons",
+        "A short quiz",
+        "A moderator check",
+        "The Trained Volunteer badge"
+      ]
     },
     "haveKey": "Returning with an access key?",
     "becomeVolunteer": "Become a trained volunteer",
@@ -106,7 +114,7 @@
     ],
     "closing": {
       "title": "Whatever is weighing on you, there’s someone to share it with.",
-      "text": "If you’re in danger right now, call\u00a0112 or <link>see the helplines</link>."
+      "text": "If you’re in danger right now, call 112 or <link>see the helplines</link>."
     },
     "modes": {
       "title": "How would you like to talk?",
@@ -416,7 +424,13 @@
     "rateTitle": "How was it?",
     "stars": "Rate the conversation",
     "starLabel": "{count, plural, one {# star} other {# stars}}",
-    "starWords": ["Bad", "Not great", "Okay", "Good", "Great"],
+    "starWords": [
+      "Bad",
+      "Not great",
+      "Okay",
+      "Good",
+      "Great"
+    ],
     "helped": "Did this chat help you?",
     "yes": "Yes",
     "no": "Not really",

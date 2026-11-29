@@ -16,9 +16,14 @@ function Pairing({ mode }: { mode: MatchMode }) {
   const [from, to] = mode === 'listen' ? [OTHER_AVATAR, YOU_AVATAR] : [YOU_AVATAR, OTHER_AVATAR];
   return (
     <span aria-hidden="true" className="flex items-center gap-2">
-      <Avatar avatar={from} size={40} />
-      <Icon name={mode === 'mutual' ? 'swap' : 'arrowRight'} size={18} className="text-lagoon" />
-      <Avatar avatar={to} size={40} />
+      {/* Under the pointer the two people lean towards each other. */}
+      <span className="lean-r">
+        <Avatar avatar={from} size={40} />
+      </span>
+      <Icon name={mode === 'mutual' ? 'swap' : 'arrowRight'} size={18} className="text-slate" />
+      <span className="lean-l">
+        <Avatar avatar={to} size={40} />
+      </span>
     </span>
   );
 }
@@ -44,24 +49,28 @@ export function ModeCards({
 
   const body = (m: MatchMode) => (
     <>
-      <Pairing mode={m} />
-      <span className="mt-4 block text-lg font-semibold leading-snug">{t(`${m}.title`)}</span>
+      {/* Who talks to whom. */}
+      <span className="choice-pairing block">
+        <Pairing mode={m} />
+      </span>
+      <span className="block text-lg font-semibold leading-snug">{t(`${m}.title`)}</span>
       <span className="mt-1.5 block leading-snug text-slate">{t(`${m}.text`)}</span>
-      <span className="mt-4 block text-sm font-medium text-lagoon-strong">{t(`${m}.match`)}</span>
+      <span className="mt-4 block text-sm font-medium text-ink/85">{t(`${m}.match`)}</span>
     </>
   );
 
   if (linkPrefix) {
     return (
-      <ul className="grid gap-4 md:grid-cols-3">
+      <ul className="grid md:grid-cols-3 md:gap-x-10">
         {MATCH_MODES.map((m) => (
-          <li key={m}>
-            <Link href={`${linkPrefix}${m}`} className="choice group h-full flex-col gap-0 p-6 no-underline active:scale-[0.99]">
+          <li key={m} className="rule-draw border-t border-line">
+            {/* No panel: a hairline above each way (it fills with terracotta under the pointer), and the whole column is the link. */}
+            <Link href={`${linkPrefix}${m}`} className="lift group flex h-full flex-col py-6 no-underline md:pb-2">
               {body(m)}
-              {/* A visible action, so the card reads as a choice on touch screens too. */}
-              <span className="mt-auto flex items-center gap-1.5 pt-5 font-semibold text-lagoon-strong">
-                {t('choose')}
-                <Icon name="arrowRight" size={18} className="transition-transform duration-200 group-hover:translate-x-1" />
+              {/* A visible action, so the column reads as a choice on touch screens too. */}
+              <span className="mt-auto flex items-center gap-1.5 pt-5 font-semibold text-lagoon">
+                <span className="link-draw-target">{t('choose')}</span>
+                <Icon name="arrowRight" size={18} className="transition-transform duration-300 group-hover:translate-x-1" />
               </span>
             </Link>
           </li>

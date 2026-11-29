@@ -105,7 +105,7 @@ function AfterChat() {
                   onFocus={() => setHovered(n)}
                   onBlur={() => setHovered(0)}
                   className={`grid h-14 w-14 place-items-center rounded-full transition-[color,transform] duration-150 hover:bg-paper active:scale-90 ${
-                    n <= shownScore ? 'text-[#D4A24C]' : 'text-slate'
+                    n <= shownScore ? 'text-ochre' : 'text-slate'
                   }`}
                 >
                   <Icon name="star" size={34} className={n <= shownScore ? 'fill-current' : ''} />
@@ -206,3 +206,4 @@ function AfterChat() {
     </div>
   );
 }
+

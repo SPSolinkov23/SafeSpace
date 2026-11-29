@@ -398,7 +398,7 @@ export default function ChatPage() {
                   <div className={`flex ${m.mine ? 'justify-end' : 'justify-start'} ${joinsPrev ? 'mt-1' : 'mt-3'}`}>
                     <div
                       className={`max-w-[82%] rounded-[1.25rem] px-4 py-2.5 sm:max-w-[72%] lg:max-w-[min(62%,40rem)] ${corner} ${
-                        m.mine ? 'bg-lagoon text-on-lagoon' : 'border border-line-soft bg-paper'
+                        m.mine ? 'bg-lagoon text-on-lagoon' : 'border border-theirs-line bg-theirs'
                       }`}
                     >
                       <span className="sr-only">{m.mine ? t('you') : partnerName}: </span>
@@ -417,7 +417,7 @@ export default function ChatPage() {
 
           {partnerTyping && !isEnded && (
             <div className="mt-3 flex items-end gap-2" aria-label={t('typing', { handle: partnerName })}>
-              <span className="flex gap-1 rounded-[1.25rem] rounded-bl-[0.4rem] border border-line-soft bg-paper px-4 py-3.5">
+              <span className="flex gap-1 rounded-[1.25rem] rounded-bl-[0.4rem] border border-theirs-line bg-theirs px-4 py-3.5">
                 <span className="typing-dot h-1.5 w-1.5 rounded-full bg-slate" />
                 <span className="typing-dot h-1.5 w-1.5 rounded-full bg-slate" />
                 <span className="typing-dot h-1.5 w-1.5 rounded-full bg-slate" />
@@ -630,3 +630,4 @@ function endedText(
       return t('ended.expired');
   }
 }
+

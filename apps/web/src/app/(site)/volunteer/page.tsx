@@ -107,7 +107,7 @@ export default function VolunteerPage() {
         <p className="mt-6 text-sm text-slate">{t('adultsOnly')}</p>
         <div className="mt-6 flex flex-col items-center gap-5">
           <label className="flex w-fit items-start gap-3 text-left">
-            <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--lagoon)]" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+            <input type="checkbox" className="check mt-0.5" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
             <span className="leading-relaxed">
               {tTalk.rich('accept', {
                 terms: (chunks) => (
@@ -257,7 +257,7 @@ export default function VolunteerPage() {
               title={t('quizTitle')}
               className="block w-full py-2 disabled:cursor-default"
             >
-              <span className={`block h-1.5 rounded-full transition-colors ${current === 'quiz' ? 'bg-[#D4A24C]' : 'bg-[#D4A24C]/30'}`} />
+              <span className={`block h-1.5 rounded-full transition-colors ${current === 'quiz' ? 'bg-ochre' : 'bg-ochre/30'}`} />
             </button>
           </li>
         </ol>

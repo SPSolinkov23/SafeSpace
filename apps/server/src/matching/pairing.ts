@@ -21,8 +21,25 @@ export interface Waiting {
 }
 
 export interface PairingContext {
-  /** true when the two must not be matched (a block in either direction, or they just talked). */
+  /** true when the two must not be matched (a block in either direction, or an optional re-match cooldown). */
   avoid: (a: string, b: string) => boolean;
+  /** true for someone holding the volunteer badge. Volunteers are matched with other people first. */
+  isVolunteer?: (userId: string) => boolean;
+  /**
+   * How long (ms) before two volunteers may be paired with each other, so a volunteer
+   * who finds only other volunteers waiting is not stuck. Counted from whichever of the two joined first.
+   */
+  volunteerPairAfterMs?: number;
+  /** The current time (ms), for the volunteer wait. */
+  now?: number;
+}
+
+/**
+ * Two volunteers are not paired with each other until one of them has waited
+ * `afterMs`; any other pair is always allowed.
+ */
+export function volunteerPairAllowed(a: Waiting, b: Waiting, bothVolunteers: boolean, now: number, afterMs: number): boolean {
+  return !bothVolunteers || now - Math.min(a.joinedAt, b.joinedAt) >= afterMs;
 }
 
 /** Can these two modes be matched with each other? */
@@ -50,6 +67,9 @@ export function fitScore(a: Waiting, b: Waiting): number {
  * compatible candidates the best topic fit wins, then whoever waited longest.
  */
 export function pairWaiting(waiting: Waiting[], ctx: PairingContext): Array<[Waiting, Waiting]> {
+  const isVolunteer = ctx.isVolunteer ?? (() => false);
+  const now = ctx.now ?? Date.now();
+  const afterMs = ctx.volunteerPairAfterMs ?? 0;
   const queue = [...waiting].sort((x, y) => x.joinedAt - y.joinedAt);
   const used = new Set<string>();
   const pairs: Array<[Waiting, Waiting]> = [];
@@ -62,7 +82,10 @@ export function pairWaiting(waiting: Waiting[], ctx: PairingContext): Array<[Wai
       if (b.userId === a.userId || used.has(b.userId)) continue;
       if (!compatible(a.mode, b.mode)) continue;
       if (ctx.avoid(a.userId, b.userId)) continue;
-      const score = fitScore(a, b) - (b.joinedAt - queue[0].joinedAt) / 1e12;
+      const bothVolunteers = isVolunteer(a.userId) && isVolunteer(b.userId);
+      if (!volunteerPairAllowed(a, b, bothVolunteers, now, afterMs)) continue;
+      // Even once allowed, anyone else who fits beats another volunteer.
+      const score = fitScore(a, b) - (bothVolunteers ? 1e6 : 0) - (b.joinedAt - queue[0].joinedAt) / 1e12;
       if (score > bestScore) {
         best = b;
         bestScore = score;

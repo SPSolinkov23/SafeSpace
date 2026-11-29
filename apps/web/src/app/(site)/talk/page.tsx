@@ -186,7 +186,7 @@ function Talk() {
       {!me && (
         <div className="mt-8 space-y-5">
           <label className="flex items-start gap-3">
-            <input type="checkbox" className="mt-1 h-5 w-5 accent-[var(--lagoon)]" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
+            <input type="checkbox" className="check mt-0.5" checked={accept} onChange={(e) => setAccept(e.target.checked)} />
             <span className="leading-relaxed">
               {t.rich('accept', {
                 terms: (chunks) => (

@@ -148,7 +148,7 @@ function VolunteerSection({ me, onChange }: { me: MeResponse; onChange: () => Pr
           <div className="rounded-2xl bg-fog px-4 py-3">
             {v.ratingAverage !== null ? (
               <p className="flex items-center gap-2 font-medium">
-                <Icon name="star" size={18} className="fill-current text-[#D4A24C]" />
+                <Icon name="star" size={18} className="fill-current text-ochre" />
                 {t('rating', { average: v.ratingAverage, count: v.ratingCount })}
               </p>
             ) : (
@@ -160,7 +160,7 @@ function VolunteerSection({ me, onChange }: { me: MeResponse; onChange: () => Pr
                 </p>
                 <div role="img" aria-label={t('ratingProgress', { count: v.ratingCount, min: v.minRatings })} className="mt-2.5 flex gap-1.5">
                   {Array.from({ length: v.minRatings }, (_, i) => (
-                    <span key={i} className={`h-1.5 flex-1 rounded-full ${i < v.ratingCount ? 'bg-[#D4A24C]' : 'bg-line'}`} />
+                    <span key={i} className={`h-1.5 flex-1 rounded-full ${i < v.ratingCount ? 'bg-ochre' : 'bg-line'}`} />
                   ))}
                 </div>
               </>

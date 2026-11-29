@@ -21,10 +21,10 @@ next-env.d.ts
 .claude/skills/impeccable/
 .claude/agents/impeccable-*.md
 
-# Impeccable runtime state (apps/web/PRODUCT.md is meant to be committed)
-.impeccable/hook.cache.json
-**/.impeccable/hook.cache.json
-**/.impeccable/critique/
+# Impeccable runtime state: everything except its config (apps/web/PRODUCT.md and
+# DESIGN.md are meant to be committed).
+**/.impeccable/*
+!**/.impeccable/config.json
 
 # Editors and operating systems
 .vscode/

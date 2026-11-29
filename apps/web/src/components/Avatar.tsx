@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Avatar as AvatarData, AvatarShape } from '@safespace/shared';
+import { avatarColor, type Avatar as AvatarData, type AvatarShape } from '@safespace/shared';
 
 /**
  * The symbols inside the bubbles: one calm, nature-themed set, solid and
@@ -81,12 +81,14 @@ const BUBBLE = 'M12 3h16a9 9 0 0 1 9 9v11a9 9 0 0 1-9 9H15.5l-8 5.5 1.8-6.1A9 9 
  */
 export function Avatar({ avatar, size = 40, className = '' }: { avatar: AvatarData; size?: number; className?: string }) {
   const glyph = GLYPHS[avatar.shape] ?? GLYPHS.circle;
+  // Older profiles still store pre-palette colours; draw them in the site's palette.
+  const color = avatarColor(avatar.color);
   return (
     <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className={`shrink-0 ${className}`}>
-      <path d={BUBBLE} fill={avatar.color} />
+      <path d={BUBBLE} fill={color} />
       {/* Centred in the bubble's body (above the tail). */}
       <g fill="#fff" transform="translate(20 17.5) scale(0.8) translate(-12 -12)">
-        {glyph(avatar.color)}
+        {glyph(color)}
       </g>
     </svg>
   );

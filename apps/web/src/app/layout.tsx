@@ -5,8 +5,10 @@ import { getLocale, getTranslations } from 'next-intl/server';
 // Onest (drawn Cyrillic-first, so Bulgarian looks native), self-hosted from npm:
 // no request to Google from the build or from visitors' browsers.
 import '@fontsource-variable/onest';
-// Nunito only sets the logo wordmark (matching docs/brand/logo-sheet.png); also self-hosted.
+// Nunito (rounded, with Cyrillic) sets the logo wordmark (docs/brand/logo-sheet.png) and the
+// public site's headlines, so they match; the italic is for the hero's second sentence. Self-hosted.
 import '@fontsource-variable/nunito/wght.css';
+import '@fontsource-variable/nunito/wght-italic.css';
 import './globals.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,8 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#eef0f3' },
-    { media: '(prefers-color-scheme: dark)', color: '#121823' },
+    { media: '(prefers-color-scheme: light)', color: '#f6f0eb' },
+    { media: '(prefers-color-scheme: dark)', color: '#241b17' },
   ],
 };
 
